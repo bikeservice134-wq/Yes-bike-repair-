@@ -54,7 +54,7 @@ export const INITIAL_MECHANICS: Mechanic[] = [
     rating: 4.85,
     status: 'off_duty',
     completedJobs: 389,
-    specialties: ['Electric 2-Wheelers (Ather/Ola)', 'Battery Diagnostics', 'Fast Doorstep Service'],
+    specialties: ['Commuter Scooters & Bikes', 'Battery Diagnostics', 'Fast Doorstep Service'],
     assignedArea: 'Electronic City'
   }
 ];

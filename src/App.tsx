@@ -116,11 +116,6 @@ const MODELS_BY_BRAND: Record<string, string[]> = {
   Benelli: ["Imperiale 400", "TRK 502", "Leoncino 500"],
   Ducati: ["Monster", "Scrambler", "Panigale V2", "Multistrada V2", "Hypermotard", "Diavel"],
   Husqvarna: ["Svartpilen 250", "Vitpilen 250", "Svartpilen 401"],
-  Ather: ["450X", "450S", "450 Apex", "Rizta"],
-  "Ola Electric": ["S1 Pro Gen 2", "S1 Air", "S1 X"],
-  "TVS Electric": ["iQube Standard", "iQube S", "iQube ST"],
-  Revolt: ["RV400", "RV400 BRZ"],
-  Ultraviolette: ["F77 Mach 2", "F77 Recon"],
   Other: ["Other Model"]
 };
 
@@ -1566,7 +1561,7 @@ Sit back and relax. We've got your bike covered!`;
     {
       q: "2. Which two-wheeler brands do you service in Bengaluru?",
       schemaQ: "Which two-wheeler brands do you service in Bengaluru?",
-      a: "We service all major bike and scooter brands in Bengaluru including Honda (Activa, Dio, Shine), Royal Enfield (Classic 350, Hunter 350, Interceptor 650), TVS (Jupiter, Ntorq, Apache), Bajaj (Pulsar, Dominar), Yamaha, Suzuki (Access 125), Hero, KTM, Ather, and Ola Electric.",
+      a: "We service all major bike and scooter brands in Bengaluru including Honda (Activa, Dio, Shine), Royal Enfield (Classic 350, Hunter 350, Interceptor 650), TVS (Jupiter, Ntorq, Apache), Bajaj (Pulsar, Dominar), Yamaha, Suzuki (Access 125), Hero, KTM, Vespa, and Jawa.",
       icon: Bike
     },
     {
@@ -2441,8 +2436,8 @@ Sit back and relax. We've got your bike covered!`;
                   { brand: 'Suzuki', models: 'Access 125 • Burgman' },
                   { brand: 'Hero', models: 'Splendor • Xtreme • Destini' },
                   { brand: 'KTM', models: 'Duke • RC • Adventure' },
-                  { brand: 'Ather', models: '450X • 450S • Rizta' },
-                  { brand: 'Ola Electric', models: 'S1 Pro • S1 Air' },
+                  { brand: 'Triumph', models: 'Speed 400 • Scrambler' },
+                  { brand: 'Aprilia', models: 'SR 125 • SR 160 • RS 457' },
                   { brand: 'Vespa', models: 'ZX 125 • VXL 150' },
                   { brand: 'Jawa', models: 'Classic • 42 • Perak' }
                 ].map((item) => {
