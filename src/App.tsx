@@ -1952,10 +1952,10 @@ Sit back and relax. We've got your bike covered!`;
                     <div className="w-full max-w-md mb-2">
                       <div className="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                         {[
-                          { id: "Basic General Service - ₹699", icon: "", iconAnim: "", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
-                          { id: "General Service with Engine Oil - ₹1,349", icon: "🛢️", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1" },
-                          { id: "Jump Start Service - ₹449", icon: "⚡", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2" },
-                          { id: "Puncture Repair - ₹599", icon: "🛞", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3" },
+                          { id: "Basic General Service - ₹699", icon: "🛠️", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tools", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
+                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: "/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp", iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true },
+                          { id: "Jump Start Service - ₹449", icon: "", iconImg: "/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png", iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true },
+                          { id: "Puncture Repair - ₹599", icon: "🛞", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3" },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
                           return (
@@ -1975,8 +1975,18 @@ Sit back and relax. We've got your bike covered!`;
                                     className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/40 to-transparent animate-badge-shimmer pointer-events-none"
                                   ></span>
                                 )}
-                                <div className="relative h-3.5 sm:h-4 flex items-center justify-center">
-                                  {srv.icon ? (
+                                <div className="relative h-4 sm:h-4.5 flex items-center justify-center">
+                                  {srv.iconImg ? (
+                                    <img
+                                      src={srv.iconImg}
+                                      alt={srv.iconAlt}
+                                      width={18}
+                                      height={20}
+                                      loading="eager"
+                                      decoding="async"
+                                      className={`h-4 sm:h-4.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
+                                    />
+                                  ) : srv.icon ? (
                                     <span className={`text-xs sm:text-sm leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
                                       {srv.icon}
                                     </span>
@@ -2921,7 +2931,16 @@ Sit back and relax. We've got your bike covered!`;
                     {/* Sub-header Badges */}
                     <div className="flex items-center justify-between gap-2 mb-4 mt-1">
                       <span className="inline-flex items-center gap-1.5 text-amber-300 font-extrabold text-xs uppercase tracking-wider">
-                        <span>🛢️</span> Engine Oil Included
+                        <img
+                          src="/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp"
+                          alt="Bosch Josh 4T Prime Engine Oil"
+                          width={16}
+                          height={18}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-4.5 w-auto object-contain rounded-[3px] bg-white/95 p-[1px] shrink-0 select-none"
+                        />
+                        Engine Oil Included
                       </span>
                       <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-extrabold text-xs border border-emerald-400/30">
                         Save ₹151 (10% OFF)
@@ -2931,8 +2950,16 @@ Sit back and relax. We've got your bike covered!`;
                     {/* Header */}
                     <div className="relative z-10 mb-4">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 bg-amber-500/20 rounded-2xl flex items-center justify-center text-amber-400 ring-1 ring-amber-400/40 shadow-inner shrink-0">
-                          <Settings className="w-6 h-6 animate-spin-slow" style={{ animationDuration: '18s' }} />
+                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                          <img
+                            src="/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp"
+                            alt="Bosch Josh 4T Prime Engine Oil"
+                            width={40}
+                            height={40}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-contain qs-icon-oil"
+                          />
                         </div>
                         <div>
                           <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
@@ -3107,12 +3134,20 @@ Sit back and relax. We've got your bike covered!`;
                   {/* Header */}
                   <div className="relative z-10 mb-3">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-12 h-12 bg-amber-500/15 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center text-amber-600 dark:text-amber-400 ring-1 ring-amber-400/30">
-                        <Zap className="w-6 h-6 animate-pulse" />
+                      <div className="w-13 h-13 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                        <img
+                          src="/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png"
+                          alt="Yes Bike Service Jump Start Battery"
+                          width={44}
+                          height={52}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-contain qs-icon-bolt"
+                        />
                       </div>
                       <div>
                         <h3 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-1.5">
-                          <span>⚡ Jump Start Service</span>
+                          <span>Jump Start Service</span>
                         </h3>
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
                           Offer Price: ₹449

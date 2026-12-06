@@ -266,6 +266,7 @@ footer {
   .qs-card-2,
   .qs-card-3,
   .qs-selected-glow,
+  .qs-icon-tools,
   .qs-icon-oil,
   .qs-icon-bolt,
   .qs-icon-tyre,
@@ -333,6 +334,18 @@ footer {
 
 .qs-selected-glow {
   animation: qs-amber-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes qs-tools-rock {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.08); }
+  50% { transform: rotate(10deg) scale(1.08); }
+  75% { transform: rotate(-4deg) scale(1.02); }
+}
+
+.qs-icon-tools {
+  display: inline-block;
+  animation: qs-tools-rock 2.8s ease-in-out infinite;
 }
 
 .qs-icon-oil {
