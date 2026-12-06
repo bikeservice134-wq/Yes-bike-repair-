@@ -436,14 +436,17 @@ Return ONLY a JSON object with this exact shape:
       etag: true,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+          res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         } else if (/\.(jpg|jpeg|png|webp|svg|txt|xml)$/i.test(filePath) && !filePath.includes('/assets/')) {
           res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
         }
       }
     }));
+    app.get('/assets/*', (_req, res) => {
+      res.status(404).end();
+    });
     app.get('*', (_req, res) => {
-      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
       res.sendFile('dist/index.html', { root: '.' });
     });
   }

@@ -20,7 +20,6 @@ export default defineConfig(() => {
       minify: 'esbuild',
       cssMinify: true,
       cssCodeSplit: true,
-      modulePreload: { polyfill: false },
       assetsInlineLimit: 8192,
       rollupOptions: {
         output: {

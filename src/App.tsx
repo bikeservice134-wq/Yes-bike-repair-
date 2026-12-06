@@ -15,6 +15,10 @@ export const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode, del
   const [isVisible, setIsVisible] = useState(false);
   const domRef = React.useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -913,10 +917,13 @@ export default function App() {
   const [currentView, setCurrentView] = useState<"home" | "privacy" | "terms" | "admin">("home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved === 'dark';
-      return false;
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('theme');
+        if (saved) return saved === 'dark';
+      }
+    } catch {
+      // Restricted WebView / private mode may block localStorage
     }
     return false;
   });
@@ -926,7 +933,11 @@ export default function App() {
   const [technicalDetailsContent, setTechnicalDetailsContent] = useState({ title: '', steps: [] as string[] });
 
   useEffect(() => {
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted in-app browsers
+    }
     if (isDark) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
   }, [isDark]);
