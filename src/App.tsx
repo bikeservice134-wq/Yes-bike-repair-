@@ -1860,7 +1860,7 @@ Sit back and relax. We've got your bike covered!`;
                           ⚡
                         </span>
                         <strong className="font-black text-amber-950 dark:text-amber-100 text-[11px] sm:text-xs md:text-sm">
-                          Get a Mechanic at Your Doorstep in Just 30 Minutes!
+                          Get a Trusted Mechanic at Your Doorstep in Just 30 Minutes!
                         </strong>
                         <span className="relative flex h-2 w-2 shrink-0">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
@@ -1870,8 +1870,8 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
 
                     {/* Subtitle Description */}
-                    <p className="max-w-xl mb-3 text-center md:text-left text-xs sm:text-sm lg:text-[15px] text-gray-600 dark:text-zinc-300 font-medium leading-relaxed">
-                      Professional bike and scooter servicing at your home or office. Convenient booking, transparent pricing, and reliable repairs.
+                    <p className="max-w-lg mb-2.5 text-center md:text-left text-[10.5px] sm:text-[11.5px] lg:text-xs text-gray-600 dark:text-zinc-300 font-medium leading-snug">
+                      Need bike or scooter service? Book a Doorstep Service Across Bengaluru in seconds. We bring professional two-wheeler servicing and repairs straight to your home, office, or roadside location.
                     </p>
 
                     {/* 4 Trust Highlights */}
