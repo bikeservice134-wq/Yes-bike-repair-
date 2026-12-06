@@ -1283,7 +1283,65 @@ Sit back and relax. We've got your bike covered!`;
       Message: message,
     };
 
-    // 1. Send automatically via server-side API endpoint
+    const reportEmailStatus = (emailStatus: 'sent' | 'failed', emailProvider: string, emailError?: string) => {
+      try {
+        fetch(`/api/bookings/${encodeURIComponent(details.bookingId)}/email-status`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emailStatus, emailProvider, emailError }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        // Non-fatal status update
+      }
+    };
+
+    const sendFormDataFallback = () => {
+      try {
+        const fd = new FormData();
+        Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? "")));
+        fd.append("_honey", "");
+        fetch("https://formsubmit.co/bikeservice134@gmail.com", {
+          method: "POST",
+          mode: "no-cors",
+          body: fd,
+          keepalive: true,
+        })
+          .then(() => reportEmailStatus("sent", "formsubmit-formdata"))
+          .catch((err) => reportEmailStatus("failed", "formsubmit-formdata", err?.message));
+      } catch {
+        // Ignore network errors
+      }
+    };
+
+    // 1. Automatically send booking email in background from the customer's browser (avoids cloud IP blocks/timeouts)
+    //    Uses keepalive: true so delivery completes even if mobile browser switches immediately to WhatsApp.
+    try {
+      fetch("https://formsubmit.co/ajax/bikeservice134@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => null);
+          if (res.ok && (data?.success === true || data?.success === "true")) {
+            reportEmailStatus("sent", "formsubmit-ajax");
+          } else {
+            sendFormDataFallback();
+          }
+        })
+        .catch(() => {
+          sendFormDataFallback();
+        });
+    } catch {
+      sendFormDataFallback();
+    }
+
+    // 2. Save booking permanently on server (and trigger Resend transactional email if configured server-side)
     try {
       fetch("/api/send-booking", {
         method: "POST",
@@ -1301,22 +1359,8 @@ Sit back and relax. We've got your bike covered!`;
           date: details.date,
           time: details.time,
           message,
+          clientEmailDispatched: true,
         }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // Ignore network errors
-    }
-
-    // 2. Automatically send booking details via client FormSubmit AJAX
-    try {
-      fetch("https://formsubmit.co/ajax/bikeservice134@gmail.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
         keepalive: true,
       }).catch(() => {});
     } catch {
@@ -1393,7 +1437,7 @@ Sit back and relax. We've got your bike covered!`;
       ? `+${cleanPhone}`
       : cleanPhone ? `+91 ${cleanPhone}` : '+91 9999999999';
     const brand = heroBrand || 'Hero';
-    const model = heroModel || 'Splendor Plus';
+    const model = heroModel || MODELS_BY_BRAND[brand]?.[0] || '';
     const location = locationSearch.trim() || 'Bengaluru';
     const service = heroService || 'Basic General Service - ₹699';
     const date = bookingDate || getTodayIST();
@@ -1471,24 +1515,25 @@ Sit back and relax. We've got your bike covered!`;
     setIsSubmitting(true);
     fireLeadConversion();
 
-    // Automatic message WhatsApp send
-    const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(bookingData.message)}`;
-    try {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    } catch {}
-
+    // Queue background email & persist booking BEFORE switching to WhatsApp so mobile browsers never drop it
     dispatchBookingAutomatically(bookingData.message, {
       bookingId: bookingData.bookingId,
       fullName: bookingData.fullName,
       phone: bookingData.phone,
       vehicle: heroVehicle,
-      brand: heroBrand || 'Hero',
-      model: heroModel || 'Splendor Plus',
+      brand: bookingData.brand,
+      model: bookingData.model,
       location: bookingData.location,
       service: bookingData.service,
       date: bookingData.date,
       time: bookingData.time,
     });
+
+    // Automatic message WhatsApp send
+    const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(bookingData.message)}`;
+    try {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    } catch {}
 
     setHeroSuccess(true);
     setTimeout(() => setIsSubmitting(false), 500);
@@ -1512,24 +1557,25 @@ Sit back and relax. We've got your bike covered!`;
 
     const bookingData = getHeroBookingData();
 
-    // Automatic message WhatsApp send
-    const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(bookingData.message)}`;
-    try {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    } catch {}
-
+    // Queue background email & persist booking BEFORE switching to WhatsApp so mobile browsers never drop it
     dispatchBookingAutomatically(bookingData.message, {
       bookingId: bookingData.bookingId,
       fullName: bookingData.fullName,
       phone: bookingData.phone,
       vehicle: heroVehicle,
-      brand: heroBrand || 'Hero',
-      model: heroModel || 'Splendor Plus',
+      brand: bookingData.brand,
+      model: bookingData.model,
       location: bookingData.location,
       service: bookingData.service,
       date: bookingData.date,
       time: bookingData.time,
     });
+
+    // Automatic message WhatsApp send
+    const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(bookingData.message)}`;
+    try {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    } catch {}
 
     setHeroSuccess(true);
     setTimeout(() => setIsSubmitting(false), 500);
@@ -1813,29 +1859,34 @@ Sit back and relax. We've got your bike covered!`;
                 <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left mb-2 sm:mb-2.5 md:mb-0">
                   <div>
                   {/* Tagline / Brand Header - Positioned comfortably below navbar */}
-                  <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-yellow-500/10 dark:from-amber-500/15 dark:via-zinc-900 dark:to-amber-500/10 border border-amber-400/35 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 mt-2 sm:mt-2.5 mb-2.5 shadow-xs shadow-amber-500/5 max-w-full backdrop-blur-md transition-colors hover:border-amber-400/60">
+                  <div className="hero-anim-tagline relative overflow-hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-yellow-500/10 dark:from-amber-500/15 dark:via-zinc-900 dark:to-amber-500/10 border border-amber-400/35 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 mt-2 sm:mt-2.5 mb-2.5 shadow-xs shadow-amber-500/5 max-w-full backdrop-blur-md transition-all duration-300 hover:border-amber-400/70 hover:-translate-y-0.5">
+                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 dark:via-amber-300/15 to-transparent animate-badge-shimmer pointer-events-none"></span>
                       <span className="relative flex h-2 w-2 shrink-0">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                       </span>
-                      <span className="font-black text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-950 dark:text-amber-300">
+                      <span className="relative font-black text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-950 dark:text-amber-300">
                         YES BIKE SERVICE
                       </span>
-                      <span className="text-amber-400 dark:text-amber-500/60 font-bold text-xs leading-none select-none">•</span>
-                      <span className="text-[9.5px] sm:text-[10.5px] font-semibold text-gray-700 dark:text-zinc-300 tracking-tight truncate">
+                      <span className="relative text-amber-400 dark:text-amber-500/60 font-bold text-xs leading-none select-none">•</span>
+                      <span className="relative text-[9.5px] sm:text-[10.5px] font-semibold text-gray-700 dark:text-zinc-300 tracking-tight truncate">
                         Quality Bike Care at Your Doorstep.
                       </span>
                     </div>
 
                     {/* Main Headline */}
                     <h1 className="text-2xl sm:text-3xl md:text-3xl lg:text-[42px] xl:text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight md:leading-tight lg:leading-[1.15] mb-2.5">
-                      <span className="inline-block">
+                      <span className="hero-anim-title inline-block">
                         Doorstep Bike Service &amp; Repair
                       </span>{' '}
-                      <span className="inline-block relative">
+                      <span className="hero-anim-city inline-block relative pb-0.5">
                         <span className="animate-gradient-flow bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 dark:from-amber-400 dark:via-yellow-300 dark:to-amber-400 bg-clip-text text-transparent font-black">
                           in Bengaluru
                         </span>
+                        <span
+                          aria-hidden="true"
+                          className="hero-anim-underline absolute left-0 right-3 -bottom-0.5 h-[3px] rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500/70"
+                        ></span>
                         {/* Live location pulse ping */}
                         <span className="inline-flex relative ml-1 sm:ml-1.5 -top-2.5 sm:-top-3.5">
                           <span className="animate-ping absolute inline-flex h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-400 opacity-75"></span>
@@ -1845,10 +1896,10 @@ Sit back and relax. We've got your bike covered!`;
                     </h1>
 
                     {/* 30-Minute Mechanic Banner Pill */}
-                    <div className="mb-2.5 inline-flex items-center justify-center relative overflow-hidden rounded-2xl sm:rounded-full bg-amber-50 dark:bg-zinc-900/90 border border-amber-400/40 dark:border-amber-500/30 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200 shadow-xs shadow-amber-500/5 max-w-full">
-                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-badge-shimmer pointer-events-none"></span>
+                    <div className="hero-anim-banner mb-2.5 inline-flex items-center justify-center relative overflow-hidden rounded-2xl sm:rounded-full bg-amber-50 dark:bg-zinc-900/90 border border-amber-400/50 dark:border-amber-500/35 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200 max-w-full transition-transform duration-300 hover:scale-[1.015]">
+                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 dark:via-amber-300/15 to-transparent animate-badge-shimmer pointer-events-none"></span>
                       <span className="relative flex items-center gap-1.5 sm:gap-2 text-center sm:text-left">
-                        <span className="flex items-center justify-center w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black shrink-0 animate-pulse">
+                        <span className="animate-bolt-spark flex items-center justify-center w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black shrink-0">
                           ⚡
                         </span>
                         <strong className="font-black text-amber-950 dark:text-amber-100 text-[11px] sm:text-xs md:text-sm">
@@ -1862,7 +1913,7 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
 
                     {/* Subtitle Description */}
-                    <p className="max-w-lg mb-2.5 text-center md:text-left text-[10.5px] sm:text-[11.5px] lg:text-xs text-gray-600 dark:text-zinc-300 font-medium leading-snug">
+                    <p className="hero-anim-subtitle max-w-lg mb-2.5 text-center md:text-left text-[10.5px] sm:text-[11.5px] lg:text-xs text-gray-600 dark:text-zinc-300 font-medium leading-snug">
                       Need bike or scooter service? Book a Doorstep Service Across Bengaluru in seconds. We bring professional two-wheeler servicing and repairs straight to your home, office, or roadside location.
                     </p>
 
@@ -4711,11 +4762,7 @@ Sit back and relax. We've got your bike covered!`;
                 serviceTime: formattedTime,
               });
               
-              const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(message)}`;
-              try {
-                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-              } catch {}
-              
+              // Queue background email & persist booking BEFORE switching to WhatsApp so mobile browsers never drop it
               dispatchBookingAutomatically(
                 message,
                 {
@@ -4731,6 +4778,11 @@ Sit back and relax. We've got your bike covered!`;
                   time: formattedTime,
                 }
               );
+
+              const whatsappUrl = `https://wa.me/917090400617?text=${encodeURIComponent(message)}`;
+              try {
+                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+              } catch {}
 
               setHeroSuccess(true);
               setIsPackageModalOpen(false);

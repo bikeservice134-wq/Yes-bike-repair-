@@ -84,12 +84,205 @@ async function startServer() {
     return cachedAi;
   };
 
-  // Automatic Message & Booking Dispatch Endpoint
+  const ADMIN_BOOKING_EMAIL = (process.env.ADMIN_BOOKING_EMAIL || 'bikeservice134@gmail.com').trim();
+  const dispatchedEmailIds = new Set<string>();
+  let serverFormSubmitBlocked = false;
+
+  const cleanField = (val: unknown, maxLen = 300): string =>
+    typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+
+  const escapeHtml = (str: string): string =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const updateBookingEmailStatus = (
+    bookingId: string,
+    emailStatus: 'queued' | 'dispatched_client' | 'sent' | 'failed',
+    meta: { emailProvider?: string; emailError?: string; emailSentAt?: string } = {}
+  ) => {
+    try {
+      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
+      const list = JSON.parse(raw || '[]');
+      const idx = list.findIndex((b: any) => b.id === bookingId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], emailStatus, ...meta };
+        fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(list, null, 2), 'utf-8');
+      }
+    } catch {
+      // Non-fatal disk status update error
+    }
+  };
+
+  const dispatchEmailInBackground = async (
+    record: {
+      id: string;
+      customerName: string;
+      phone: string;
+      location: string;
+      vehicle: string;
+      service: string;
+      date: string;
+      time: string;
+      message: string;
+    },
+    siteOrigin: string
+  ) => {
+    const subject = `🔔 NEW BOOKING RECEIVED! (${record.id}) - ${record.customerName}`;
+    const adminAlert =
+      '🔔 NEW BOOKING RECEIVED!\n\nHello Admin! 👋\n\nYou have received a new bike service booking.\n\n📢 A new customer booking has arrived.\n\nPlease check the Admin Panel and accept the booking.';
+
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    const fromEmail = (process.env.BOOKING_FROM_EMAIL || 'Yes Bike Service <onboarding@resend.dev>').trim();
+
+    const maxAttempts = 3;
+    const retryDelaysMs = [1500, 4000];
+    let lastError = 'Unknown delivery error';
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        // Primary channel: Resend transactional email API when RESEND_API_KEY is configured
+        if (resendApiKey) {
+          const htmlBody = `
+            <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;border:1px solid #e5e7eb;border-radius:12px;background:#ffffff;color:#111827;">
+              <h2 style="margin:0 0 12px;color:#b45309;">🔔 NEW BOOKING RECEIVED!</h2>
+              <p style="margin:0 0 14px;font-size:14px;line-height:1.5;">Hello Admin! 👋 You have received a new bike service booking. Please check the Admin Panel and accept the booking.</p>
+              <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                <tr><td style="padding:6px 0;color:#6b7280;width:140px;"><strong>Booking ID</strong></td><td style="padding:6px 0;">${escapeHtml(record.id)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Customer</strong></td><td style="padding:6px 0;">${escapeHtml(record.customerName)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Phone</strong></td><td style="padding:6px 0;">${escapeHtml(record.phone)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Location</strong></td><td style="padding:6px 0;">${escapeHtml(record.location)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Vehicle</strong></td><td style="padding:6px 0;">${escapeHtml(record.vehicle)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Service</strong></td><td style="padding:6px 0;">${escapeHtml(record.service)}</td></tr>
+                <tr><td style="padding:6px 0;color:#6b7280;"><strong>Date &amp; Time</strong></td><td style="padding:6px 0;">${escapeHtml(record.date)} • ${escapeHtml(record.time)}</td></tr>
+              </table>
+              ${record.message ? `<pre style="margin-top:16px;padding:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;white-space:pre-wrap;font-size:12px;">${escapeHtml(record.message)}</pre>` : ''}
+            </div>
+          `;
+
+          const res = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: fromEmail,
+              to: [ADMIN_BOOKING_EMAIL],
+              subject,
+              text: `${adminAlert}\n\nBooking ID: ${record.id}\nCustomer: ${record.customerName}\nPhone: ${record.phone}\nLocation: ${record.location}\nVehicle: ${record.vehicle}\nService: ${record.service}\nDate: ${record.date}\nTime: ${record.time}\n\n${record.message}`,
+              html: htmlBody,
+            }),
+            signal: AbortSignal.timeout(10000),
+          });
+
+          if (res.ok) {
+            updateBookingEmailStatus(record.id, 'sent', {
+              emailProvider: 'resend',
+              emailSentAt: new Date().toISOString(),
+            });
+            console.log(`[BACKGROUND EMAIL] Sent booking ${record.id} via Resend to ${ADMIN_BOOKING_EMAIL}`);
+            return;
+          }
+          const errText = await res.text().catch(() => String(res.status));
+          lastError = `Resend HTTP ${res.status}: ${errText.slice(0, 180)}`;
+        } else {
+          // Default channel: FormSubmit AJAX relay with proper Origin/Referer headers
+          const safeOrigin = /^https:\/\//i.test(siteOrigin) ? siteOrigin : 'https://yesbikeservice.in';
+          const payload = {
+            _subject: subject,
+            _template: 'box',
+            _captcha: 'false',
+            Admin_Notification: adminAlert,
+            Booking_ID: record.id,
+            Customer_Name: record.customerName,
+            Customer_Phone: record.phone,
+            Customer_Location: record.location,
+            Vehicle_Model: record.vehicle,
+            Service_Name: record.service,
+            Booking_Date: record.date,
+            Service_Time: record.time,
+            Mechanic_Status: 'Assignment in Progress',
+            Automatic_Dispatch: 'SUCCESSFUL',
+            Message: record.message,
+          };
+
+          const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_BOOKING_EMAIL)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+              Origin: safeOrigin,
+              Referer: `${safeOrigin}/`,
+              'User-Agent': 'Mozilla/5.0 (compatible; YesBikeService/1.0; +https://yesbikeservice.in)',
+            },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(10000),
+          });
+
+          const rawText = await res.text().catch(() => '');
+          let parsed: any = null;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch {
+            parsed = null;
+          }
+
+          if (res.ok && (parsed?.success === true || parsed?.success === 'true')) {
+            serverFormSubmitBlocked = false;
+            updateBookingEmailStatus(record.id, 'sent', {
+              emailProvider: 'formsubmit',
+              emailSentAt: new Date().toISOString(),
+            });
+            console.log(`[BACKGROUND EMAIL] Sent booking ${record.id} via FormSubmit to ${ADMIN_BOOKING_EMAIL}`);
+            return;
+          }
+
+          if (res.status === 403 || rawText.includes('Just a moment') || rawText.includes('Activate Form')) {
+            serverFormSubmitBlocked = true;
+          }
+          lastError = `FormSubmit HTTP ${res.status}: ${(parsed?.message || rawText).slice(0, 180)}`;
+        }
+      } catch (err: any) {
+        lastError = err?.message || 'Network timeout';
+      }
+
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt - 1]));
+      }
+    }
+
+    updateBookingEmailStatus(record.id, 'failed', { emailError: lastError });
+    console.warn(`[BACKGROUND EMAIL FAILED] Booking ${record.id}: ${lastError}`);
+  };
+
+  // Automatic Message & Background Email Booking Dispatch Endpoint
   app.post('/api/send-booking', async (req, res) => {
     try {
-      const {
-        bookingId,
-        fullName,
+      const bookingId = cleanField(req.body?.bookingId, 40) || `ID-${Math.floor(10000 + Math.random() * 90000)}`;
+      const fullName = cleanField(req.body?.fullName, 120);
+      const phone = cleanField(req.body?.phone, 32);
+      const location = cleanField(req.body?.location, 200) || 'Bengaluru';
+      const vehicle = cleanField(req.body?.vehicle, 140) || 'Two-Wheeler';
+      const service = cleanField(req.body?.service, 200) || 'Basic General Service - ₹699';
+      const date = cleanField(req.body?.date, 40);
+      const time = cleanField(req.body?.time, 40);
+      const message = cleanField(req.body?.message, 2500);
+
+      if (!fullName || !phone) {
+        return res.status(400).json({ error: 'Customer name and phone number are required' });
+      }
+
+      const usingResend = Boolean(process.env.RESEND_API_KEY?.trim());
+      const clientEmailDispatched = req.body?.clientEmailDispatched === true;
+      const shouldDispatchFromServer = usingResend || !clientEmailDispatched;
+
+      const record = {
+        id: bookingId,
+        customerName: fullName,
         phone,
         location,
         vehicle,
@@ -97,7 +290,10 @@ async function startServer() {
         date,
         time,
         message,
-      } = req.body;
+        status: 'pending',
+        emailStatus: (shouldDispatchFromServer ? 'queued' : 'dispatched_client') as 'queued' | 'dispatched_client',
+        createdAt: new Date().toISOString(),
+      };
 
       console.log(`[AUTOMATIC MESSAGE DISPATCH] Received booking ${bookingId} for ${fullName} (${phone})`);
 
@@ -106,19 +302,6 @@ async function startServer() {
         const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
         const list = JSON.parse(raw || '[]');
         const existingIdx = list.findIndex((b: any) => b.id === bookingId);
-        const record = {
-          id: bookingId,
-          customerName: fullName,
-          phone,
-          location,
-          vehicle,
-          service,
-          date,
-          time,
-          message,
-          status: 'pending',
-          createdAt: new Date().toISOString(),
-        };
         if (existingIdx >= 0) {
           list[existingIdx] = { ...list[existingIdx], ...record };
         } else {
@@ -129,47 +312,50 @@ async function startServer() {
         console.warn('[Server Disk DB Notice] Failed to save booking to disk:', fileErr);
       }
 
-      // Automatically dispatch email notification in background without blocking customer response
-      const payload = {
-        _subject: `🔔 NEW BOOKING RECEIVED! (${bookingId}) - ${fullName}`,
-        _template: 'box',
-        _captcha: 'false',
-        Admin_Notification:
-          '🔔 NEW BOOKING RECEIVED!\n\nHello Admin! 👋\n\nYou have received a new bike service booking.\n\n📢 A new customer booking has arrived.\n\nPlease check the Admin Panel and accept the booking.',
-        Booking_ID: bookingId,
-        Customer_Name: fullName,
-        Customer_Phone: phone,
-        Customer_Location: location,
-        Vehicle_Model: vehicle,
-        Service_Name: service,
-        Booking_Date: date,
-        Service_Time: time,
-        Mechanic_Status: 'Assignment in Progress',
-        Automatic_Dispatch: 'SUCCESSFUL',
-        Message: message,
-      };
+      const siteOrigin = cleanField(req.headers.origin, 200) || cleanField(process.env.APP_URL, 200) || 'https://yesbikeservice.in';
 
-      fetch('https://formsubmit.co/ajax/bikeservice134@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(10000),
-      }).catch((err) => {
-        console.warn('[FormSubmit Backend Dispatch Notice]', err?.message);
-      });
+      // Trigger server background email once per bookingId (uses Resend when configured, or FormSubmit when not sent by client)
+      if (shouldDispatchFromServer && !dispatchedEmailIds.has(bookingId)) {
+        dispatchedEmailIds.add(bookingId);
+        if (dispatchedEmailIds.size > 500) {
+          const oldest = dispatchedEmailIds.values().next().value;
+          if (oldest) dispatchedEmailIds.delete(oldest);
+        }
+        void dispatchEmailInBackground(record, siteOrigin);
+      }
 
       return res.json({
         success: true,
         bookingId,
         status: 'AUTOMATIC_MESSAGE_SENT',
+        emailQueued: true,
+        channel: usingResend ? 'resend' : clientEmailDispatched ? 'client-formsubmit' : 'formsubmit',
+        fallbackToClient: !usingResend && serverFormSubmitBlocked,
         timestamp: new Date().toISOString(),
       });
     } catch (err: any) {
       console.error('Error in /api/send-booking:', err);
       return res.status(500).json({ error: err.message || 'Dispatch failed' });
+    }
+  });
+
+  app.patch('/api/bookings/:id/email-status', (req, res) => {
+    try {
+      const bookingId = cleanField(req.params?.id, 40);
+      const rawStatus = cleanField(req.body?.emailStatus, 24);
+      const emailProvider = cleanField(req.body?.emailProvider, 40);
+      const emailError = cleanField(req.body?.emailError, 200);
+      if (!bookingId || (rawStatus !== 'sent' && rawStatus !== 'failed')) {
+        return res.status(400).json({ error: 'Valid bookingId and emailStatus (sent|failed) required' });
+      }
+      updateBookingEmailStatus(bookingId, rawStatus, {
+        ...(emailProvider ? { emailProvider } : {}),
+        ...(rawStatus === 'sent' ? { emailSentAt: new Date().toISOString() } : {}),
+        ...(rawStatus === 'failed' && emailError ? { emailError } : {}),
+      });
+      return res.json({ success: true });
+    } catch {
+      return res.status(500).json({ error: 'Failed to update email status' });
     }
   });
 
