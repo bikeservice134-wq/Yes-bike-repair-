@@ -1941,43 +1941,52 @@ Sit back and relax. We've got your bike covered!`;
                     <div className="w-full max-w-md mb-2">
                       <div className="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                         {[
-                          { id: "Basic General Service - ₹699", icon: "", label: "Basic General Service", price: "₹699", isSmall: true },
-                          { id: "General Service with Engine Oil - ₹1,349", icon: "🛢️", label: "Service + Oil", price: "₹1,349" },
-                          { id: "Jump Start Service - ₹449", icon: "⚡", label: "Jump Start", price: "₹449" },
-                          { id: "Puncture Repair - ₹599", icon: "🛞", label: "Puncture Repair", price: "₹599", isSmall: true },
+                          { id: "Basic General Service - ₹699", icon: "", iconAnim: "", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
+                          { id: "General Service with Engine Oil - ₹1,349", icon: "🛢️", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1" },
+                          { id: "Jump Start Service - ₹449", icon: "⚡", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2" },
+                          { id: "Puncture Repair - ₹599", icon: "🛞", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3" },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
                           return (
-                            <button
-                              key={srv.id}
-                              type="button"
-                              onClick={() => setHeroService(srv.id)}
-                              className={`h-[52px] sm:h-[56px] p-1 rounded-lg sm:rounded-xl text-center border transition-all cursor-pointer flex flex-col items-center justify-between ${
-                                isSelected
-                                  ? 'bg-amber-500 text-zinc-950 border-amber-500 font-black shadow-md ring-1 sm:ring-2 ring-amber-400/50 scale-[1.02]'
-                                  : 'bg-white dark:bg-zinc-900/95 border-gray-200 dark:border-zinc-800 text-gray-800 dark:text-zinc-200 hover:border-amber-400 font-semibold shadow-xs backdrop-blur-md'
-                              }`}
-                            >
-                              <div className="h-3.5 sm:h-4 flex items-center justify-center">
-                                {srv.icon ? (
-                                  <span className="text-xs sm:text-sm leading-none">{srv.icon}</span>
-                                ) : (
-                                  <span className="text-xs sm:text-sm leading-none opacity-0 select-none">🛠️</span>
+                            <div key={srv.id} className={srv.cardAnim}>
+                              <button
+                                type="button"
+                                onClick={() => setHeroService(srv.id)}
+                                className={`group relative overflow-hidden w-full h-[52px] sm:h-[56px] p-1 rounded-lg sm:rounded-xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-between active:scale-95 ${
+                                  isSelected
+                                    ? 'qs-selected-glow bg-amber-500 text-zinc-950 border-amber-500 font-black shadow-md ring-1 sm:ring-2 ring-amber-400/50 scale-[1.03]'
+                                    : 'bg-white dark:bg-zinc-900/95 border-gray-200 dark:border-zinc-800 text-gray-800 dark:text-zinc-200 hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-md font-semibold shadow-xs backdrop-blur-md'
+                                }`}
+                              >
+                                {isSelected && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/40 to-transparent animate-badge-shimmer pointer-events-none"
+                                  ></span>
                                 )}
-                              </div>
-                              <span className={`leading-none text-center max-w-full px-0.5 font-bold ${
-                                srv.isSmall 
-                                  ? 'text-[7.5px] sm:text-[8.5px] tracking-tight' 
-                                  : 'text-[8.5px] sm:text-[9.5px]'
-                              }`}>
-                                {srv.label}
-                              </span>
-                              <span className={`font-black text-[9.5px] sm:text-[10.5px] leading-tight ${
-                                isSelected ? 'text-zinc-950' : 'text-amber-600 dark:text-amber-400'
-                              }`}>
-                                {srv.price}
-                              </span>
-                            </button>
+                                <div className="relative h-3.5 sm:h-4 flex items-center justify-center">
+                                  {srv.icon ? (
+                                    <span className={`text-xs sm:text-sm leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
+                                      {srv.icon}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs sm:text-sm leading-none opacity-0 select-none">🛠️</span>
+                                  )}
+                                </div>
+                                <span className={`relative leading-none text-center max-w-full px-0.5 font-bold ${
+                                  srv.isSmall 
+                                    ? 'text-[7.5px] sm:text-[8.5px] tracking-tight' 
+                                    : 'text-[8.5px] sm:text-[9.5px]'
+                                }`}>
+                                  {srv.label}
+                                </span>
+                                <span className={`relative font-black text-[9.5px] sm:text-[10.5px] leading-tight transition-transform duration-200 group-hover:scale-105 ${
+                                  isSelected ? 'text-zinc-950' : 'text-amber-600 dark:text-amber-400'
+                                }`}>
+                                  {srv.price}
+                                </span>
+                              </button>
+                            </div>
                           );
                         })}
                       </div>
@@ -2015,26 +2024,34 @@ Sit back and relax. We've got your bike covered!`;
                     <div id="booking-form" className="w-full max-w-sm lg:max-w-md md:sticky md:top-13 lg:top-15 relative z-20 text-left">
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 via-amber-500/10 to-yellow-600/10 blur-xl rounded-2xl pointer-events-none opacity-40"></div>
 
-                  <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-2.5 sm:p-3.5 shadow-xl border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
+                  <div className="bk-card-enter bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-2.5 sm:p-3.5 shadow-xl border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
                     {/* Small Compact Card Header */}
-                    <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-gray-100 dark:border-zinc-800">
+                    <div className="relative flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
+                      <span
+                        aria-hidden="true"
+                        className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
+                      ></span>
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <YesBikeLogo priority={true} size={28} className="w-7 h-7 shrink-0" />
+                        <YesBikeLogo priority={true} size={28} className="bk-logo-pulse w-7 h-7 shrink-0" />
                         <div className="min-w-0">
-                          <h2 className="text-[11px] sm:text-xs font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                          <h2 className="bk-title-enter text-[11px] sm:text-xs font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                             Quick &amp; Easy Booking
                           </h2>
-                          <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                          <p className="bk-sub-enter text-[9px] sm:text-[10px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
                             Doorstep Bike &amp; Scooter Service Across Bengaluru
                           </p>
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[8px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
-                        <span className="relative flex h-1 w-1 shrink-0">
+                      <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[8px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 dark:via-emerald-300/20 to-transparent animate-badge-shimmer pointer-events-none"
+                        ></span>
+                        <span className="relative flex h-1.5 w-1.5 shrink-0">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                         </span>
-                        <span>Mechanic Available Today</span>
+                        <span className="relative">Mechanic Available Today</span>
                       </div>
                     </div>
 
@@ -3954,24 +3971,32 @@ Sit back and relax. We've got your bike covered!`;
         <div className="max-w-xl mx-auto px-3 sm:px-4 relative z-10">
           <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-xl p-3 sm:p-3.5 shadow-md border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
             {/* Small Header */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-gray-100 dark:border-zinc-800">
+            <div className="relative flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
+              <span
+                aria-hidden="true"
+                className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
+              ></span>
               <div className="flex items-center gap-2 min-w-0">
-                <YesBikeLogo className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
+                <YesBikeLogo className="bk-logo-pulse w-6 h-6 sm:w-7 sm:h-7 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="text-[11px] sm:text-xs font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                  <h2 className="bk-title-enter text-[11px] sm:text-xs font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                     Quick &amp; Easy Booking
                   </h2>
-                  <p className="text-[9px] sm:text-[10px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                  <p className="bk-sub-enter text-[9px] sm:text-[10px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
                     Doorstep Bike &amp; Scooter Service Across Bengaluru
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[8px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
-                <span className="relative flex h-1 w-1 shrink-0">
+              <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[8px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 dark:via-emerald-300/20 to-transparent animate-badge-shimmer pointer-events-none"
+                ></span>
+                <span className="relative flex h-1.5 w-1.5 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                 </span>
-                <span>Mechanic Available Today</span>
+                <span className="relative">Mechanic Available Today</span>
               </div>
             </div>
 

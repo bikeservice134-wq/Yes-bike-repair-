@@ -260,10 +260,152 @@ footer {
   .hero-anim-underline,
   .hero-anim-banner,
   .animate-bolt-spark,
-  .hero-anim-subtitle {
+  .hero-anim-subtitle,
+  .qs-card-0,
+  .qs-card-1,
+  .qs-card-2,
+  .qs-card-3,
+  .qs-selected-glow,
+  .qs-icon-oil,
+  .qs-icon-bolt,
+  .qs-icon-tyre,
+  .bk-card-enter,
+  .bk-logo-pulse,
+  .bk-title-enter,
+  .bk-sub-enter,
+  .bk-avail-badge,
+  .bk-divider-sweep {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 }
+
+/* Quick Services Selector (4 compact buttons) GPU-composited animations */
+@keyframes qs-card-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -1.5px, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes qs-oil-tilt {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-11deg) translateY(-1px); }
+  50% { transform: rotate(9deg) translateY(0); }
+  75% { transform: rotate(-4deg) translateY(-0.5px); }
+}
+
+@keyframes qs-bolt-jolt {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  18% { transform: scale(1.22) rotate(-10deg); }
+  32% { transform: scale(0.95) rotate(8deg); }
+  46% { transform: scale(1.1) rotate(-3deg); }
+  60% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes qs-tyre-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes qs-amber-pulse {
+  0%, 100% {
+    box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28), 0 0 0 0 rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45), 0 0 0 3px rgba(245, 158, 11, 0.14);
+  }
+}
+
+.qs-card-0 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 360ms both; }
+.qs-card-1 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 420ms both; }
+.qs-card-2 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 480ms both; }
+.qs-card-3 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 540ms both; }
+
+.qs-selected-glow {
+  animation: qs-amber-pulse 2.6s ease-in-out infinite;
+}
+
+.qs-icon-oil {
+  display: inline-block;
+  animation: qs-oil-tilt 2.8s ease-in-out infinite;
+}
+
+.qs-icon-bolt {
+  display: inline-block;
+  animation: qs-bolt-jolt 2.2s ease-in-out infinite;
+}
+
+.qs-icon-tyre {
+  display: inline-block;
+  animation: qs-tyre-spin 6s linear infinite;
+}
+
+/* Quick & Easy Booking Header GPU-composited animations */
+@keyframes bk-slide-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bk-emerald-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.30);
+  }
+  50% {
+    box-shadow: 0 0 10px 2px rgba(16, 185, 129, 0.28), 0 0 0 3px rgba(16, 185, 129, 0.10);
+  }
+}
+
+@keyframes bk-logo-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes bk-line-sweep {
+  0% { transform: translateX(-100%); }
+  50%, 100% { transform: translateX(300%); }
+}
+
+.bk-card-enter {
+  animation: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.bk-logo-pulse {
+  animation: bk-logo-breathe 3.4s ease-in-out infinite;
+}
+
+.bk-title-enter {
+  animation: bk-slide-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.bk-sub-enter {
+  animation: bk-slide-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
+.bk-avail-badge {
+  animation:
+    qs-card-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 350ms both,
+    bk-emerald-pulse 2.4s ease-in-out 0.85s infinite;
+}
+
+.bk-divider-sweep {
+  animation: bk-line-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+
 
