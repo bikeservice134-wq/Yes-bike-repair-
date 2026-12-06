@@ -17,9 +17,12 @@ export const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode, del
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) setIsVisible(true);
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
       });
-    });
+    }, { rootMargin: '80px 0px' });
     if (domRef.current) observer.observe(domRef.current);
     return () => observer.disconnect();
   }, []);
@@ -928,19 +931,8 @@ export default function App() {
     else document.documentElement.classList.remove('dark');
   }, [isDark]);
 
-  useEffect(() => {
-    const runIdleSeed = () => {
-      import('./services/persistenceService')
-        .then(({ seedInitialDataIfEmpty }) => seedInitialDataIfEmpty())
-        .catch(() => {});
-    };
-    if ('requestIdleCallback' in window) {
-      const id = (window as any).requestIdleCallback(runIdleSeed, { timeout: 3000 });
-      return () => (window as any).cancelIdleCallback?.(id);
-    }
-    const timer = setTimeout(runIdleSeed, 2000);
-    return () => clearTimeout(timer);
-  }, []);
+  // Admin sample data seeding runs lazily inside AdminDashboard when #admin is opened,
+  // avoiding downloading the Firebase SDK bundle on initial customer homepage load.
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1819,7 +1811,7 @@ Sit back and relax. We've got your bike covered!`;
                 
                 {/* Left Column: Hero Editorial & Quick Select */}
                 <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left mb-2 sm:mb-2.5 md:mb-0">
-                  <FadeIn>
+                  <div>
                   {/* Tagline / Brand Header - Positioned comfortably below navbar */}
                   <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-yellow-500/10 dark:from-amber-500/15 dark:via-zinc-900 dark:to-amber-500/10 border border-amber-400/35 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 mt-2 sm:mt-2.5 mb-2.5 shadow-xs shadow-amber-500/5 max-w-full backdrop-blur-md transition-colors hover:border-amber-400/60">
                       <span className="relative flex h-2 w-2 shrink-0">
@@ -1964,7 +1956,7 @@ Sit back and relax. We've got your bike covered!`;
                         </p>
                       </div>
                     </div>
-                  </FadeIn>
+                  </div>
                   </div>
 
                   {/* Right Column: Compact Sticky Booking Form Card */}
@@ -1976,7 +1968,7 @@ Sit back and relax. We've got your bike covered!`;
                     {/* Small Compact Card Header */}
                     <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-gray-100 dark:border-zinc-800">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <YesBikeLogo className="w-7 h-7 shrink-0" />
+                        <YesBikeLogo priority={true} size={28} className="w-7 h-7 shrink-0" />
                         <div className="min-w-0">
                           <h2 className="text-[11px] sm:text-xs font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                             Quick &amp; Easy Booking

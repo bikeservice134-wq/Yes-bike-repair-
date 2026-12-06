@@ -22,7 +22,7 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -137,3 +137,18 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* Defer layout and paint of below-the-fold sections for superfast initial open */
+#brands,
+#how-it-works,
+#reviews,
+#faq,
+#quick-booking,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+#pricing {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1600px;
+}

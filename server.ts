@@ -38,7 +38,7 @@ async function startServer() {
     }
     next();
   });
-  app.use(compression());
+  app.use(compression({ level: 6, threshold: 512 }));
   app.use(express.json());
 
   // Persistent Server API: Get all saved bookings
@@ -69,14 +69,20 @@ async function startServer() {
     }
   });
 
-  const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  let cachedAi: GoogleGenAI | null = null;
+  const getAiClient = () => {
+    if (!cachedAi) {
+      cachedAi = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          },
+        },
+      });
+    }
+    return cachedAi;
+  };
 
   // Automatic Message & Booking Dispatch Endpoint
   app.post('/api/send-booking', async (req, res) => {
@@ -95,42 +101,7 @@ async function startServer() {
 
       console.log(`[AUTOMATIC MESSAGE DISPATCH] Received booking ${bookingId} for ${fullName} (${phone})`);
 
-      // Automatically dispatch email notification in background via FormSubmit
-      try {
-        const payload = {
-          _subject: `🔔 NEW BOOKING RECEIVED! (${bookingId}) - ${fullName}`,
-          _template: 'box',
-          _captcha: 'false',
-          Admin_Notification:
-            '🔔 NEW BOOKING RECEIVED!\n\nHello Admin! 👋\n\nYou have received a new bike service booking.\n\n📢 A new customer booking has arrived.\n\nPlease check the Admin Panel and accept the booking.',
-          Booking_ID: bookingId,
-          Customer_Name: fullName,
-          Customer_Phone: phone,
-          Customer_Location: location,
-          Vehicle_Model: vehicle,
-          Service_Name: service,
-          Booking_Date: date,
-          Service_Time: time,
-          Mechanic_Status: 'Assignment in Progress',
-          Automatic_Dispatch: 'SUCCESSFUL',
-          Message: message,
-        };
-
-        await fetch('https://formsubmit.co/ajax/bikeservice134@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        }).catch((err) => {
-          console.warn('[FormSubmit Backend Dispatch Notice]', err?.message);
-        });
-      } catch (err) {
-        console.warn('[Backend email dispatch notice]', err);
-      }
-
-      // Save booking permanently to server database file
+      // Save booking permanently to server database file first
       try {
         const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
         const list = JSON.parse(raw || '[]');
@@ -157,6 +128,38 @@ async function startServer() {
       } catch (fileErr) {
         console.warn('[Server Disk DB Notice] Failed to save booking to disk:', fileErr);
       }
+
+      // Automatically dispatch email notification in background without blocking customer response
+      const payload = {
+        _subject: `🔔 NEW BOOKING RECEIVED! (${bookingId}) - ${fullName}`,
+        _template: 'box',
+        _captcha: 'false',
+        Admin_Notification:
+          '🔔 NEW BOOKING RECEIVED!\n\nHello Admin! 👋\n\nYou have received a new bike service booking.\n\n📢 A new customer booking has arrived.\n\nPlease check the Admin Panel and accept the booking.',
+        Booking_ID: bookingId,
+        Customer_Name: fullName,
+        Customer_Phone: phone,
+        Customer_Location: location,
+        Vehicle_Model: vehicle,
+        Service_Name: service,
+        Booking_Date: date,
+        Service_Time: time,
+        Mechanic_Status: 'Assignment in Progress',
+        Automatic_Dispatch: 'SUCCESSFUL',
+        Message: message,
+      };
+
+      fetch('https://formsubmit.co/ajax/bikeservice134@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000),
+      }).catch((err) => {
+        console.warn('[FormSubmit Backend Dispatch Notice]', err?.message);
+      });
 
       return res.json({
         success: true,
@@ -213,7 +216,7 @@ Return ONLY a JSON object with this exact shape:
   "friendlyReply": string (a short, enthusiastic confirmation message from YES BIKE SERVICE AI assistant)
 }`;
 
-      const response = await ai.models.generateContent({
+      const response = await getAiClient().models.generateContent({
         model: 'gemini-3.8-flash',
         contents: prompt,
         config: {

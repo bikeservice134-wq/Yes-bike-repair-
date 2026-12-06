@@ -11,10 +11,16 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    esbuild: {
+      drop: ['debugger'],
+      legalComments: 'none',
+    },
     build: {
       target: 'es2020',
       minify: 'esbuild',
       cssMinify: true,
+      cssCodeSplit: true,
+      modulePreload: { polyfill: false },
       assetsInlineLimit: 8192,
       rollupOptions: {
         output: {
