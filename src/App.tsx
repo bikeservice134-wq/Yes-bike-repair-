@@ -335,9 +335,19 @@ export default function App() {
     }
   };
 
+  const hasDirectServerEmailRef = React.useRef<boolean>(false);
+
   useEffect(() => {
     const prefetch = () => {
       void loadServiceDetails();
+      fetch('/api/email-mode', { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && typeof d.directProvider === 'boolean') {
+            hasDirectServerEmailRef.current = d.directProvider;
+          }
+        })
+        .catch(() => {});
     };
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -715,7 +725,7 @@ Sit back and relax. We've got your bike covered!`;
       Message: message,
     };
 
-    const reportEmailStatus = (emailStatus: 'sent' | 'failed', emailProvider: string, emailError?: string) => {
+    const reportEmailStatus = (emailStatus: 'sent' | 'unverified' | 'failed', emailProvider: string, emailError?: string) => {
       try {
         fetch(`/api/bookings/${encodeURIComponent(details.bookingId)}/email-status`, {
           method: "PATCH",
@@ -728,52 +738,88 @@ Sit back and relax. We've got your bike covered!`;
       }
     };
 
-    const sendFormDataFallback = () => {
+    let browserRelayStarted = false;
+    const runBrowserFormSubmitFallback = () => {
+      if (browserRelayStarted) return;
+      browserRelayStarted = true;
+
+      const formSubmitToken = (import.meta.env.VITE_FORMSUBMIT_TOKEN || "aec7b4f27db93e41fabe16efbecddbb7").trim();
+
+      const sendFormDataFallback = (ajaxReason: string) => {
+        try {
+          const fd = new FormData();
+          Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? "")));
+          fd.append("_honey", "");
+          fetch(`https://formsubmit.co/${encodeURIComponent(formSubmitToken)}`, {
+            method: "POST",
+            mode: "no-cors",
+            body: fd,
+            keepalive: true,
+          })
+            // mode: 'no-cors' returns an opaque response even on HTTP 521/500, so record honestly as unverified
+            .then(() => reportEmailStatus("unverified", "formsubmit-formdata", ajaxReason))
+            .catch((err) => reportEmailStatus("failed", "formsubmit-formdata", err?.message || ajaxReason));
+        } catch {
+          reportEmailStatus("failed", "formsubmit-formdata", ajaxReason);
+        }
+      };
+
       try {
-        const fd = new FormData();
-        Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? "")));
-        fd.append("_honey", "");
-        fetch("https://formsubmit.co/bikeservice134@gmail.com", {
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(formSubmitToken)}`, {
           method: "POST",
-          mode: "no-cors",
-          body: fd,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
           keepalive: true,
         })
-          .then(() => reportEmailStatus("sent", "formsubmit-formdata"))
-          .catch((err) => reportEmailStatus("failed", "formsubmit-formdata", err?.message));
+          .then(async (res) => {
+            const data = await res.json().catch(() => null);
+            if (res.ok && (data?.success === true || data?.success === "true")) {
+              reportEmailStatus("sent", "formsubmit-ajax");
+            } else {
+              sendFormDataFallback(`FormSubmit AJAX HTTP ${res.status}`);
+            }
+          })
+          .catch((err) => {
+            sendFormDataFallback(err?.message || "FormSubmit AJAX unreachable");
+          });
       } catch {
-        // Ignore network errors
+        sendFormDataFallback("FormSubmit AJAX error");
       }
     };
 
-    // 1. Automatically send booking email in background from the customer's browser (avoids cloud IP blocks/timeouts)
+    // 1. Keep FormSubmit ON synchronously at 0ms (before WhatsApp opens) whenever no direct Gmail SMTP / Resend key is configured.
     //    Uses keepalive: true so delivery completes even if mobile browser switches immediately to WhatsApp.
-    try {
-      fetch("https://formsubmit.co/ajax/bikeservice134@gmail.com", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(payload),
-        keepalive: true,
-      })
-        .then(async (res) => {
-          const data = await res.json().catch(() => null);
-          if (res.ok && (data?.success === true || data?.success === "true")) {
-            reportEmailStatus("sent", "formsubmit-ajax");
-          } else {
-            sendFormDataFallback();
-          }
-        })
-        .catch(() => {
-          sendFormDataFallback();
-        });
-    } catch {
-      sendFormDataFallback();
+    if (!hasDirectServerEmailRef.current) {
+      runBrowserFormSubmitFallback();
     }
 
-    // 2. Save booking permanently on server (and trigger Resend transactional email if configured server-side)
+    // 2. Save booking permanently on server and dispatch directly via Gmail SMTP / Resend / Web3Forms when configured.
+    const serverBody = JSON.stringify({
+      bookingId: details.bookingId,
+      fullName: details.fullName,
+      phone: formattedPhone,
+      location: details.location,
+      vehicle: vehicleModel,
+      service: details.service,
+      date: details.date,
+      time: details.time,
+      message,
+      clientEmailDispatched: true,
+    });
+
+    const sendServerBeaconBackup = () => {
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+          navigator.sendBeacon("/api/send-booking", new Blob([serverBody], { type: "application/json" }));
+        }
+      } catch {
+        // Ignore beacon errors
+      }
+    };
+
     try {
       fetch("/api/send-booking", {
         method: "POST",
@@ -781,22 +827,23 @@ Sit back and relax. We've got your bike covered!`;
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          bookingId: details.bookingId,
-          fullName: details.fullName,
-          phone: formattedPhone,
-          location: details.location,
-          vehicle: vehicleModel,
-          service: details.service,
-          date: details.date,
-          time: details.time,
-          message,
-          clientEmailDispatched: true,
-        }),
+        body: serverBody,
         keepalive: true,
-      }).catch(() => {});
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => null);
+          hasDirectServerEmailRef.current = Boolean(data?.authenticatedProvider);
+          if (!data?.authenticatedProvider) {
+            runBrowserFormSubmitFallback();
+          }
+        })
+        .catch(() => {
+          sendServerBeaconBackup();
+          runBrowserFormSubmitFallback();
+        });
     } catch {
-      // Ignore network errors
+      sendServerBeaconBackup();
+      runBrowserFormSubmitFallback();
     }
 
     // 3. Automatically copy confirmation text to clipboard
@@ -912,9 +959,16 @@ Sit back and relax. We've got your bike covered!`;
     };
   };
 
+  const normalizeIndianPhoneDigits = (raw: string): string => {
+    const digits = raw.trim().replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+    return digits;
+  };
+
   const handleHeroSubmitClick = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
-    const cleanPhone = heroPhone.trim().replace(/\D/g, '');
+    const cleanPhone = normalizeIndianPhoneDigits(heroPhone);
     if (!heroName.trim()) {
       const input = document.querySelector('input[name="name"]') as HTMLInputElement;
       if (input) {
@@ -951,7 +1005,7 @@ Sit back and relax. We've got your bike covered!`;
     dispatchBookingAutomatically(bookingData.message, {
       bookingId: bookingData.bookingId,
       fullName: bookingData.fullName,
-      phone: bookingData.phone,
+      phone: cleanPhone,
       vehicle: heroVehicle,
       brand: bookingData.brand,
       model: bookingData.model,
@@ -973,7 +1027,15 @@ Sit back and relax. We've got your bike covered!`;
 
   const handleBookService = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const cleanPhone = heroPhone.trim().replace(/\D/g, '');
+    const cleanPhone = normalizeIndianPhoneDigits(heroPhone);
+    if (!heroName.trim()) {
+      const input = e.currentTarget.querySelector('input[name="name"]') as HTMLInputElement;
+      if (input) {
+        input.focus();
+        input.reportValidity?.();
+      }
+      return;
+    }
     if (cleanPhone.length !== 10) {
       const formEl = e.currentTarget;
       const input = formEl.querySelector('input[name="phone"]') as HTMLInputElement;
@@ -4219,7 +4281,7 @@ Sit back and relax. We've got your bike covered!`;
               const date = (formData.get('date') as string)?.trim() || 'Today';
               const time = (formData.get('time') as string)?.trim() || 'ASAP';
               const brand = (formData.get('brand') as string) || modalBrand || 'General';
-              const model = (formData.get('model') as string) || 'Model';
+              const model = (formData.get('model') as string)?.trim() || MODELS_BY_BRAND[brand]?.[0] || '';
               
               const pkgName = selectedPackage ? selectedPackage.name : 'Selected Service';
               const pkgPrice = selectedPackage ? selectedPackage.price : '₹699';
