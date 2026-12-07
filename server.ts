@@ -38,8 +38,54 @@ async function startServer() {
     }
     next();
   });
-  app.use(compression({ level: 6, threshold: 512 }));
+  app.use(compression({
+    level: 6,
+    threshold: 512,
+    filter: (req, res) => {
+      if (req.path === '/api/bookings/stream') return false;
+      return compression.filter(req, res);
+    },
+  }));
   app.use(express.json());
+
+  // Real-time Server-Sent Events (SSE) clients for instant Admin browser notifications (even in background tabs)
+  const sseClients = new Set<express.Response>();
+  const broadcastNewBooking = (booking: Record<string, any>) => {
+    if (sseClients.size === 0) return;
+    const payload = `event: booking:created\ndata: ${JSON.stringify(booking)}\n\n`;
+    for (const client of sseClients) {
+      try {
+        client.write(payload);
+      } catch {
+        sseClients.delete(client);
+      }
+    }
+  };
+
+  app.get('/api/bookings/stream', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+    res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, ts: Date.now() })}\n\n`);
+    sseClients.add(res);
+
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        clearInterval(heartbeat);
+        sseClients.delete(res);
+      }
+    }, 25000);
+    heartbeat.unref?.();
+
+    req.on('close', () => {
+      clearInterval(heartbeat);
+      sseClients.delete(res);
+    });
+  });
 
   // Persistent Server API: Get all saved bookings
   app.get('/api/bookings', (_req, res) => {
@@ -60,9 +106,13 @@ async function startServer() {
       }
       const data = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
       const list = JSON.parse(data || '[]');
+      const isBrandNew = !list.some((b: any) => b.id === newBooking.id);
       const filtered = list.filter((b: any) => b.id !== newBooking.id);
       const updated = [newBooking, ...filtered];
       fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(updated, null, 2), 'utf-8');
+      if (isBrandNew) {
+        broadcastNewBooking(newBooking);
+      }
       return res.json({ success: true, booking: newBooking });
     } catch (err: any) {
       return res.status(500).json({ error: 'Failed to save booking', details: err.message });
@@ -113,7 +163,11 @@ async function startServer() {
     }
     const nodemailer = (await import('nodemailer')).default;
     cachedGmailPort = port;
+    // Use persistent TLS connection pooling so bookings send in ~150-350ms without repeating SMTP handshakes
     cachedGmailTransporter = nodemailer.createTransport({
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 100,
       host: 'smtp.gmail.com',
       port,
       secure: port === 465,
@@ -121,12 +175,25 @@ async function startServer() {
         user: creds.user,
         pass: creds.pass,
       },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 10000,
     });
     return { transporter: cachedGmailTransporter, user: creds.user };
   };
+
+  // Silently pre-warm pooled Gmail SMTP connection after boot when GMAIL_APP_PASSWORD is set
+  setTimeout(() => {
+    if (!getGmailCredentials()) return;
+    void getGmailTransporter(465)
+      .then((smtp) => smtp?.transporter.verify())
+      .then((ok) => {
+        if (ok) console.log('[BACKGROUND EMAIL] Gmail SMTP pooled connection pre-warmed and ready.');
+      })
+      .catch(() => {
+        cachedGmailTransporter = null;
+      });
+  }, 1500).unref();
 
   const getConfiguredResendKey = (): string => {
     if (resendAuthInvalid) return '';
@@ -310,7 +377,7 @@ async function startServer() {
               text,
               html,
             }),
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(6000),
           });
 
           if (res.ok) {
@@ -331,7 +398,7 @@ async function startServer() {
         } catch (err: any) {
           lastError = `Resend error: ${String(err?.message || 'Network timeout').slice(0, 160)}`;
         }
-        if (attempt < 2) await new Promise((r) => setTimeout(r, 1500));
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 600));
       }
     }
 
@@ -411,7 +478,7 @@ async function startServer() {
             Automatic_Dispatch: 'SUCCESSFUL',
             Message: record.message,
           }),
-          signal: AbortSignal.timeout(7000),
+          signal: AbortSignal.timeout(5000),
         });
 
         const rawText = await res.text().catch(() => '');
@@ -492,12 +559,26 @@ async function startServer() {
 
       console.log(`[AUTOMATIC MESSAGE DISPATCH] Received booking ${bookingId} for ${fullName} (${phone})`);
 
-      // Save booking permanently to server database file first
+      const siteOrigin = cleanField(req.headers.origin, 200) || cleanField(process.env.APP_URL, 200) || 'https://yesbikeservice.in';
+
+      // Trigger server background email immediately at ms 0 (in parallel with saving to disk) for fastest Gmail delivery
+      let isNewServerBooking = true;
+      if (shouldDispatchFromServer && !dispatchedEmailIds.has(bookingId)) {
+        dispatchedEmailIds.add(bookingId);
+        if (dispatchedEmailIds.size > 500) {
+          const oldest = dispatchedEmailIds.values().next().value;
+          if (oldest) dispatchedEmailIds.delete(oldest);
+        }
+        void dispatchEmailInBackground(record, siteOrigin, clientEmailDispatched);
+      }
+
+      // Save booking permanently to server database file
       try {
         const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
         const list = JSON.parse(raw || '[]');
         const existingIdx = list.findIndex((b: any) => b.id === bookingId);
         if (existingIdx >= 0) {
+          isNewServerBooking = false;
           const prev = list[existingIdx];
           list[existingIdx] = {
             ...prev,
@@ -513,16 +594,9 @@ async function startServer() {
         console.warn('[Server Disk DB Notice] Failed to save booking to disk:', fileErr);
       }
 
-      const siteOrigin = cleanField(req.headers.origin, 200) || cleanField(process.env.APP_URL, 200) || 'https://yesbikeservice.in';
-
-      // Trigger server background email once per bookingId
-      if (shouldDispatchFromServer && !dispatchedEmailIds.has(bookingId)) {
-        dispatchedEmailIds.add(bookingId);
-        if (dispatchedEmailIds.size > 500) {
-          const oldest = dispatchedEmailIds.values().next().value;
-          if (oldest) dispatchedEmailIds.delete(oldest);
-        }
-        void dispatchEmailInBackground(record, siteOrigin, clientEmailDispatched);
+      // Immediately push real-time SSE alert to any open Admin Panel tabs (including background tabs)
+      if (isNewServerBooking) {
+        broadcastNewBooking(record);
       }
 
       return res.json({

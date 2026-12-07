@@ -426,23 +426,59 @@ export const saveCustomerPermanently = async (customer: Customer): Promise<void>
   }
 };
 
+export interface BookingsSnapshotMeta {
+  isInitialSnapshot: boolean;
+  addedBookings: Booking[];
+  fromCache: boolean;
+}
+
 /**
- * Real-time listener for Bookings collection
+ * Real-time listener for Bookings collection using Firestore docChanges()
+ * so callers can detect strictly newly created booking IDs without alerting on existing records.
  */
-export const subscribeToBookings = (callback: (bookings: Booking[]) => void) => {
+export const subscribeToBookings = (
+  callback: (bookings: Booking[], meta: BookingsSnapshotMeta) => void
+) => {
   const q = query(collection(db, COLLECTIONS.BOOKINGS));
+  let isInitialSnapshot = true;
+
   return onSnapshot(
     q,
     (snapshot) => {
-      if (!snapshot.empty) {
-        const list = snapshot.docs.map((d) => d.data() as Booking);
-        list.sort((a, b) => {
-          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-          return dateB - dateA;
-        });
-        callback(list);
-      }
+      const list = snapshot.docs.map((d) => ({
+        ...(d.data() as Booking),
+        id: (d.data() as Booking)?.id || d.id
+      }));
+
+      list.sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
+      });
+
+      const addedBookings = isInitialSnapshot
+        ? []
+        : snapshot
+            .docChanges()
+            .filter((change) => change.type === 'added')
+            .map((change) => ({
+              ...(change.doc.data() as Booking),
+              id: (change.doc.data() as Booking)?.id || change.doc.id
+            }))
+            .sort((a, b) => {
+              const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+              const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+              return dateB - dateA;
+            });
+
+      const meta: BookingsSnapshotMeta = {
+        isInitialSnapshot,
+        addedBookings,
+        fromCache: snapshot.metadata.fromCache
+      };
+      isInitialSnapshot = false;
+
+      callback(list, meta);
     },
     (error) => {
       console.warn('[Firestore Bookings Listener Notice]:', error.message);

@@ -895,6 +895,15 @@ Sit back and relax. We've got your bike covered!`;
       localStorage.setItem('yesbike_admin_bookings', JSON.stringify(updatedList));
       window.dispatchEvent(new Event('storage'));
       window.dispatchEvent(new CustomEvent('yesbike_new_booking', { detail: newBookingRecord }));
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('yesbike_bookings');
+          ch.postMessage({ type: 'booking:created', booking: newBookingRecord });
+          ch.close();
+        }
+      } catch {
+        // Ignore BroadcastChannel errors
+      }
 
       // Persist permanently into Firestore database (dynamically loaded to keep initial JS slim)
       import('./services/persistenceService')

@@ -1,48 +1,462 @@
 /**
- * YES BIKE SERVICE - Admin Audio Notification Service
- * Synthesizes crisp, high-clarity notification sounds for new incoming bookings
- * using the browser's native Web Audio API (zero external assets or network latency).
+ * YES BIKE SERVICE - Admin Audio & Browser Notification Service
+ * - Synthesizes loud, high-clarity notification ringtones using native Web Audio API
+ *   with a DynamicsCompressorNode for crisp loudness without clipping.
+ * - Recommended default ringtone: Loud professional two-tone chime + optional voice
+ *   announcement ("New Booking Received"), repeating until acknowledged by the admin.
+ * - Unlocks audio automatically on the admin's first gesture (autoplay policy compliant)
+ *   and plays any queued alert immediately once unlocked.
+ * - Persists lastNotifiedBookingId + rolling notified ID history to prevent duplicate alerts.
  */
 
-export type AlertSoundTone = 'doorstep' | 'two_tone' | 'arpeggio' | 'dispatch';
+export type AlertSoundTone = 'two_tone' | 'doorstep' | 'arpeggio' | 'dispatch';
+export type VoiceAlertScript = 'short' | 'full';
+export type VoiceAlertGender = 'female' | 'male' | 'auto';
+
+export const VOICE_ALERT_SCRIPTS: Record<
+  VoiceAlertScript,
+  {
+    label: string;
+    badge: string;
+    text: string;
+    speechText: string;
+    urgentSpeechText: string;
+  }
+> = {
+  short: {
+    label: 'Short Version',
+    badge: 'Best for admin ringtone',
+    text: 'New Booking Received! New Booking Received! Please check your admin panel.',
+    speechText: 'New Booking Received! New Booking Received! Please check your admin panel.',
+    urgentSpeechText:
+      'Urgent Booking Received! Urgent Booking Received! Please check your admin panel immediately.'
+  },
+  full: {
+    label: 'Recommended Voice Alert',
+    badge: 'Full announcement',
+    text: 'Attention! New Booking Received! A customer has just booked a service with YES BIKE SERVICE. Please check the booking details and respond immediately!',
+    speechText:
+      'Attention! New Booking Received! A customer has just booked a service with Yes Bike Service. Please check the booking details and respond immediately!',
+    urgentSpeechText:
+      'Attention! Urgent Booking Received! A customer needs immediate assistance with Yes Bike Service. Please check the booking details and respond immediately!'
+  }
+};
 
 export interface SoundConfig {
   enabled: boolean;
   volume: number; // 0.0 to 1.0
   tone: AlertSoundTone;
+  repeatUntilAck: boolean;
+  voiceAnnounce: boolean;
+  voiceScript: VoiceAlertScript;
+  voiceGender: VoiceAlertGender;
 }
 
-const STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config';
+export type BookingAlertPriority = 'normal' | 'urgent';
+
+export const BOOKING_RINGTONE_FILE = 'new-booking-alert.mp3';
+export const BOOKING_RINGTONE_URL = '/new-booking-alert.mp3';
+export const URGENT_RINGTONE_FILE = 'urgent-booking-alert.mp3';
+export const URGENT_RINGTONE_URL = '/urgent-booking-alert.mp3';
+
+const URGENT_KEYWORDS_REGEX =
+  /\b(urgent|emergency|breakdown|jump\s*start|puncture|flat\s*tyre|flat\s*tire|tow|towing|stuck|roadside|recovery|battery\s*dead|won'?t\s*start|not\s*starting|asap|immediate)\b/i;
+
+/**
+ * Automatically classify whether a booking requires the urgent priority ringtone.
+ */
+export function detectBookingPriority(booking: {
+  serviceType?: string;
+  service?: string;
+  time?: string;
+  customerNotes?: string;
+  customerComplaint?: string;
+}): BookingAlertPriority {
+  const combined = [
+    booking.serviceType || '',
+    booking.service || '',
+    booking.time || '',
+    booking.customerNotes || '',
+    booking.customerComplaint || ''
+  ].join(' ');
+  return URGENT_KEYWORDS_REGEX.test(combined) ? 'urgent' : 'normal';
+}
+
+const STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config_v3';
+const LEGACY_STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config_v2';
+const STORAGE_KEY_LAST_NOTIFIED_ID = 'yesbike_admin_last_notified_booking_id';
+const STORAGE_KEY_NOTIFIED_IDS = 'yesbike_admin_notified_booking_ids';
+const MAX_STORED_NOTIFIED_IDS = 200;
+const REPEAT_INTERVAL_NO_VOICE_MS = 4400; // Chime-only repeat interval when voice is muted
+const REPEAT_PAUSE_SHORT_VOICE_MS = 2200; // Calm pause after short voice alert finishes
+const REPEAT_PAUSE_FULL_VOICE_MS = 2800; // Calm pause after full voice alert finishes
+const REPEAT_SAFETY_SHORT_MS = 8500; // Fallback timer if SpeechSynthesis onend does not fire
+const REPEAT_SAFETY_FULL_MS = 13500; // Fallback timer for full voice script
+const MAX_REPEAT_CYCLES = 120; // Safety cap
+
+const FEMALE_VOICE_REGEX =
+  /\b(neerja|heera|priya|kavya|swara|ananya|isha|aditi|raveena|veena|female|woman|samantha|victoria|karen|moira|tessa|serena|susan|allison|ava|kate|fiona|zira|hazel|aria|jenny|sonia|libby|natasha|clara|emma|olivia|amy|joanna|salli|kimberly|kendra|ivy|nicole)\b|google\s+uk\s+english\s+female|google\s+us\s+english/i;
+
+const MALE_VOICE_REGEX =
+  /\b(prabhat|ravi|rishi|madhur|arjun|kabir|hemant|male|man|daniel|david|guy|ryan|alex|george|james|mark|arthur|oliver|thomas|lee|fred|aaron|matthew|joey|justin|brian|russell|liam|eric|andrew|christopher)\b|google\s+uk\s+english\s+male/i;
+
+const QUALITY_VOICE_REGEX = /\b(neural|natural|online|enhanced|premium|google|microsoft|siri)\b/i;
 
 const DEFAULT_CONFIG: SoundConfig = {
   enabled: true,
-  volume: 0.8,
-  tone: 'doorstep'
+  volume: 0.8, // Crisp, premium, attention-grabbing — not loud or irritating
+  tone: 'two_tone',
+  repeatUntilAck: true,
+  voiceAnnounce: true,
+  voiceScript: 'short',
+  voiceGender: 'female'
 };
+
+export interface BrowserNotificationConfig {
+  enabled: boolean;
+  onlyWhenBackground: boolean;
+}
+
+export type ExtendedNotificationPermission = NotificationPermission | 'unsupported';
+
+const STORAGE_KEY_BROWSER_NOTIF = 'yesbike_admin_browser_notif_config';
+const DEFAULT_BROWSER_NOTIF_CONFIG: BrowserNotificationConfig = {
+  enabled: true,
+  onlyWhenBackground: false
+};
+
+export interface DesktopNotificationOptions {
+  tag?: string;
+  requireInteraction?: boolean;
+  onClick?: () => void;
+  force?: boolean;
+}
 
 class SoundService {
   private audioCtx: AudioContext | null = null;
-  private config: SoundConfig = DEFAULT_CONFIG;
+  private compressor: DynamicsCompressorNode | null = null;
+  private ringtoneAudio: HTMLAudioElement | null = null;
+  private urgentRingtoneAudio: HTMLAudioElement | null = null;
+  private ringtoneUnlocked = false;
+  private voiceTimer: number | null = null;
+  private config: SoundConfig = { ...DEFAULT_CONFIG };
+  private browserNotifConfig: BrowserNotificationConfig = { ...DEFAULT_BROWSER_NOTIF_CONFIG };
   private userInteracted = false;
+  private audioUnlocked = false;
+  private unlockListeners: Set<(unlocked: boolean) => void> = new Set();
+
+  // Persistent duplicate-alert guards
+  private lastNotifiedBookingId: string | null = null;
+  private notifiedIds: string[] = [];
+
+  // Repeating alert until acknowledged (tracks booking priority: normal vs urgent)
+  private activeRingingIds: Map<string, BookingAlertPriority> = new Map();
+  private pendingUnlockReplay = false;
+  private repeatTimer: number | null = null;
+  private repeatCycles = 0;
+  private repeatSessionId = 0;
+  private ringingListeners: Set<(ids: string[]) => void> = new Set();
+  private lastNotifiedListeners: Set<(id: string | null) => void> = new Set();
+
+  // Cached SpeechSynthesis voices (loaded asynchronously in Chrome/Edge/Safari)
+  private availableVoices: SpeechSynthesisVoice[] = [];
+  private activeUtterance: SpeechSynthesisUtterance | null = null;
+  private voiceListListeners: Set<() => void> = new Set();
 
   constructor() {
     this.loadConfig();
+    this.loadBrowserNotifConfig();
+    this.loadNotifiedState();
     this.initInteractionListener();
+    this.initVoices();
   }
 
   private loadConfig() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_SOUND_CONFIG);
-      if (saved) {
-        this.config = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      const savedV3 = localStorage.getItem(STORAGE_KEY_SOUND_CONFIG);
+      if (savedV3) {
+        const parsed = JSON.parse(savedV3);
+        const voiceScript: VoiceAlertScript =
+          parsed.voiceScript === 'full' || parsed.voiceScript === 'short'
+            ? parsed.voiceScript
+            : DEFAULT_CONFIG.voiceScript;
+        const voiceGender: VoiceAlertGender =
+          parsed.voiceGender === 'female' ||
+          parsed.voiceGender === 'male' ||
+          parsed.voiceGender === 'auto'
+            ? parsed.voiceGender
+            : DEFAULT_CONFIG.voiceGender;
+        this.config = { ...DEFAULT_CONFIG, ...parsed, voiceScript, voiceGender };
+        return;
+      }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY_SOUND_CONFIG);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        this.config = {
+          ...DEFAULT_CONFIG,
+          enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : DEFAULT_CONFIG.enabled,
+          volume: typeof parsed.volume === 'number' ? Math.max(parsed.volume, 0.85) : DEFAULT_CONFIG.volume
+        };
       }
     } catch {
-      this.config = DEFAULT_CONFIG;
+      this.config = { ...DEFAULT_CONFIG };
     }
+  }
+
+  private initVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const refresh = () => {
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (list && list.length > 0) {
+          this.availableVoices = list;
+          this.voiceListListeners.forEach((cb) => {
+            try {
+              cb();
+            } catch {
+              // ignore
+            }
+          });
+        }
+      } catch {
+        // ignore
+      }
+    };
+    refresh();
+    try {
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', refresh);
+      } else {
+        window.speechSynthesis.onvoiceschanged = refresh;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  public onVoicesChange(cb: () => void): () => void {
+    this.voiceListListeners.add(cb);
+    return () => this.voiceListListeners.delete(cb);
+  }
+
+  private selectVoice(gender: VoiceAlertGender): {
+    voice: SpeechSynthesisVoice | null;
+    exactGenderMatch: boolean;
+  } {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return { voice: null, exactGenderMatch: false };
+    }
+    if (this.availableVoices.length === 0) {
+      try {
+        this.availableVoices = window.speechSynthesis.getVoices() || [];
+      } catch {
+        return { voice: null, exactGenderMatch: false };
+      }
+    }
+    const englishVoices = this.availableVoices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+    const pool = englishVoices.length > 0 ? englishVoices : this.availableVoices;
+    if (pool.length === 0) return { voice: null, exactGenderMatch: false };
+
+    let best: SpeechSynthesisVoice | null = null;
+    let bestScore = -Infinity;
+    let bestExact = false;
+
+    for (const v of pool) {
+      const name = v.name || '';
+      const lang = (v.lang || '').toLowerCase();
+      let score = 0;
+
+      if (lang === 'en-in' || lang === 'en_in') score += 45;
+      else if (lang === 'en-gb' || lang === 'en-us' || lang === 'en-au') score += 25;
+      else if (lang.startsWith('en')) score += 12;
+
+      if (QUALITY_VOICE_REGEX.test(name)) score += 18;
+      if (v.default) score += 4;
+
+      const isFemale = FEMALE_VOICE_REGEX.test(name);
+      const isMale = MALE_VOICE_REGEX.test(name);
+      let exact = false;
+
+      if (gender === 'female') {
+        if (isFemale && !isMale) {
+          score += 120;
+          exact = true;
+        } else if (isMale && !isFemale) {
+          score -= 100;
+        }
+      } else if (gender === 'male') {
+        if (isMale && !isFemale) {
+          score += 120;
+          exact = true;
+        } else if (isFemale && !isMale) {
+          score -= 100;
+        }
+      } else {
+        // Auto prefers clearest en-IN / neural voice
+        if (isFemale || isMale) score += 8;
+        exact = true;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+        bestExact = exact;
+      }
+    }
+
+    return { voice: best, exactGenderMatch: bestExact };
+  }
+
+  public getMatchedVoiceLabel(gender?: VoiceAlertGender): string {
+    const targetGender = gender ?? this.config.voiceGender;
+    const { voice, exactGenderMatch } = this.selectVoice(targetGender);
+    if (!voice) {
+      return targetGender === 'auto'
+        ? 'System Default Voice'
+        : `System Voice (${targetGender === 'female' ? 'Female' : 'Male'} pitch)`;
+    }
+    const cleanName = voice.name
+      .replace(/\s*\(Natural\)\s*/i, ' ')
+      .replace(/^Microsoft\s+/i, '')
+      .replace(/\s+Online.*$/i, '')
+      .replace(/\s+-\s+English.*$/i, '')
+      .trim();
+    const langTag = voice.lang ? ` · ${voice.lang}` : '';
+    if (targetGender !== 'auto' && !exactGenderMatch) {
+      return `${cleanName}${langTag} (tuned ${targetGender})`;
+    }
+    return `${cleanName}${langTag}`;
+  }
+
+  private loadBrowserNotifConfig() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_BROWSER_NOTIF);
+      if (saved) {
+        this.browserNotifConfig = { ...DEFAULT_BROWSER_NOTIF_CONFIG, ...JSON.parse(saved) };
+      }
+    } catch {
+      this.browserNotifConfig = { ...DEFAULT_BROWSER_NOTIF_CONFIG };
+    }
+  }
+
+  private loadNotifiedState() {
+    try {
+      const lastId = localStorage.getItem(STORAGE_KEY_LAST_NOTIFIED_ID);
+      if (lastId) this.lastNotifiedBookingId = lastId;
+
+      const rawIds = localStorage.getItem(STORAGE_KEY_NOTIFIED_IDS);
+      if (rawIds) {
+        const parsed = JSON.parse(rawIds);
+        if (Array.isArray(parsed)) {
+          this.notifiedIds = parsed.filter((x): x is string => typeof x === 'string').slice(-MAX_STORED_NOTIFIED_IDS);
+        }
+      }
+      if (this.lastNotifiedBookingId && !this.notifiedIds.includes(this.lastNotifiedBookingId)) {
+        this.notifiedIds.push(this.lastNotifiedBookingId);
+      }
+    } catch {
+      this.lastNotifiedBookingId = null;
+      this.notifiedIds = [];
+    }
+  }
+
+  private persistNotifiedState() {
+    try {
+      if (this.lastNotifiedBookingId) {
+        localStorage.setItem(STORAGE_KEY_LAST_NOTIFIED_ID, this.lastNotifiedBookingId);
+      }
+      localStorage.setItem(
+        STORAGE_KEY_NOTIFIED_IDS,
+        JSON.stringify(this.notifiedIds.slice(-MAX_STORED_NOTIFIED_IDS))
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  /**
+   * Returns the most recently notified booking ID stored in localStorage.
+   */
+  public getLastNotifiedBookingId(): string | null {
+    return this.lastNotifiedBookingId;
+  }
+
+  /**
+   * Check whether an alert has already been fired for this booking ID (across reloads & tabs).
+   */
+  public hasNotifiedBooking(bookingId: string): boolean {
+    if (!bookingId) return false;
+    try {
+      const latestStored = localStorage.getItem(STORAGE_KEY_LAST_NOTIFIED_ID);
+      if (latestStored === bookingId) return true;
+    } catch {
+      // ignore
+    }
+    return this.lastNotifiedBookingId === bookingId || this.notifiedIds.includes(bookingId);
+  }
+
+  /**
+   * Record a booking ID as notified and save it as the last notified booking ID.
+   */
+  public markBookingNotified(bookingId: string) {
+    if (!bookingId) return;
+    this.lastNotifiedBookingId = bookingId;
+    if (!this.notifiedIds.includes(bookingId)) {
+      this.notifiedIds.push(bookingId);
+      if (this.notifiedIds.length > MAX_STORED_NOTIFIED_IDS) {
+        this.notifiedIds = this.notifiedIds.slice(-MAX_STORED_NOTIFIED_IDS);
+      }
+    }
+    this.persistNotifiedState();
+    this.emitLastNotifiedChange();
+  }
+
+  /**
+   * Record existing booking IDs loaded on initial Firestore snapshot so they never trigger audio.
+   * Preserves an existing lastNotifiedBookingId if already saved; otherwise stores the newest ID.
+   */
+  public seedKnownBookingIds(ids: string[]) {
+    if (!ids.length) return;
+    let changed = false;
+    ids.forEach((id) => {
+      if (id && !this.notifiedIds.includes(id)) {
+        this.notifiedIds.push(id);
+        changed = true;
+      }
+    });
+    if (this.notifiedIds.length > MAX_STORED_NOTIFIED_IDS) {
+      this.notifiedIds = this.notifiedIds.slice(-MAX_STORED_NOTIFIED_IDS);
+    }
+    if (!this.lastNotifiedBookingId && ids[0]) {
+      this.lastNotifiedBookingId = ids[0];
+      changed = true;
+      this.emitLastNotifiedChange();
+    }
+    if (changed) {
+      this.persistNotifiedState();
+    }
+  }
+
+  public onLastNotifiedChange(cb: (id: string | null) => void): () => void {
+    this.lastNotifiedListeners.add(cb);
+    return () => this.lastNotifiedListeners.delete(cb);
+  }
+
+  private emitLastNotifiedChange() {
+    this.lastNotifiedListeners.forEach((cb) => {
+      try {
+        cb(this.lastNotifiedBookingId);
+      } catch {
+        // ignore
+      }
+    });
   }
 
   public saveConfig(newConfig: Partial<SoundConfig>) {
     this.config = { ...this.config, ...newConfig };
+    if (newConfig.enabled === false) {
+      this.stopRepeatingAlert();
+    }
     try {
       localStorage.setItem(STORAGE_KEY_SOUND_CONFIG, JSON.stringify(this.config));
     } catch {
@@ -54,53 +468,259 @@ class SoundService {
     return { ...this.config };
   }
 
-  /**
-   * Request browser desktop notification permission
-   */
-  public async requestNotificationPermission(): Promise<NotificationPermission> {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      try {
-        return await Notification.requestPermission();
-      } catch {
-        return 'denied';
-      }
+  public getBrowserNotifConfig(): BrowserNotificationConfig {
+    return { ...this.browserNotifConfig };
+  }
+
+  public saveBrowserNotifConfig(updates: Partial<BrowserNotificationConfig>) {
+    this.browserNotifConfig = { ...this.browserNotifConfig, ...updates };
+    try {
+      localStorage.setItem(STORAGE_KEY_BROWSER_NOTIF, JSON.stringify(this.browserNotifConfig));
+    } catch {
+      // ignore
     }
-    return 'denied';
+  }
+
+  public getNotificationPermission(): ExtendedNotificationPermission {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  }
+
+  public async requestNotificationPermission(): Promise<ExtendedNotificationPermission> {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    try {
+      const res = await Notification.requestPermission();
+      if (res === 'granted') {
+        this.saveBrowserNotifConfig({ enabled: true });
+      }
+      return res;
+    } catch {
+      return Notification.permission || 'denied';
+    }
   }
 
   /**
-   * Display native desktop notification when document is not in focus
+   * Display native browser notification (persists across tabs, focuses admin panel when clicked)
    */
-  public triggerDesktopNotification(title: string, body: string) {
-    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+  public triggerDesktopNotification(
+    title: string,
+    body: string,
+    options: DesktopNotificationOptions = {}
+  ): boolean {
+    if (typeof window === 'undefined' || !('Notification' in window)) return false;
+    if (Notification.permission !== 'granted') return false;
+    if (!options.force && !this.browserNotifConfig.enabled) return false;
+    if (!options.force && this.browserNotifConfig.onlyWhenBackground && !document.hidden && document.hasFocus()) {
+      return false;
+    }
+
+    const notifOptions: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
+      body,
+      icon: '/logo.webp',
+      badge: '/logo.webp',
+      tag: options.tag || `ybs-booking-${Date.now()}`,
+      renotify: true,
+      requireInteraction: options.requireInteraction ?? true,
+      silent: false,
+      vibrate: [250, 120, 250, 120, 350]
+    };
+
+    try {
+      const n = new Notification(title, notifOptions);
+      n.onclick = () => {
+        try {
+          window.focus();
+          options.onClick?.();
+        } finally {
+          n.close();
+        }
+      };
+      return true;
+    } catch {
       try {
-        new Notification(title, {
-          body,
-          icon: '/logo.jpg'
-        });
+        if ('serviceWorker' in navigator) {
+          void navigator.serviceWorker.getRegistration().then((reg) => {
+            if (reg?.showNotification) {
+              void reg.showNotification(title, notifOptions);
+            }
+          });
+          return true;
+        }
       } catch {
         // ignore
       }
+      return false;
     }
   }
 
+  public sendTestNotification(onClick?: () => void): boolean {
+    return this.triggerDesktopNotification(
+      '🔔 Yes Bike Service – Browser Alerts Active',
+      'You will receive instant booking alerts here even when the admin panel is in another tab.',
+      {
+        tag: 'ybs-test-notification',
+        requireInteraction: false,
+        force: true,
+        onClick
+      }
+    );
+  }
+
   /**
-   * Listen for user interaction to resume AudioContext (browser autoplay policy)
+   * Audio autoplay unlock handling (required by modern browsers before sound can play).
    */
+  public isAudioUnlocked(): boolean {
+    if (this.audioUnlocked && this.audioCtx && this.audioCtx.state === 'running') {
+      return true;
+    }
+    return this.audioUnlocked;
+  }
+
+  public onAudioUnlockChange(cb: (unlocked: boolean) => void): () => void {
+    this.unlockListeners.add(cb);
+    return () => this.unlockListeners.delete(cb);
+  }
+
+  private setAudioUnlocked(val: boolean) {
+    if (this.audioUnlocked === val) return;
+    this.audioUnlocked = val;
+    this.unlockListeners.forEach((cb) => {
+      try {
+        cb(val);
+      } catch {
+        // ignore
+      }
+    });
+  }
+
+  private getRingtoneAudio(priority: BookingAlertPriority = 'normal'): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+    if (priority === 'urgent') {
+      if (!this.urgentRingtoneAudio) {
+        const audio = new Audio(URGENT_RINGTONE_URL);
+        audio.preload = 'auto';
+        audio.loop = false;
+        this.urgentRingtoneAudio = audio;
+      }
+      return this.urgentRingtoneAudio;
+    }
+    if (!this.ringtoneAudio) {
+      const audio = new Audio(BOOKING_RINGTONE_URL);
+      audio.preload = 'auto';
+      audio.loop = false;
+      this.ringtoneAudio = audio;
+    }
+    return this.ringtoneAudio;
+  }
+
+  private playMp3Ringtone(
+    volume: number,
+    priority: BookingAlertPriority,
+    onFallback: () => void
+  ) {
+    const audio = this.getRingtoneAudio(priority);
+    if (!audio) {
+      onFallback();
+      return;
+    }
+    try {
+      // Pause the other channel so normal & urgent ringtones never overlap
+      const other = priority === 'urgent' ? this.ringtoneAudio : this.urgentRingtoneAudio;
+      if (other && !other.paused) {
+        other.pause();
+        other.currentTime = 0;
+      }
+      audio.muted = false;
+      audio.volume = Math.max(0.1, Math.min(1, volume));
+      audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            this.ringtoneUnlocked = true;
+            this.setAudioUnlocked(true);
+          })
+          .catch(() => {
+            onFallback();
+          });
+      }
+    } catch {
+      onFallback();
+    }
+  }
+
+  public async unlockAudio(): Promise<boolean> {
+    if (typeof window === 'undefined') return false;
+    this.userInteracted = true;
+    let unlocked = false;
+
+    try {
+      const ctx = this.getAudioContext();
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+        if (ctx.state === 'running') {
+          unlocked = true;
+        }
+      }
+    } catch {
+      // ignore Web Audio unlock errors
+    }
+
+    // Also unlock both HTMLAudioElements during the same user gesture
+    try {
+      if (!this.ringtoneUnlocked) {
+        for (const prio of ['normal', 'urgent'] as const) {
+          const audio = this.getRingtoneAudio(prio);
+          if (!audio) continue;
+          audio.muted = true;
+          const p = audio.play();
+          if (p && typeof p.then === 'function') {
+            await p.catch(() => {});
+          }
+          audio.pause();
+          audio.currentTime = 0;
+          audio.muted = false;
+        }
+        this.ringtoneUnlocked = true;
+        unlocked = true;
+      }
+    } catch {
+      // ignore HTMLAudio unlock errors
+    }
+
+    if (unlocked) {
+      this.setAudioUnlocked(true);
+      if (this.pendingUnlockReplay && this.activeRingingIds.size > 0 && this.config.enabled) {
+        this.pendingUnlockReplay = false;
+        this.playAlertCycle(this.repeatSessionId);
+      }
+    }
+    return unlocked;
+  }
+
   private initInteractionListener() {
     if (typeof window === 'undefined') return;
-    const unlock = () => {
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'click', 'keydown', 'touchstart'];
+    const handleGesture = () => {
       this.userInteracted = true;
-      if (this.audioCtx && this.audioCtx.state === 'suspended') {
-        this.audioCtx.resume().catch(() => {});
-      }
-      window.removeEventListener('click', unlock);
-      window.removeEventListener('keydown', unlock);
-      window.removeEventListener('touchstart', unlock);
+      void this.unlockAudio().then((ok) => {
+        if (ok) {
+          events.forEach((evt) => window.removeEventListener(evt, handleGesture));
+        }
+      });
     };
-    window.addEventListener('click', unlock, { once: true, passive: true });
-    window.addEventListener('keydown', unlock, { once: true, passive: true });
-    window.addEventListener('touchstart', unlock, { once: true, passive: true });
+    events.forEach((evt) => window.addEventListener(evt, handleGesture, { passive: true }));
   }
 
   private getAudioContext(): AudioContext | null {
@@ -109,6 +729,13 @@ class SoundService {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       if (AudioContextClass) {
         this.audioCtx = new AudioContextClass();
+        this.compressor = this.audioCtx.createDynamicsCompressor();
+        this.compressor.threshold.setValueAtTime(-14, this.audioCtx.currentTime);
+        this.compressor.knee.setValueAtTime(12, this.audioCtx.currentTime);
+        this.compressor.ratio.setValueAtTime(6, this.audioCtx.currentTime);
+        this.compressor.attack.setValueAtTime(0.003, this.audioCtx.currentTime);
+        this.compressor.release.setValueAtTime(0.15, this.audioCtx.currentTime);
+        this.compressor.connect(this.audioCtx.destination);
       }
     }
     if (this.audioCtx && this.audioCtx.state === 'suspended' && this.userInteracted) {
@@ -117,65 +744,469 @@ class SoundService {
     return this.audioCtx;
   }
 
+  private getOutputNode(ctx: AudioContext): AudioNode {
+    return this.compressor || ctx.destination;
+  }
+
   /**
-   * Play the new booking alert sound based on current configuration
+   * Energetic, clear professional voice announcement (female / male / auto)
+   * using the selected Short or Full Recommended Voice Alert script.
    */
-  public playNewBookingSound(toneOverride?: AlertSoundTone) {
-    if (!this.config.enabled && !toneOverride) return;
+  private speakNewBooking(
+    volumeOverride?: number,
+    priority: BookingAlertPriority = 'normal',
+    scriptOverride?: VoiceAlertScript,
+    genderOverride?: VoiceAlertGender,
+    onComplete?: () => void
+  ) {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      onComplete?.();
+    };
 
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      finish();
+      return;
+    }
     try {
-      const ctx = this.getAudioContext();
-      if (!ctx) return;
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+      const scriptKey = scriptOverride ?? this.config.voiceScript ?? 'short';
+      const genderKey = genderOverride ?? this.config.voiceGender ?? 'female';
+      const scriptDef = VOICE_ALERT_SCRIPTS[scriptKey] || VOICE_ALERT_SCRIPTS.short;
+      const phrase = priority === 'urgent' ? scriptDef.urgentSpeechText : scriptDef.speechText;
 
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
+      const utter = new SpeechSynthesisUtterance(phrase);
+      const { voice, exactGenderMatch } = this.selectVoice(genderKey);
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || 'en-IN';
+      } else {
+        utter.lang = 'en-IN';
       }
 
-      const selectedTone = toneOverride || this.config.tone;
-      const masterVol = Math.max(0.05, Math.min(1, this.config.volume));
-
-      switch (selectedTone) {
-        case 'doorstep':
-          this.playDoorstepChime(ctx, masterVol);
-          break;
-        case 'two_tone':
-          this.playTwoTone(ctx, masterVol);
-          break;
-        case 'arpeggio':
-          this.playArpeggio(ctx, masterVol);
-          break;
-        case 'dispatch':
-          this.playDispatchBeep(ctx, masterVol);
-          break;
-        default:
-          this.playDoorstepChime(ctx, masterVol);
+      if (genderKey === 'female') {
+        utter.rate = 1.04;
+        utter.pitch = exactGenderMatch ? 1.06 : 1.13;
+      } else if (genderKey === 'male') {
+        utter.rate = 1.03;
+        utter.pitch = exactGenderMatch ? 0.94 : 0.85;
+      } else {
+        utter.rate = 1.03;
+        utter.pitch = 1.03;
       }
-    } catch (err) {
-      console.warn('[Audio Alert] Error synthesizing sound:', err);
+
+      utter.volume = Math.max(0.15, Math.min(1, volumeOverride ?? this.config.volume));
+      utter.onend = () => {
+        if (this.activeUtterance === utter) this.activeUtterance = null;
+        finish();
+      };
+      utter.onerror = () => {
+        if (this.activeUtterance === utter) this.activeUtterance = null;
+        finish();
+      };
+      this.activeUtterance = utter;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      finish();
     }
   }
 
   /**
-   * Tone 1: Doorstep Chime (Classic rich "Ding-Dong" arrival bell)
-   * High note (G5 / 784Hz) then Warm note (E5 / 659Hz)
+   * Preview a voice alert script & female/male/auto style with a crisp short notification chime
+   * right before the announcement.
    */
-  private playDoorstepChime(ctx: AudioContext, volume: number) {
-    const now = ctx.currentTime;
+  public previewVoiceAlert(
+    script?: VoiceAlertScript,
+    gender?: VoiceAlertGender,
+    priority: BookingAlertPriority = 'normal'
+  ) {
+    this.userInteracted = true;
+    const masterVol = Math.max(0.15, Math.min(1, this.config.volume));
 
-    // Ding (G5)
-    this.createBellHarmonic(ctx, 783.99, now, 0.45, volume);
+    if (this.voiceTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.voiceTimer);
+      this.voiceTimer = null;
+    }
 
-    // Dong (E5) after 260ms
-    this.createBellHarmonic(ctx, 659.25, now + 0.26, 0.75, volume * 1.1);
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // ignore
+    }
+
+    try {
+      const ctx = this.getAudioContext();
+      if (ctx) {
+        const triggerChime = () => {
+          this.setAudioUnlocked(true);
+          this.playShortPreChime(ctx, masterVol, priority);
+        };
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(triggerChime).catch(() => {});
+        } else {
+          triggerChime();
+        }
+      }
+    } catch {
+      // ignore Web Audio failure and still speak
+    }
+
+    const delayMs = priority === 'urgent' ? 440 : 390;
+    if (typeof window !== 'undefined') {
+      this.voiceTimer = window.setTimeout(() => {
+        this.voiceTimer = null;
+        this.speakNewBooking(masterVol, priority, script, gender);
+      }, delayMs);
+    }
   }
 
   /**
-   * Tone 2: Two-Tone High Clarity Ping (D5 -> A5)
+   * Play a single notification ringtone sequence:
+   * Chime (Ding-Dong! ×2 / selected tone) -> optional voice alert (Short or Full script).
+   * Uses urgent-booking-alert.mp3 for urgent/breakdown bookings.
    */
-  private playTwoTone(ctx: AudioContext, volume: number) {
+  public playNewBookingSound(
+    toneOverride?: AlertSoundTone,
+    includeVoice?: boolean,
+    priority: BookingAlertPriority = 'normal',
+    onVoiceComplete?: () => void
+  ) {
+    if (!this.config.enabled && !toneOverride && priority === 'normal') {
+      onVoiceComplete?.();
+      return;
+    }
+
+    try {
+      const selectedTone = toneOverride || this.config.tone;
+      const masterVol = Math.max(0.1, Math.min(1, this.config.volume));
+
+      const playSynthFallback = () => {
+        const ctx = this.getAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          if (!this.userInteracted && !toneOverride) {
+            this.pendingUnlockReplay = true;
+            return;
+          }
+          ctx
+            .resume()
+            .then(() => {
+              if (ctx.state === 'running') {
+                this.setAudioUnlocked(true);
+              }
+            })
+            .catch(() => {
+              this.pendingUnlockReplay = true;
+            });
+        } else if (ctx.state === 'running') {
+          this.setAudioUnlocked(true);
+        }
+
+        if (priority === 'urgent') {
+          this.playUrgentPriorityChime(ctx, masterVol);
+          return;
+        }
+
+        switch (selectedTone) {
+          case 'two_tone':
+            this.playPremiumDoubleDingDong(ctx, masterVol);
+            break;
+          case 'doorstep':
+            this.playDoorstepChime(ctx, masterVol);
+            break;
+          case 'arpeggio':
+            this.playArpeggio(ctx, masterVol);
+            break;
+          case 'dispatch':
+            this.playDispatchBeep(ctx, masterVol);
+            break;
+          default:
+            this.playPremiumDoubleDingDong(ctx, masterVol);
+        }
+      };
+
+      if (priority === 'urgent' || selectedTone === 'two_tone') {
+        if (!this.userInteracted && !toneOverride && !this.ringtoneUnlocked) {
+          this.pendingUnlockReplay = true;
+        }
+        this.playMp3Ringtone(masterVol, priority, playSynthFallback);
+      } else {
+        playSynthFallback();
+      }
+
+      const shouldSpeak =
+        typeof includeVoice === 'boolean' ? includeVoice : this.config.voiceAnnounce;
+      if (this.voiceTimer !== null) {
+        window.clearTimeout(this.voiceTimer);
+        this.voiceTimer = null;
+      }
+      if (shouldSpeak && (this.userInteracted || Boolean(toneOverride))) {
+        const voiceDelayMs =
+          priority === 'urgent' ? 1240 : selectedTone === 'two_tone' ? 1480 : 680;
+        this.voiceTimer = window.setTimeout(() => {
+          this.voiceTimer = null;
+          this.speakNewBooking(masterVol, priority, undefined, undefined, onVoiceComplete);
+        }, voiceDelayMs);
+      } else {
+        onVoiceComplete?.();
+      }
+    } catch (err) {
+      console.warn('[Audio Alert] Error playing ringtone:', err);
+      onVoiceComplete?.();
+    }
+  }
+
+  /**
+   * Preview the distinct urgent/breakdown ringtone on demand.
+   */
+  public playUrgentBookingSound(includeVoice?: boolean) {
+    this.playNewBookingSound(this.config.tone, includeVoice ?? this.config.voiceAnnounce, 'urgent');
+  }
+
+  private getCurrentActivePriority(): BookingAlertPriority {
+    for (const prio of this.activeRingingIds.values()) {
+      if (prio === 'urgent') return 'urgent';
+    }
+    return 'normal';
+  }
+
+  private scheduleNextRepeat(sessionId: number, delayMs: number) {
+    if (typeof window === 'undefined') return;
+    if (sessionId !== this.repeatSessionId) return;
+    if (!this.config.enabled || this.activeRingingIds.size === 0) return;
+
+    if (this.repeatTimer !== null) {
+      window.clearTimeout(this.repeatTimer);
+      this.repeatTimer = null;
+    }
+
+    this.repeatTimer = window.setTimeout(() => {
+      this.repeatTimer = null;
+      if (sessionId !== this.repeatSessionId) return;
+      if (!this.config.enabled || this.activeRingingIds.size === 0) {
+        this.stopRepeatingAlert();
+        return;
+      }
+      this.repeatCycles += 1;
+      if (this.repeatCycles >= MAX_REPEAT_CYCLES) {
+        this.stopRepeatingAlert();
+        return;
+      }
+      this.playAlertCycle(sessionId);
+    }, delayMs);
+  }
+
+  private playAlertCycle(sessionId: number) {
+    if (!this.config.enabled || this.activeRingingIds.size === 0) return;
+    if (sessionId !== this.repeatSessionId) return;
+
+    const priority = this.getCurrentActivePriority();
+    if (
+      !this.userInteracted &&
+      !this.ringtoneUnlocked &&
+      (!this.audioCtx || this.audioCtx.state !== 'running')
+    ) {
+      this.pendingUnlockReplay = true;
+      return;
+    }
+
+    const speakThisCycle = this.config.voiceAnnounce;
+    const isFullScript = this.config.voiceScript === 'full';
+
+    // Safety fallback timer in case SpeechSynthesis onend never fires on a mobile browser
+    const safetyDelayMs = !speakThisCycle
+      ? REPEAT_INTERVAL_NO_VOICE_MS
+      : isFullScript
+        ? REPEAT_SAFETY_FULL_MS
+        : REPEAT_SAFETY_SHORT_MS;
+    this.scheduleNextRepeat(sessionId, safetyDelayMs);
+
+    this.playNewBookingSound(undefined, speakThisCycle, priority, () => {
+      if (sessionId !== this.repeatSessionId) return;
+      if (!this.config.enabled || this.activeRingingIds.size === 0) return;
+      const pauseMs = !speakThisCycle
+        ? REPEAT_INTERVAL_NO_VOICE_MS
+        : isFullScript
+          ? REPEAT_PAUSE_FULL_VOICE_MS
+          : REPEAT_PAUSE_SHORT_VOICE_MS;
+      this.scheduleNextRepeat(sessionId, pauseMs);
+    });
+  }
+
+  /**
+   * Start a repeating alert for a newly created booking ID until acknowledged.
+   * Uses a chained timeout after each voice announcement ends so scripts never overlap.
+   */
+  public startRepeatingAlert(bookingId: string, priority: BookingAlertPriority = 'normal') {
+    if (!bookingId) return;
+    if (!this.config.enabled) return;
+
+    if (!this.config.repeatUntilAck) {
+      this.playNewBookingSound(undefined, this.config.voiceAnnounce, priority);
+      return;
+    }
+
+    const wasAlreadyRinging = this.activeRingingIds.size > 0;
+    this.activeRingingIds.set(bookingId, priority);
+    this.repeatCycles = 0;
+    this.emitRingingChange();
+
+    if (!this.audioUnlocked) {
+      this.pendingUnlockReplay = true;
+    }
+
+    // Start a fresh chained loop (or upgrade immediately if a new urgent booking arrives)
+    if (!wasAlreadyRinging || priority === 'urgent') {
+      this.repeatSessionId += 1;
+      if (this.repeatTimer !== null && typeof window !== 'undefined') {
+        window.clearTimeout(this.repeatTimer);
+        this.repeatTimer = null;
+      }
+      this.playAlertCycle(this.repeatSessionId);
+    }
+  }
+
+  /**
+   * Acknowledge and silence either one specific booking alert or all ringing alerts.
+   */
+  public stopRepeatingAlert(bookingId?: string) {
+    if (bookingId) {
+      this.activeRingingIds.delete(bookingId);
+    } else {
+      this.activeRingingIds.clear();
+    }
+
+    if (this.activeRingingIds.size === 0) {
+      this.repeatSessionId += 1;
+      this.pendingUnlockReplay = false;
+      this.repeatCycles = 0;
+      if (this.repeatTimer !== null && typeof window !== 'undefined') {
+        window.clearTimeout(this.repeatTimer);
+        this.repeatTimer = null;
+      }
+      if (this.voiceTimer !== null && typeof window !== 'undefined') {
+        window.clearTimeout(this.voiceTimer);
+        this.voiceTimer = null;
+      }
+      for (const audio of [this.ringtoneAudio, this.urgentRingtoneAudio]) {
+        try {
+          if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      try {
+        this.activeUtterance = null;
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {
+        // ignore
+      }
+    }
+    this.emitRingingChange();
+  }
+
+  public getActiveRingingIds(): string[] {
+    return Array.from(this.activeRingingIds.keys());
+  }
+
+  public isRinging(): boolean {
+    return this.activeRingingIds.size > 0;
+  }
+
+  public onRingingChange(cb: (ids: string[]) => void): () => void {
+    this.ringingListeners.add(cb);
+    return () => this.ringingListeners.delete(cb);
+  }
+
+  private emitRingingChange() {
+    const ids = Array.from(this.activeRingingIds.keys());
+    this.ringingListeners.forEach((cb) => {
+      try {
+        cb(ids);
+      } catch {
+        // ignore
+      }
+    });
+  }
+
+  /**
+   * Short crisp pre-announcement notification chime played right before voice alerts.
+   */
+  private playShortPreChime(
+    ctx: AudioContext,
+    volume: number,
+    priority: BookingAlertPriority = 'normal'
+  ) {
     const now = ctx.currentTime;
-    this.createSinePulse(ctx, 587.33, now, 0.22, volume * 0.9);
-    this.createSinePulse(ctx, 880.00, now + 0.16, 0.45, volume);
+    const out = this.getOutputNode(ctx);
+    const v = volume * 0.78;
+    if (priority === 'urgent') {
+      this.createBellHarmonic(ctx, out, 698.46, now, 0.22, v * 0.85);
+      this.createBellHarmonic(ctx, out, 880.0, now + 0.1, 0.24, v * 0.92);
+      this.createBellHarmonic(ctx, out, 1174.66, now + 0.2, 0.36, v);
+      return;
+    }
+    this.createBellHarmonic(ctx, out, 783.99, now, 0.28, v * 0.85);
+    this.createBellHarmonic(ctx, out, 1046.5, now + 0.14, 0.42, v * 0.96);
+  }
+
+  /**
+   * Recommended Synth Fallback: Premium Double "Ding-Dong! Ding-Dong!" (warm, crisp, non-irritating)
+   * Pair 1: G5 (783.99Hz) -> E5 (659.25Hz) + soft C5 body
+   * Pair 2: G5 (783.99Hz) -> E5 (659.25Hz) + gentle C6 bloom
+   */
+  private playPremiumDoubleDingDong(ctx: AudioContext, volume: number) {
+    const now = ctx.currentTime;
+    const out = this.getOutputNode(ctx);
+    const v = volume * 0.82;
+
+    // Ding-Dong 1
+    this.createBellHarmonic(ctx, out, 783.99, now, 0.52, v * 0.9);
+    this.createBellHarmonic(ctx, out, 659.25, now + 0.22, 0.64, v);
+    this.createBellHarmonic(ctx, out, 523.25, now + 0.22, 0.55, v * 0.24);
+
+    // Ding-Dong 2
+    this.createBellHarmonic(ctx, out, 783.99, now + 0.74, 0.52, v * 0.95);
+    this.createBellHarmonic(ctx, out, 659.25, now + 0.96, 0.86, v * 1.04);
+    this.createBellHarmonic(ctx, out, 1046.5, now + 0.96, 0.54, v * 0.18);
+  }
+
+  /**
+   * Urgent Synth Fallback: Crisp Ascending Priority Chime (F5 -> A5 -> C6, then F5 -> A5 -> D6)
+   */
+  private playUrgentPriorityChime(ctx: AudioContext, volume: number) {
+    const now = ctx.currentTime;
+    const out = this.getOutputNode(ctx);
+    const v = volume * 0.88;
+
+    this.createBellHarmonic(ctx, out, 698.46, now, 0.28, v * 0.85);
+    this.createBellHarmonic(ctx, out, 880.0, now + 0.12, 0.28, v * 0.92);
+    this.createBellHarmonic(ctx, out, 1046.5, now + 0.24, 0.42, v);
+
+    this.createBellHarmonic(ctx, out, 698.46, now + 0.66, 0.28, v * 0.88);
+    this.createBellHarmonic(ctx, out, 880.0, now + 0.78, 0.28, v * 0.95);
+    this.createBellHarmonic(ctx, out, 1174.66, now + 0.9, 0.62, v * 1.05);
+  }
+
+  /**
+   * Tone 2: Doorstep Chime (Classic rich "Ding-Dong" arrival bell)
+   */
+  private playDoorstepChime(ctx: AudioContext, volume: number) {
+    const now = ctx.currentTime;
+    const out = this.getOutputNode(ctx);
+    this.createBellHarmonic(ctx, out, 783.99, now, 0.45, volume);
+    this.createBellHarmonic(ctx, out, 659.25, now + 0.26, 0.75, volume * 1.05);
   }
 
   /**
@@ -183,105 +1214,115 @@ class SoundService {
    */
   private playArpeggio(ctx: AudioContext, volume: number) {
     const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.50];
+    const out = this.getOutputNode(ctx);
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
-      this.createBellHarmonic(ctx, freq, now + idx * 0.11, 0.35, volume * 0.85);
+      this.createBellHarmonic(ctx, out, freq, now + idx * 0.11, 0.38, volume * 0.9);
     });
   }
 
   /**
-   * Tone 4: Express Dispatch Alert (Fast crisp electronic twin chime)
+   * Tone 4: Express Dispatch Alert (Fast crisp electronic triple pulse)
    */
   private playDispatchBeep(ctx: AudioContext, volume: number) {
     const now = ctx.currentTime;
-    this.createTrianglePulse(ctx, 880.0, now, 0.12, volume);
-    this.createTrianglePulse(ctx, 1174.66, now + 0.14, 0.28, volume * 0.95);
+    const out = this.getOutputNode(ctx);
+    this.createTrianglePulse(ctx, out, 987.77, now, 0.12, volume);
+    this.createTrianglePulse(ctx, out, 1318.51, now + 0.14, 0.14, volume);
+    this.createTrianglePulse(ctx, out, 1567.98, now + 0.3, 0.28, volume);
   }
 
-  /**
-   * Helper: Bell with rich overtone harmonics & exponential decay
-   */
+  private createProfessionalTone(
+    ctx: AudioContext,
+    out: AudioNode,
+    freq: number,
+    startTime: number,
+    duration: number,
+    vol: number
+  ) {
+    // Primary body (triangle + sine blend for loud clarity on laptop & phone speakers)
+    const gainMain = ctx.createGain();
+    gainMain.gain.setValueAtTime(0.0001, startTime);
+    gainMain.gain.linearRampToValueAtTime(vol * 0.85, startTime + 0.012);
+    gainMain.gain.setValueAtTime(vol * 0.72, startTime + duration * 0.45);
+    gainMain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    gainMain.connect(out);
+
+    const oscSine = ctx.createOscillator();
+    oscSine.type = 'sine';
+    oscSine.frequency.setValueAtTime(freq, startTime);
+    oscSine.connect(gainMain);
+    oscSine.start(startTime);
+    oscSine.stop(startTime + duration + 0.02);
+
+    const gainEdge = ctx.createGain();
+    gainEdge.gain.setValueAtTime(0.0001, startTime);
+    gainEdge.gain.linearRampToValueAtTime(vol * 0.32, startTime + 0.01);
+    gainEdge.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.85);
+    gainEdge.connect(out);
+
+    const oscTri = ctx.createOscillator();
+    oscTri.type = 'triangle';
+    oscTri.frequency.setValueAtTime(freq * 1.998, startTime);
+    oscTri.connect(gainEdge);
+    oscTri.start(startTime);
+    oscTri.stop(startTime + duration + 0.02);
+  }
+
   private createBellHarmonic(
     ctx: AudioContext,
+    out: AudioNode,
     freq: number,
     startTime: number,
     duration: number,
     vol: number
   ) {
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0, startTime);
-    masterGain.gain.linearRampToValueAtTime(vol * 0.55, startTime + 0.015);
+    masterGain.gain.setValueAtTime(0.0001, startTime);
+    masterGain.gain.linearRampToValueAtTime(vol * 0.75, startTime + 0.015);
     masterGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    masterGain.connect(ctx.destination);
+    masterGain.connect(out);
 
-    // Fundamental sine
     const osc1 = ctx.createOscillator();
     osc1.type = 'sine';
     osc1.frequency.setValueAtTime(freq, startTime);
     osc1.connect(masterGain);
     osc1.start(startTime);
-    osc1.stop(startTime + duration);
+    osc1.stop(startTime + duration + 0.02);
 
-    // Harmonic 2 (2x overtone for chime richness)
     const gain2 = ctx.createGain();
-    gain2.gain.setValueAtTime(vol * 0.25, startTime);
+    gain2.gain.setValueAtTime(vol * 0.32, startTime);
     gain2.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.7);
-    gain2.connect(ctx.destination);
+    gain2.connect(out);
 
     const osc2 = ctx.createOscillator();
     osc2.type = 'sine';
     osc2.frequency.setValueAtTime(freq * 2.01, startTime);
     osc2.connect(gain2);
     osc2.start(startTime);
-    osc2.stop(startTime + duration * 0.7);
+    osc2.stop(startTime + duration * 0.7 + 0.02);
   }
 
-  /**
-   * Helper: Pure Sine Pulse
-   */
-  private createSinePulse(
-    ctx: AudioContext,
-    freq: number,
-    startTime: number,
-    duration: number,
-    vol: number
-  ) {
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(vol * 0.6, startTime + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    gain.connect(ctx.destination);
-
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, startTime);
-    osc.connect(gain);
-    osc.start(startTime);
-    osc.stop(startTime + duration);
-  }
-
-  /**
-   * Helper: Triangle wave pulse for digital sharpness
-   */
   private createTrianglePulse(
     ctx: AudioContext,
+    out: AudioNode,
     freq: number,
     startTime: number,
     duration: number,
     vol: number
   ) {
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(vol * 0.5, startTime + 0.01);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(vol * 0.75, startTime + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    gain.connect(ctx.destination);
+    gain.connect(out);
 
     const osc = ctx.createOscillator();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
     osc.connect(gain);
     osc.start(startTime);
-    osc.stop(startTime + duration);
+    osc.stop(startTime + duration + 0.02);
   }
 }
 

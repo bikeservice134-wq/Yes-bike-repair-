@@ -77,7 +77,19 @@ import {
 import { AdminLogin, AdminUser } from './AdminLogin';
 import { auth } from '../../firebase';
 import { signOut } from 'firebase/auth';
-import { soundService, AlertSoundTone, SoundConfig } from '../../services/soundService';
+import {
+  soundService,
+  AlertSoundTone,
+  VoiceAlertScript,
+  VoiceAlertGender,
+  VOICE_ALERT_SCRIPTS,
+  SoundConfig,
+  BrowserNotificationConfig,
+  ExtendedNotificationPermission,
+  BOOKING_RINGTONE_FILE,
+  URGENT_RINGTONE_FILE,
+  detectBookingPriority
+} from '../../services/soundService';
 import {
   ADMIN_NEW_BOOKING_ALERT,
   AdminBusinessSettings,
@@ -313,7 +325,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
         read: false,
         type: 'new_booking',
         title: ADMIN_NEW_BOOKING_ALERT.title,
-        message: `${ADMIN_NEW_BOOKING_ALERT.greeting} ${ADMIN_NEW_BOOKING_ALERT.headline} ${ADMIN_NEW_BOOKING_ALERT.banner} ${ADMIN_NEW_BOOKING_ALERT.cta} (Priya Nambiar · Basic General Service in BTM Layout)`
+        message: ADMIN_NEW_BOOKING_ALERT.subtitle
       },
       {
         id: 'alert-2',
@@ -354,24 +366,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
   const [alertsDropdownFilter, setAlertsDropdownFilter] = useState<'all' | 'unread' | 'bookings'>('all');
   const [alertFilterType, setAlertFilterType] = useState<string>('all');
   const [alertSearchQuery, setAlertSearchQuery] = useState('');
-  const [desktopPermission, setDesktopPermission] = useState<string>(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      return Notification.permission;
-    }
-    return 'default';
-  });
+  const [desktopPermission, setDesktopPermission] = useState<ExtendedNotificationPermission>(() =>
+    soundService.getNotificationPermission()
+  );
+  const [browserNotifConfig, setBrowserNotifConfig] = useState<BrowserNotificationConfig>(() =>
+    soundService.getBrowserNotifConfig()
+  );
+  const [hiddenNewBookingsCount, setHiddenNewBookingsCount] = useState(0);
 
-  // Sound state
+  // Sound & repeating alert state
   const [soundConfig, setSoundConfig] = useState<SoundConfig>(() => soundService.getConfig());
+  const [audioUnlocked, setAudioUnlocked] = useState<boolean>(() => soundService.isAudioUnlocked());
+  const [ringingIds, setRingingIds] = useState<string[]>(() => soundService.getActiveRingingIds());
+  const [lastNotifiedBookingId, setLastNotifiedBookingId] = useState<string | null>(() =>
+    soundService.getLastNotifiedBookingId()
+  );
+  const [voicesTick, setVoicesTick] = useState(0);
   const [newBookingToast, setNewBookingToast] = useState<Booking | null>(null);
   const knownBookingIdsRef = useRef<Set<string>>(new Set(bookings.map((b) => b.id)));
   const isInitialLoadRef = useRef(true);
+  const baseTitleRef = useRef<string>(
+    typeof document !== 'undefined' && document.title ? document.title : 'Admin Portal | Yes Bike Service'
+  );
 
+  // Subscribe to soundService unlock, ringing, last-notified-ID, and speech voice updates
+  useEffect(() => {
+    const unsubUnlock = soundService.onAudioUnlockChange(setAudioUnlocked);
+    const unsubRinging = soundService.onRingingChange(setRingingIds);
+    const unsubLastId = soundService.onLastNotifiedChange(setLastNotifiedBookingId);
+    const unsubVoices = soundService.onVoicesChange(() => setVoicesTick((t) => t + 1));
+    return () => {
+      unsubUnlock();
+      unsubRinging();
+      unsubLastId();
+      unsubVoices();
+    };
+  }, []);
+
+  const matchedVoiceLabel = useMemo(
+    () => soundService.getMatchedVoiceLabel(soundConfig.voiceGender),
+    [soundConfig.voiceGender, voicesTick]
+  );
+
+  // Keep incoming booking banner pinned while its repeating ringtone is unacknowledged
   useEffect(() => {
     if (!newBookingToast) return;
+    if (soundConfig.repeatUntilAck && ringingIds.includes(newBookingToast.id)) {
+      return;
+    }
     const timer = setTimeout(() => setNewBookingToast(null), 12000);
     return () => clearTimeout(timer);
-  }, [newBookingToast]);
+  }, [newBookingToast, soundConfig.repeatUntilAck, ringingIds]);
 
   // Persist local preferences
   useEffect(() => {
@@ -427,75 +472,420 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
     setSoundConfig(soundService.getConfig());
   };
 
+  const handleUpdateBrowserNotifConfig = (updates: Partial<BrowserNotificationConfig>) => {
+    soundService.saveBrowserNotifConfig(updates);
+    setBrowserNotifConfig(soundService.getBrowserNotifConfig());
+  };
+
+  const handleRequestDesktopPermission = async () => {
+    const res = await soundService.requestNotificationPermission();
+    setDesktopPermission(res);
+    setBrowserNotifConfig(soundService.getBrowserNotifConfig());
+    if (res === 'granted') {
+      triggerToast('Browser notifications enabled. Alerts will appear even in another tab.');
+      soundService.sendTestNotification(() => setActiveTab('notifications'));
+    } else if (res === 'denied') {
+      triggerToast('Notifications blocked. Allow them from your browser address bar site settings.');
+    } else if (res === 'unsupported') {
+      triggerToast('This browser does not support desktop notifications.');
+    }
+  };
+
+  const handleTestBrowserNotification = () => {
+    const perm = soundService.getNotificationPermission();
+    setDesktopPermission(perm);
+    if (perm !== 'granted') {
+      void handleRequestDesktopPermission();
+      return;
+    }
+    const ok = soundService.sendTestNotification(() => setActiveTab('notifications'));
+    triggerToast(
+      ok
+        ? 'Test browser alert sent! Check your system notifications.'
+        : 'Could not display browser notification. Check OS Do Not Disturb settings.'
+    );
+  };
+
   const handleTestSound = (tone?: AlertSoundTone) => {
-    soundService.playNewBookingSound(tone);
+    void soundService.unlockAudio();
+    soundService.playNewBookingSound(tone || soundConfig.tone, soundConfig.voiceAnnounce, 'normal');
+  };
+
+  const handleTestUrgentSound = () => {
+    void soundService.unlockAudio();
+    soundService.playUrgentBookingSound(soundConfig.voiceAnnounce);
+  };
+
+  const handleUnlockAudio = async () => {
+    const ok = await soundService.unlockAudio();
+    setAudioUnlocked(ok || soundService.isAudioUnlocked());
+    if (ok) {
+      soundService.playNewBookingSound(undefined, false);
+      triggerToast('Booking alert sound enabled.');
+    }
+  };
+
+  const acknowledgeBookingAlert = (bookingId?: string, broadcast = true) => {
+    soundService.stopRepeatingAlert(bookingId);
+    if (bookingId) {
+      setAlerts((prev) =>
+        prev.map((a) => (a.bookingId === bookingId ? { ...a, read: true } : a))
+      );
+      setNewBookingToast((prev) => (prev?.id === bookingId ? null : prev));
+    } else {
+      setAlerts((prev) => prev.map((a) => ({ ...a, read: true })));
+      setNewBookingToast(null);
+      setHiddenNewBookingsCount(0);
+    }
+    if (broadcast) {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('yesbike_bookings');
+          ch.postMessage({ type: 'alert:acknowledged', bookingId: bookingId || null });
+          ch.close();
+        }
+      } catch {
+        // ignore BroadcastChannel errors
+      }
+    }
+  };
+
+  // Sync browser notification permission live when user changes it in browser settings
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let permStatus: PermissionStatus | null = null;
+
+    const syncPermission = () => {
+      setDesktopPermission(soundService.getNotificationPermission());
+      if (!document.hidden) {
+        setHiddenNewBookingsCount(0);
+      }
+    };
+
+    const handleFocus = () => setHiddenNewBookingsCount(0);
+
+    document.addEventListener('visibilitychange', syncPermission);
+    window.addEventListener('focus', handleFocus);
+
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      navigator.permissions
+        .query({ name: 'notifications' as PermissionName })
+        .then((status) => {
+          permStatus = status;
+          setDesktopPermission(soundService.getNotificationPermission());
+          status.onchange = () => {
+            setDesktopPermission(soundService.getNotificationPermission());
+          };
+        })
+        .catch(() => {
+          // Permissions API unavailable in some browsers
+        });
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', syncPermission);
+      window.removeEventListener('focus', handleFocus);
+      if (permStatus) {
+        permStatus.onchange = null;
+      }
+    };
+  }, []);
+
+  // Flash browser tab title when new bookings arrive while admin panel is in another tab
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const restoreTitle = baseTitleRef.current || 'Admin Portal | Yes Bike Service';
+
+    if (hiddenNewBookingsCount <= 0) {
+      document.title = restoreTitle;
+      return;
+    }
+
+    let showAlertTitle = true;
+    const alertTitle = `(${hiddenNewBookingsCount}) 🔔 New Booking${hiddenNewBookingsCount > 1 ? 's' : ''}! | Yes Bike Service`;
+    document.title = alertTitle;
+
+    const interval = window.setInterval(() => {
+      if (!document.hidden) {
+        setHiddenNewBookingsCount(0);
+        document.title = restoreTitle;
+        return;
+      }
+      showAlertTitle = !showAlertTitle;
+      document.title = showAlertTitle ? alertTitle : restoreTitle;
+    }, 1500);
+
+    return () => {
+      window.clearInterval(interval);
+      document.title = restoreTitle;
+    };
+  }, [hiddenNewBookingsCount]);
+
+  const mapIncomingBookingPayload = (raw: any): Booking | null => {
+    if (!raw || typeof raw !== 'object' || !raw.id) return null;
+    if (raw.brand && raw.serviceType && typeof raw.amount === 'number') {
+      return raw as Booking;
+    }
+
+    const vehicleStr = String(raw.vehicle || '').trim();
+    const isScooter = /scooter|activa|jupiter|access|ntorq|dio|burgman|fascino|ray\s?zr|pleasure|destini|maestro|chetak|vespa|aprilia/i.test(
+      vehicleStr
+    );
+    const cleanedVehicle = vehicleStr.replace(/^(Bike|Scooter)\s*[-–:]\s*/i, '').trim();
+    const multiWordBrand = /^(Royal Enfield|Harley Davidson|Hero Electric|CF Moto|Moto Morini)\s*/i.exec(
+      cleanedVehicle
+    );
+    let brand = String(raw.brand || '').trim();
+    let model = String(raw.model || '').trim();
+    if (!brand) {
+      if (multiWordBrand) {
+        brand = multiWordBrand[1];
+        model = cleanedVehicle.slice(multiWordBrand[0].length).trim();
+      } else {
+        const parts = cleanedVehicle.split(/\s+/).filter(Boolean);
+        brand = parts[0] || 'Two-Wheeler';
+        model = parts.slice(1).join(' ');
+      }
+    }
+
+    const serviceStr = String(raw.serviceType || raw.service || 'General Service').trim();
+    const priceMatch = serviceStr.match(/₹\s*([\d,]+)/);
+    const parsedAmount =
+      typeof raw.amount === 'number'
+        ? raw.amount
+        : priceMatch
+        ? parseInt(priceMatch[1].replace(/,/g, ''), 10) || 699
+        : 699;
+
+    const createdAt = String(raw.createdAt || new Date().toISOString());
+
+    return {
+      id: String(raw.id),
+      customerName: String(raw.customerName || 'Rider'),
+      phone: String(raw.phone || ''),
+      location: String(raw.location || 'Bengaluru'),
+      vehicleType: raw.vehicleType === 'Scooter' || isScooter ? 'Scooter' : 'Bike',
+      brand,
+      model,
+      serviceType: serviceStr,
+      customerNotes: raw.customerNotes || raw.message || undefined,
+      date: String(raw.date || createdAt.slice(0, 10)),
+      time: String(raw.time || 'Immediate'),
+      amount: parsedAmount,
+      advancePaid: typeof raw.advancePaid === 'number' ? raw.advancePaid : 0,
+      remainingBalance: typeof raw.remainingBalance === 'number' ? raw.remainingBalance : parsedAmount,
+      paymentMethod: raw.paymentMethod || 'UPI / GPay',
+      paymentStatus: raw.paymentStatus || 'Unpaid',
+      status: raw.status && raw.status !== 'New' ? raw.status : 'pending',
+      createdAt,
+      isNew: true,
+      history: Array.isArray(raw.history)
+        ? raw.history
+        : [
+            {
+              timestamp: createdAt.replace('T', ' ').substring(0, 16),
+              status: 'pending',
+              note: 'Customer submitted doorstep booking',
+              updatedBy: 'Storefront Portal'
+            }
+          ]
+    };
   };
 
   const createAlertForBooking = (b: Booking) => {
+    // Persist the last notified booking ID to prevent duplicate alerts across reloads/tabs
+    soundService.markBookingNotified(b.id);
+
+    const vehicleLabel = `${b.brand} ${b.model}`.trim();
+    const priority = detectBookingPriority(b);
+    const isUrgent = priority === 'urgent';
+    const alertTitle = isUrgent ? ADMIN_NEW_BOOKING_ALERT.urgentTitle : ADMIN_NEW_BOOKING_ALERT.title;
+    const alertSubtitle = isUrgent
+      ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle
+      : ADMIN_NEW_BOOKING_ALERT.subtitle;
+    const alertFooter = isUrgent
+      ? ADMIN_NEW_BOOKING_ALERT.urgentFooter
+      : ADMIN_NEW_BOOKING_ALERT.footer;
+
     const newAlert: LiveAlert = {
       id: `alert-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       bookingId: b.id,
       customerName: b.customerName,
       phone: b.phone,
       location: b.location,
-      vehicle: `${b.brand} ${b.model}`,
+      vehicle: vehicleLabel,
       service: b.serviceType,
       amount: b.amount,
       time: 'Just now',
       timestamp: Date.now(),
       read: false,
       type: 'new_booking',
-      title: ADMIN_NEW_BOOKING_ALERT.title,
-      message: `${ADMIN_NEW_BOOKING_ALERT.greeting} ${ADMIN_NEW_BOOKING_ALERT.headline} ${ADMIN_NEW_BOOKING_ALERT.banner} ${ADMIN_NEW_BOOKING_ALERT.cta} (${b.customerName} · ${b.brand} ${b.model} in ${b.location})`
+      priority,
+      title: alertTitle,
+      message: alertSubtitle
     };
 
     setAlerts((prev) => [newAlert, ...prev]);
-    soundService.playNewBookingSound();
+    soundService.startRepeatingAlert(b.id, priority);
     soundService.triggerDesktopNotification(
-      ADMIN_NEW_BOOKING_ALERT.title,
-      `${ADMIN_NEW_BOOKING_ALERT.greeting}\n${ADMIN_NEW_BOOKING_ALERT.headline}\n${ADMIN_NEW_BOOKING_ALERT.banner}\n${ADMIN_NEW_BOOKING_ALERT.cta}\n\n${b.customerName} · ${b.brand} ${b.model} · ${b.serviceType} (${b.location})`
+      alertTitle,
+      `${alertSubtitle}\nCustomer: ${b.customerName} (${b.phone})\nVehicle: ${vehicleLabel}\nService: ${b.serviceType}\nLocation: ${b.location}\n${alertFooter}`,
+      {
+        tag: `ybs-booking-${b.id}`,
+        requireInteraction: true,
+        onClick: () => {
+          acknowledgeBookingAlert(b.id);
+          setActiveTab('bookings');
+          setSelectedBooking(b);
+          setHiddenNewBookingsCount(0);
+        }
+      }
     );
+    if (typeof document !== 'undefined' && document.hidden) {
+      setHiddenNewBookingsCount((c) => c + 1);
+    }
     setNewBookingToast(b);
   };
 
-  // Real-time Firestore Subscriptions
+  const createAlertRef = useRef(createAlertForBooking);
+  createAlertRef.current = createAlertForBooking;
+
+  // Real-time Subscriptions (Firestore docChanges + Server SSE + Cross-Tab BroadcastChannel & storage)
   useEffect(() => {
     seedInitialDataIfEmpty().catch(() => {});
 
-    const unsubBookings = subscribeToBookings((liveBookings) => {
-      const isInitial = isInitialLoadRef.current;
+    const ingestExternalBooking = (raw: any) => {
+      const normalized = mapIncomingBookingPayload(raw);
+      if (!normalized) return;
+      if (
+        knownBookingIdsRef.current.has(normalized.id) ||
+        soundService.hasNotifiedBooking(normalized.id)
+      ) {
+        knownBookingIdsRef.current.add(normalized.id);
+        return;
+      }
+      knownBookingIdsRef.current.add(normalized.id);
+      setBookings((prev) =>
+        prev.some((existing) => existing.id === normalized.id) ? prev : [normalized, ...prev]
+      );
+      createAlertRef.current(normalized);
+    };
+
+    const unsubBookings = subscribeToBookings((liveBookings, meta) => {
       const currentKnown = knownBookingIdsRef.current;
 
-      if (isInitial) {
+      if (meta.isInitialSnapshot || isInitialLoadRef.current) {
+        // Seed existing booking IDs silently — NEVER play audio for existing records
         liveBookings.forEach((b) => currentKnown.add(b.id));
+        soundService.seedKnownBookingIds(liveBookings.map((b) => b.id));
         isInitialLoadRef.current = false;
-        setBookings(liveBookings);
-      } else {
-        const brandNewBookings = liveBookings.filter((b) => !currentKnown.has(b.id));
-        liveBookings.forEach((b) => currentKnown.add(b.id));
-        setBookings(liveBookings);
-
-        if (brandNewBookings.length > 0) {
-          createAlertForBooking(brandNewBookings[0]);
+        if (liveBookings.length > 0) {
+          setBookings(liveBookings);
         }
+        return;
       }
+
+      // Detect strictly newly added booking IDs from Firestore docChanges()
+      const brandNewBookings = meta.addedBookings.filter(
+        (b) => b.id && !currentKnown.has(b.id) && !soundService.hasNotifiedBooking(b.id)
+      );
+
+      liveBookings.forEach((b) => currentKnown.add(b.id));
+      if (liveBookings.length > 0) {
+        setBookings(liveBookings);
+      }
+
+      brandNewBookings.slice(0, 3).forEach((b) => {
+        createAlertRef.current(b);
+      });
     });
 
     const handleCustomNewBooking = (e: Event) => {
       const customEvent = e as CustomEvent<Booking>;
       if (customEvent.detail) {
-        knownBookingIdsRef.current.add(customEvent.detail.id);
-        createAlertForBooking(customEvent.detail);
+        ingestExternalBooking(customEvent.detail);
       }
     };
     window.addEventListener('yesbike_new_booking', handleCustomNewBooking);
+
+    // Cross-tab BroadcastChannel listener (instant notifications + cross-tab ring silence sync)
+    let broadcastChannel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        broadcastChannel = new BroadcastChannel('yesbike_bookings');
+        broadcastChannel.onmessage = (event) => {
+          const payload = event.data;
+          if (payload?.type === 'booking:created' && payload.booking) {
+            ingestExternalBooking(payload.booking);
+          } else if (payload?.type === 'alert:acknowledged') {
+            soundService.stopRepeatingAlert(payload.bookingId || undefined);
+            if (payload.bookingId) {
+              setNewBookingToast((prev) => (prev?.id === payload.bookingId ? null : prev));
+            } else {
+              setNewBookingToast(null);
+            }
+          }
+        };
+      }
+    } catch {
+      broadcastChannel = null;
+    }
+
+    // Cross-tab localStorage storage event fallback
+    const handleStorageEvent = (e: StorageEvent) => {
+      if (e.key !== 'yesbike_admin_bookings' || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue);
+        if (!Array.isArray(parsed)) return;
+        const unseen = parsed.filter(
+          (item) =>
+            item?.id &&
+            !knownBookingIdsRef.current.has(item.id) &&
+            !soundService.hasNotifiedBooking(item.id)
+        );
+        unseen.slice(0, 3).forEach((item) => ingestExternalBooking(item));
+      } catch {
+        // ignore malformed storage payloads
+      }
+    };
+    window.addEventListener('storage', handleStorageEvent);
+
+    // Server-Sent Events stream for bookings from any customer device/browser
+    let eventSource: EventSource | null = null;
+    try {
+      if (typeof EventSource !== 'undefined') {
+        eventSource = new EventSource('/api/bookings/stream');
+        eventSource.addEventListener('booking:created', (event) => {
+          try {
+            const data = JSON.parse((event as MessageEvent).data);
+            ingestExternalBooking(data);
+          } catch {
+            // ignore malformed SSE payload
+          }
+        });
+      }
+    } catch {
+      eventSource = null;
+    }
 
     const unsubMechanics = subscribeToMechanics((liveMechanics) => setMechanics(liveMechanics));
     const unsubInvoices = subscribeToInvoices((liveInvoices) => setInvoices(liveInvoices));
     const unsubJobCards = subscribeToJobCards((liveJobCards) => setJobCards(liveJobCards));
 
     return () => {
+      soundService.stopRepeatingAlert();
       window.removeEventListener('yesbike_new_booking', handleCustomNewBooking);
+      window.removeEventListener('storage', handleStorageEvent);
+      try {
+        broadcastChannel?.close();
+      } catch {
+        // ignore
+      }
+      try {
+        eventSource?.close();
+      } catch {
+        // ignore
+      }
       unsubBookings();
       unsubMechanics();
       unsubInvoices();
@@ -653,6 +1043,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
   // CRUD Handlers
   const handleCreateManualBooking = (booking: Booking) => {
     knownBookingIdsRef.current.add(booking.id);
+    soundService.markBookingNotified(booking.id);
     setBookings((prev) => [booking, ...prev]);
     saveBookingPermanently(booking).catch(() => {});
     if (booking.mechanicId) {
@@ -716,6 +1107,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
   };
 
   const handleUpdateStatus = (bookingId: string, newStatus: BookingStatus, note?: string) => {
+    acknowledgeBookingAlert(bookingId);
     const actor = adminUser?.name || 'Admin';
     updateBookingStatusPermanently(bookingId, newStatus, note, actor).catch(() => {});
 
@@ -777,6 +1169,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
     const mech = mechanics.find((m) => m.id === mechanicId);
     if (!mech) return;
 
+    acknowledgeBookingAlert(bookingId);
     assignMechanicPermanently(bookingId, mech).catch(() => {});
     const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 16);
     const historyItem = {
@@ -1473,8 +1866,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               )}
             </div>
 
-            {/* Sound Control */}
-            <div className="relative">
+            {/* Active Ringing Silence Button */}
+            {ringingIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => acknowledgeBookingAlert()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-black transition-colors cursor-pointer animate-pulse whitespace-nowrap shrink-0"
+                title="Acknowledge and stop the repeating booking ringtone"
+              >
+                <BellRing className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Silence Ring ({ringingIds.length})</span>
+                <span className="sm:hidden">Stop ({ringingIds.length})</span>
+              </button>
+            )}
+
+            {/* First-Interaction Audio Unlock Prompt (browser autoplay policy) */}
+            {!audioUnlocked && soundConfig.enabled && ringingIds.length === 0 && (
+              <button
+                type="button"
+                onClick={() => void handleUnlockAudio()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107]/25 border border-[#FFC107]/50 text-[#FFC107] text-[11px] font-black transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                title="Browsers require one click before booking ringtones can autoplay"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Enable Sound</span>
+              </button>
+            )}
+
+            {/* Sound Control + Auto Alert ON/OFF */}
+            <div className="relative flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundConfig.enabled;
+                  if (next) void soundService.unlockAudio();
+                  handleUpdateSoundConfig({ enabled: next });
+                  triggerToast(`Auto Alert turned ${next ? 'ON' : 'OFF'}.`);
+                }}
+                className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  soundConfig.enabled
+                    ? 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-300'
+                    : 'bg-[#0B0B0D] hover:bg-white/10 border-white/10 text-zinc-400 hover:text-white'
+                }`}
+                title="Toggle automatic ringtone alerts when a new booking arrives"
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    soundConfig.enabled ? 'bg-emerald-400' : 'bg-zinc-500'
+                  }`}
+                />
+                <span>Sound {soundConfig.enabled ? 'ON' : 'OFF'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -1486,17 +1929,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     ? 'bg-[#0B0B0D] border-[#FFC107]/40 text-[#FFC107]'
                     : 'bg-[#0B0B0D] border-white/10 text-zinc-500 hover:text-white'
                 }`}
-                title="Booking Alert Sound Settings"
+                title="Live Booking Alert Ringtone Settings"
               >
                 {soundConfig.enabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
 
               {showSoundMenu && (
-                <div className="absolute right-0 mt-2 w-72 bg-[#141417] border border-white/15 rounded-xl shadow-2xl z-50 p-4 space-y-3.5">
+                <div className="absolute right-0 top-full mt-2 w-76 bg-[#141417] border border-white/15 rounded-xl shadow-2xl z-50 p-4 space-y-3.5">
                   <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                    <span className="text-xs font-black text-white uppercase tracking-wider">
-                      New Booking Sound
-                    </span>
+                    <div>
+                      <span className="text-xs font-black text-white uppercase tracking-wider block">
+                        Booking Alert Ringtone
+                      </span>
+                      <span className="text-[10px] font-mono text-zinc-400">
+                        {BOOKING_RINGTONE_FILE}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setShowSoundMenu(false)}
@@ -1508,12 +1956,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-white block">Chime Alerts</span>
-                      <span className="text-[10px] text-zinc-400">Audible ring on new jobs</span>
+                      <span className="text-xs font-bold text-white block">
+                        Auto Alert ({soundConfig.enabled ? 'ON' : 'OFF'})
+                      </span>
+                      <span className="text-[10px] text-zinc-400">Instant ring on new bookings</span>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleUpdateSoundConfig({ enabled: !soundConfig.enabled })}
+                      onClick={() => {
+                        const next = !soundConfig.enabled;
+                        if (next) void soundService.unlockAudio();
+                        handleUpdateSoundConfig({ enabled: next });
+                      }}
                       className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
                         soundConfig.enabled ? 'bg-[#FFC107]' : 'bg-zinc-700'
                       }`}
@@ -1526,10 +1980,98 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     </button>
                   </div>
 
+                  <div className="space-y-1.5 pt-0.5">
+                    <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-200 cursor-pointer">
+                      <span>Repeat until acknowledged</span>
+                      <input
+                        type="checkbox"
+                        checked={soundConfig.repeatUntilAck}
+                        onChange={(e) =>
+                          handleUpdateSoundConfig({ repeatUntilAck: e.target.checked })
+                        }
+                        className="w-3.5 h-3.5 accent-[#FFC107] cursor-pointer"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-200 cursor-pointer">
+                      <span className="leading-tight">Voice alert (with pre-chime)</span>
+                      <input
+                        type="checkbox"
+                        checked={soundConfig.voiceAnnounce}
+                        onChange={(e) =>
+                          handleUpdateSoundConfig({ voiceAnnounce: e.target.checked })
+                        }
+                        className="w-3.5 h-3.5 accent-[#FFC107] cursor-pointer shrink-0"
+                      />
+                    </label>
+                    {soundConfig.voiceAnnounce && (
+                      <div className="mt-1.5 p-2 rounded-lg bg-[#0B0B0D] border border-white/10 space-y-2">
+                        <div>
+                          <div className="text-[10px] font-semibold text-zinc-400 mb-1">
+                            Voice Script
+                          </div>
+                          <div className="grid grid-cols-2 gap-1">
+                            {(
+                              [
+                                { id: 'short', label: 'Short (Best)' },
+                                { id: 'full', label: 'Full Alert' }
+                              ] as Array<{ id: VoiceAlertScript; label: string }>
+                            ).map((item) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  handleUpdateSoundConfig({ voiceScript: item.id });
+                                  soundService.previewVoiceAlert(item.id, soundConfig.voiceGender);
+                                }}
+                                className={`px-2 py-1 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+                                  soundConfig.voiceScript === item.id
+                                    ? 'bg-[#FFC107]/15 border-[#FFC107] text-[#FFC107]'
+                                    : 'bg-[#141417] border-white/10 text-zinc-400 hover:text-white'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] font-semibold text-zinc-400 mb-1">
+                            Voice Style
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(
+                              [
+                                { id: 'female', label: 'Female' },
+                                { id: 'male', label: 'Male' },
+                                { id: 'auto', label: 'Auto' }
+                              ] as Array<{ id: VoiceAlertGender; label: string }>
+                            ).map((item) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  handleUpdateSoundConfig({ voiceGender: item.id });
+                                  soundService.previewVoiceAlert(soundConfig.voiceScript, item.id);
+                                }}
+                                className={`px-1.5 py-1 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+                                  soundConfig.voiceGender === item.id
+                                    ? 'bg-[#FFC107]/15 border-[#FFC107] text-[#FFC107]'
+                                    : 'bg-[#141417] border-white/10 text-zinc-400 hover:text-white'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-2 gap-1.5">
                     {[
-                      { id: 'doorstep', name: 'Doorstep Bell' },
-                      { id: 'two_tone', name: 'Two-Tone Ping' },
+                      { id: 'two_tone', name: 'Ding-Dong ×2 ★' },
+                      { id: 'doorstep', name: 'Classic Bell' },
                       { id: 'arpeggio', name: 'Arpeggio' },
                       { id: 'dispatch', name: 'Express Alert' }
                     ].map((tone) => (
@@ -1570,14 +2112,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleTestSound()}
-                    className="w-full py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-black" />
-                    <span>Test Booking Chime</span>
-                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleTestSound()}
+                      className="flex-1 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-black" />
+                      <span>Test Ringtone</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleTestUrgentSound}
+                      className="px-2.5 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 font-bold text-[11px] cursor-pointer shrink-0"
+                      title={`Preview urgent ringtone (${URGENT_RINGTONE_FILE})`}
+                    >
+                      Urgent
+                    </button>
+                    {ringingIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => acknowledgeBookingAlert()}
+                        className="px-2.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white font-black text-xs cursor-pointer shrink-0"
+                      >
+                        Stop
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1617,7 +2178,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <div className="flex items-center gap-2 text-[11px]">
                       <button
                         type="button"
-                        onClick={() => setAlerts((prev) => prev.map((a) => ({ ...a, read: true })))}
+                        onClick={() => acknowledgeBookingAlert()}
                         className="text-[#FFC107] hover:underline font-semibold cursor-pointer"
                       >
                         Read all
@@ -1631,6 +2192,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       </button>
                     </div>
                   </div>
+
+                  {desktopPermission === 'default' && (
+                    <div className="px-3.5 py-2.5 bg-[#FFC107]/10 border-b border-[#FFC107]/25 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2 text-zinc-200 leading-tight">
+                        <BellRing className="w-3.5 h-3.5 text-[#FFC107] shrink-0" />
+                        <span>Get alerts even when this tab is in the background.</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRequestDesktopPermission}
+                        className="px-2.5 py-1 rounded-md bg-[#FFC107] hover:bg-amber-300 text-black font-black shrink-0 cursor-pointer"
+                      >
+                        Enable
+                      </button>
+                    </div>
+                  )}
+
+                  {desktopPermission === 'denied' && (
+                    <div className="px-3.5 py-2 bg-red-500/10 border-b border-red-500/25 text-[11px] text-red-300 leading-tight">
+                      Browser alerts are blocked. Click the lock icon in your address bar to allow notifications.
+                    </div>
+                  )}
 
                   <div className="px-3 py-2 border-b border-white/10 flex items-center gap-1.5 text-[11px]">
                     {(
@@ -1674,12 +2257,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono font-bold text-[#FFC107] text-[11px]">
-                                {alert.bookingId || alert.title}
-                              </span>
-                              <span className="text-[10px] text-zinc-500">{alert.time}</span>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="font-black uppercase tracking-wider text-[#FFC107] text-[10px]">
+                                  {alert.type === 'new_booking' ? ADMIN_NEW_BOOKING_ALERT.title : alert.title}
+                                </span>
+                                {alert.bookingId && (
+                                  <span className="font-mono font-semibold text-zinc-400 text-[10px]">
+                                    {alert.bookingId}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[10px] text-zinc-500 shrink-0">{alert.time}</span>
                             </div>
-                            <p className="font-semibold text-white leading-snug">{alert.message}</p>
+                            {alert.type === 'new_booking' ? (
+                              <div className="space-y-1">
+                                <p className="font-bold text-white text-[11px] leading-snug">
+                                  {ADMIN_NEW_BOOKING_ALERT.subtitle}
+                                </p>
+                                <div className="space-y-0.5 text-[11px] text-zinc-300 leading-snug">
+                                  <p className="truncate">
+                                    <span className="text-zinc-500">Customer:</span>{' '}
+                                    <span className="font-semibold text-white">{alert.customerName}</span>
+                                  </p>
+                                  <p className="truncate">
+                                    <span className="text-zinc-500">Service:</span>{' '}
+                                    <span className="text-zinc-200">{alert.service}</span>
+                                  </p>
+                                  <p className="truncate">
+                                    <span className="text-zinc-500">Location:</span>{' '}
+                                    <span className="text-zinc-200">{alert.location}</span>
+                                  </p>
+                                </div>
+                                <p className="text-[10px] text-zinc-500 pt-0.5">
+                                  {ADMIN_NEW_BOOKING_ALERT.footer}
+                                </p>
+                              </div>
+                            ) : (
+                              <p className="font-semibold text-white leading-snug">{alert.message}</p>
+                            )}
                             <div className="flex items-center justify-between pt-1">
                               <div className="flex items-center gap-1.5">
                                 {rel && (
@@ -1786,46 +2401,116 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
         )}
 
         {/* Floating Live Incoming Booking Alert Banner */}
-        {newBookingToast && (
-          <div className="fixed top-20 right-4 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] bg-[#141417] border-2 border-[#FFC107] rounded-2xl p-4 shadow-2xl">
+        {newBookingToast && (() => {
+          const isUrgentToast = detectBookingPriority(newBookingToast) === 'urgent';
+          const isToastRinging = ringingIds.includes(newBookingToast.id);
+          return (
+          <div
+            className={`fixed top-20 right-4 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] bg-[#141417] border-2 rounded-2xl p-4 shadow-2xl ${
+              isUrgentToast ? 'border-red-500' : 'border-[#FFC107]'
+            }`}
+          >
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFC107] text-black flex items-center justify-center shrink-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  isUrgentToast ? 'bg-red-500 text-white' : 'bg-[#FFC107] text-black'
+                } ${isToastRinging ? 'animate-bounce' : ''}`}
+              >
                 <BellRing className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#FFC107]">
-                    {ADMIN_NEW_BOOKING_ALERT.title}
-                  </span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className={`text-[10px] font-black uppercase tracking-widest truncate ${
+                        isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
+                      }`}
+                    >
+                      {isUrgentToast ? 'URGENT · LIVE BOOKING ALERT' : ADMIN_NEW_BOOKING_ALERT.eyebrow}
+                    </span>
+                    {isToastRinging && (
+                      <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 animate-pulse shrink-0">
+                        Ringing
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setNewBookingToast(null)}
+                    onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
                     className="text-zinc-400 hover:text-white cursor-pointer"
+                    title="Acknowledge and silence alert"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="mt-1.5 space-y-0.5 text-[11px] text-zinc-200 leading-snug">
-                  <p className="font-bold text-white">{ADMIN_NEW_BOOKING_ALERT.greeting}</p>
-                  <p>{ADMIN_NEW_BOOKING_ALERT.headline}</p>
-                  <p className="text-amber-300 font-semibold">{ADMIN_NEW_BOOKING_ALERT.banner}</p>
-                  <p className="text-zinc-400">{ADMIN_NEW_BOOKING_ALERT.cta}</p>
+                <p className="text-xs font-black text-white mt-0.5 tracking-tight">
+                  {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentTitle : ADMIN_NEW_BOOKING_ALERT.title}
+                </p>
+                <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">
+                  {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle : ADMIN_NEW_BOOKING_ALERT.subtitle}
+                </p>
+
+                <div className="mt-2.5 p-2.5 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-1 text-xs">
+                  <div className="flex items-baseline gap-1.5 min-w-0">
+                    <span className="text-zinc-400 font-semibold shrink-0">Customer:</span>
+                    <span className="font-bold text-white truncate">
+                      {newBookingToast.customerName}
+                    </span>
+                  </div>
+                  {newBookingToast.phone && (
+                    <div className="flex items-baseline gap-1.5 min-w-0">
+                      <span className="text-zinc-400 font-semibold shrink-0">Phone:</span>
+                      <span className="font-mono font-bold text-[#FFC107] truncate">
+                        {newBookingToast.phone}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-baseline gap-1.5 min-w-0">
+                    <span className="text-zinc-400 font-semibold shrink-0">Vehicle:</span>
+                    <span className="text-zinc-100 font-medium truncate">
+                      {newBookingToast.brand} {newBookingToast.model}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5 min-w-0">
+                    <span className="text-zinc-400 font-semibold shrink-0">Service:</span>
+                    <span className="text-zinc-100 font-medium truncate">
+                      {newBookingToast.serviceType}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5 min-w-0">
+                    <span className="text-zinc-400 font-semibold shrink-0">Location:</span>
+                    <span className="text-zinc-100 font-medium truncate">
+                      {newBookingToast.location}
+                    </span>
+                  </div>
                 </div>
-                <h4 className="text-xs font-black text-white mt-2 truncate pt-1.5 border-t border-white/10">
-                  {newBookingToast.customerName} ·{' '}
-                  <span className="font-mono text-[#FFC107]">{newBookingToast.phone}</span>
-                </h4>
-                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  {newBookingToast.brand} {newBookingToast.model} · {newBookingToast.location} · ₹
-                  {newBookingToast.amount}
+
+                <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400">
+                  <Volume2
+                    className={`w-3 h-3 shrink-0 ${
+                      isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
+                    }`}
+                  />
+                  <span>
+                    {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentFooter : ADMIN_NEW_BOOKING_ALERT.footer}
+                  </span>
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {isToastRinging && (
+                    <button
+                      type="button"
+                      onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
+                      className="px-2.5 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-black cursor-pointer transition-colors"
+                    >
+                      Acknowledge &amp; Silence
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
                       handleUpdateStatus(newBookingToast.id, 'accepted', 'Accepted via Live Alert Banner');
-                      setNewBookingToast(null);
+                      acknowledgeBookingAlert(newBookingToast.id);
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black cursor-pointer transition-colors"
                   >
@@ -1835,7 +2520,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     type="button"
                     onClick={() => {
                       setSelectedBooking(newBookingToast);
-                      setNewBookingToast(null);
+                      acknowledgeBookingAlert(newBookingToast.id);
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-[#FFC107] text-black text-xs font-black cursor-pointer"
                   >
@@ -1845,7 +2530,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     type="button"
                     onClick={() => {
                       setShowAssignModal(newBookingToast);
-                      setNewBookingToast(null);
+                      acknowledgeBookingAlert(newBookingToast.id);
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-[#0B0B0D] border border-white/10 text-white text-xs font-bold cursor-pointer"
                   >
@@ -1859,6 +2544,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
                     className="px-2.5 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#22C55E] text-xs font-bold"
                   >
                     WhatsApp mechanic send
@@ -1867,7 +2553,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* Main Scrollable Workspace */}
         <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
@@ -3205,19 +3892,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               onChangeFilterType={setAlertFilterType}
               onChangeSearchQuery={setAlertSearchQuery}
               onTestSound={() => handleTestSound()}
-              onSimulateBooking={handleSimulateNewBooking}
-              onMarkAllRead={() => setAlerts((prev) => prev.map((a) => ({ ...a, read: true })))}
-              onClearAll={() => setAlerts([])}
-              onRequestDesktopPermission={async () => {
-                const res = await soundService.requestNotificationPermission();
-                setDesktopPermission(res);
+              onTestUrgentSound={handleTestUrgentSound}
+              onToggleAutoAlert={() => {
+                const next = !soundConfig.enabled;
+                if (next) void soundService.unlockAudio();
+                handleUpdateSoundConfig({ enabled: next });
+                triggerToast(`Sound alerts turned ${next ? 'ON' : 'OFF'}.`);
               }}
+              onSimulateBooking={handleSimulateNewBooking}
+              onMarkAllRead={() => acknowledgeBookingAlert()}
+              onClearAll={() => {
+                soundService.stopRepeatingAlert();
+                setAlerts([]);
+              }}
+              onRequestDesktopPermission={handleRequestDesktopPermission}
+              onTestBrowserNotification={handleTestBrowserNotification}
+              ringingCount={ringingIds.length}
+              onAcknowledgeAll={() => acknowledgeBookingAlert()}
               onToggleAlertRead={(id) =>
                 setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, read: !a.read } : a)))
               }
               onDeleteAlert={(id) => setAlerts((prev) => prev.filter((a) => a.id !== id))}
-              onOpenBooking={(b) => setSelectedBooking(b)}
-              onOpenAssign={(b) => setShowAssignModal(b)}
+              onOpenBooking={(b) => {
+                acknowledgeBookingAlert(b.id);
+                setSelectedBooking(b);
+              }}
+              onOpenAssign={(b) => {
+                acknowledgeBookingAlert(b.id);
+                setShowAssignModal(b);
+              }}
               onAcceptBooking={(b) => handleUpdateStatus(b.id, 'accepted', 'Accepted via Live Alerts Hub')}
             />
           )}
@@ -3236,36 +3939,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
               {/* Audio Notification Settings */}
               <div className="bg-[#141417] p-6 rounded-xl border border-white/10 space-y-5 text-xs">
-                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <div className="flex items-center justify-between pb-3 border-b border-white/10 gap-3">
                   <div>
-                    <h3 className="text-sm font-black text-white">
-                      Audio Alerts & New Booking Sound
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-black text-white">
+                        Live Booking Alert Ringtone
+                      </h3>
+                      <span className="px-2 py-0.5 rounded bg-[#0B0B0D] border border-white/10 font-mono text-[10px] text-[#FFC107]">
+                        {BOOKING_RINGTONE_FILE}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 font-mono text-[10px] text-red-300">
+                        {URGENT_RINGTONE_FILE}
+                      </span>
+                    </div>
                     <p className="text-[11px] text-zinc-400 mt-0.5">
-                      Audible chime synthesized in-browser whenever a customer submits a new booking.
+                      Sequence: <span className="text-zinc-200 font-semibold">Ding-Dong! · Ding-Dong!</span> chime + clear <span className="text-zinc-200 font-semibold">Female / Male voice announcement</span>. Breakdown &amp; roadside bookings play a distinct urgent chime automatically.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleUpdateSoundConfig({ enabled: !soundConfig.enabled })}
-                    className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${
-                      soundConfig.enabled ? 'bg-[#FFC107]' : 'bg-zinc-700'
+                    onClick={() => {
+                      const next = !soundConfig.enabled;
+                      if (next) void soundService.unlockAudio();
+                      handleUpdateSoundConfig({ enabled: next });
+                    }}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[11px] font-black transition-colors cursor-pointer shrink-0 ${
+                      soundConfig.enabled
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                        : 'bg-zinc-800 border-white/10 text-zinc-400'
                     }`}
                   >
                     <span
-                      className={`block w-4 h-4 rounded-full bg-black transition-transform absolute top-1 ${
-                        soundConfig.enabled ? 'left-7' : 'left-1'
+                      className={`w-2 h-2 rounded-full ${
+                        soundConfig.enabled ? 'bg-emerald-400' : 'bg-zinc-500'
                       }`}
                     />
+                    <span>Sound: {soundConfig.enabled ? 'ON' : 'OFF'}</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
-                    { id: 'doorstep', name: 'Doorstep Bell', desc: 'Rich two-tone arrival chime' },
-                    { id: 'two_tone', name: 'Two-Tone Ping', desc: 'High-clarity electronic ping' },
+                    {
+                      id: 'two_tone',
+                      name: 'Double Ding-Dong! (Recommended)',
+                      desc: `Plays ${BOOKING_RINGTONE_FILE} · Crisp, warm chime`
+                    },
+                    { id: 'doorstep', name: 'Classic Bell', desc: 'Single rich arrival chime' },
                     { id: 'arpeggio', name: 'Harmonic Arpeggio', desc: 'Ascending 4-note melody' },
-                    { id: 'dispatch', name: 'Express Dispatch', desc: 'Crisp double-pulse alert' }
+                    { id: 'dispatch', name: 'Express Dispatch', desc: 'Crisp triple-pulse alert' }
                   ].map((tone) => (
                     <div
                       key={tone.id}
@@ -3286,6 +4008,193 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       <Play className="w-3.5 h-3.5 text-[#FFC107] shrink-0" />
                     </div>
                   ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-white/10 cursor-pointer">
+                    <div>
+                      <div className="font-bold text-white">Repeat until acknowledged</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
+                        Re-rings cleanly after each announcement finishes until silenced
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={soundConfig.repeatUntilAck}
+                      onChange={(e) =>
+                        handleUpdateSoundConfig({ repeatUntilAck: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
+                    />
+                  </label>
+                  <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-white/10 cursor-pointer">
+                    <div>
+                      <div className="font-bold text-white">Voice Announcement</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
+                        {soundConfig.voiceAnnounce
+                          ? `${VOICE_ALERT_SCRIPTS[soundConfig.voiceScript].label} · ${
+                              soundConfig.voiceGender === 'female'
+                                ? 'Female'
+                                : soundConfig.voiceGender === 'male'
+                                  ? 'Male'
+                                  : 'Auto'
+                            } voice`
+                          : 'Chime only (voice muted)'}
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={soundConfig.voiceAnnounce}
+                      onChange={(e) =>
+                        handleUpdateSoundConfig({ voiceAnnounce: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
+                    />
+                  </label>
+                </div>
+
+                {/* Recommended Voice Alert Script & Voice Style */}
+                <div
+                  className={`p-4 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-3.5 transition-opacity ${
+                    soundConfig.voiceAnnounce ? 'opacity-100' : 'opacity-55'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-black text-white text-xs">Recommended Voice Alert</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
+                        Professional energetic, clear voice with a short notification chime before the announcement.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!soundConfig.voiceAnnounce) {
+                          handleUpdateSoundConfig({ voiceAnnounce: true });
+                        }
+                        soundService.previewVoiceAlert(
+                          soundConfig.voiceScript,
+                          soundConfig.voiceGender
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107]/25 border border-[#FFC107]/40 text-[#FFC107] font-bold text-[11px] cursor-pointer shrink-0"
+                    >
+                      <Play className="w-3 h-3 fill-[#FFC107]" />
+                      <span>Preview Voice</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2">
+                    {(['short', 'full'] as VoiceAlertScript[]).map((scriptKey) => {
+                      const def = VOICE_ALERT_SCRIPTS[scriptKey];
+                      const active = soundConfig.voiceScript === scriptKey;
+                      return (
+                        <div
+                          key={scriptKey}
+                          onClick={() => {
+                            handleUpdateSoundConfig({
+                              voiceAnnounce: true,
+                              voiceScript: scriptKey
+                            });
+                            soundService.previewVoiceAlert(scriptKey, soundConfig.voiceGender);
+                          }}
+                          className={`p-3 rounded-xl border flex items-start justify-between gap-3 cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-[#FFC107]/10 border-[#FFC107]'
+                              : 'bg-[#141417] border-white/10 hover:border-white/25'
+                          }`}
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-bold text-xs text-white">{def.label}</span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide ${
+                                  scriptKey === 'short'
+                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                    : 'bg-white/5 text-zinc-300 border border-white/10'
+                                }`}
+                              >
+                                {def.badge}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-zinc-300 leading-relaxed">
+                              “{def.text}”
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label={`Play ${def.label}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleUpdateSoundConfig({
+                                voiceAnnounce: true,
+                                voiceScript: scriptKey
+                              });
+                              soundService.previewVoiceAlert(scriptKey, soundConfig.voiceGender);
+                            }}
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#FFC107] border-[#FFC107] text-black'
+                                : 'bg-[#0B0B0D] border-white/15 text-[#FFC107] hover:border-[#FFC107]/60'
+                            }`}
+                          >
+                            <Play className="w-3 h-3 fill-current" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-white/10">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-zinc-300 mr-1">Voice Style:</span>
+                      {(
+                        [
+                          { id: 'female', label: 'Female (Professional)' },
+                          { id: 'male', label: 'Male (Professional)' },
+                          { id: 'auto', label: 'Auto' }
+                        ] as Array<{ id: VoiceAlertGender; label: string }>
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            handleUpdateSoundConfig({
+                              voiceAnnounce: true,
+                              voiceGender: opt.id
+                            });
+                            soundService.previewVoiceAlert(soundConfig.voiceScript, opt.id);
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                            soundConfig.voiceGender === opt.id
+                              ? 'bg-[#FFC107]/15 border-[#FFC107] text-[#FFC107]'
+                              : 'bg-[#141417] border-white/10 text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-[10px] text-zinc-400 font-mono truncate max-w-full">
+                      Active: {matchedVoiceLabel}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/10 text-[11px]">
+                  <span className="text-zinc-400">
+                    Last notified booking ID (dedupe):{' '}
+                    <span className="font-mono font-bold text-white">
+                      {lastNotifiedBookingId || 'None yet'}
+                    </span>
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      audioUnlocked ? 'text-emerald-400' : 'text-[#FFC107]'
+                    }`}
+                  >
+                    {audioUnlocked ? 'Audio unlocked' : 'Click once to unlock audio'}
+                  </span>
                 </div>
 
                 <div>
@@ -3313,7 +4222,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-black" />
-                    <span>Play Test Chime</span>
+                    <span>Test Ringtone</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTestUrgentSound}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-300 font-bold text-xs cursor-pointer"
+                  >
+                    <BellRing className="w-3.5 h-3.5" />
+                    <span>Test Urgent Ringtone</span>
                   </button>
                   <button
                     type="button"
@@ -3323,6 +4240,121 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <Sparkles className="w-3.5 h-3.5 text-[#FFC107]" />
                     <span>Simulate Incoming Booking</span>
                   </button>
+                  {ringingIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => acknowledgeBookingAlert()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white font-black text-xs cursor-pointer"
+                    >
+                      <BellRing className="w-3.5 h-3.5" />
+                      <span>Acknowledge &amp; Silence</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Browser Notifications Settings (Cross-Tab Alerts) */}
+              <div className="bg-[#141417] p-6 rounded-xl border border-white/10 space-y-4 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-black text-white">
+                        Browser Notifications (Background Tab Alerts)
+                      </h3>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                          desktopPermission === 'granted'
+                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                            : desktopPermission === 'denied'
+                            ? 'bg-red-500/15 text-red-300 border border-red-500/30'
+                            : 'bg-zinc-800 text-zinc-300 border border-white/10'
+                        }`}
+                      >
+                        {desktopPermission === 'granted'
+                          ? 'Allowed'
+                          : desktopPermission === 'denied'
+                          ? 'Blocked'
+                          : desktopPermission === 'unsupported'
+                          ? 'Unsupported'
+                          : 'Not Enabled'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      Show native desktop/mobile notifications and flash the tab title when a new booking arrives while this admin panel is in another tab. Click any alert to jump straight to the booking.
+                    </p>
+                  </div>
+                  {desktopPermission === 'granted' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateBrowserNotifConfig({ enabled: !browserNotifConfig.enabled })
+                      }
+                      aria-label="Toggle browser notifications"
+                      className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer shrink-0 ${
+                        browserNotifConfig.enabled ? 'bg-[#FFC107]' : 'bg-zinc-700'
+                      }`}
+                    >
+                      <span
+                        className={`block w-4 h-4 rounded-full bg-black transition-transform absolute top-1 ${
+                          browserNotifConfig.enabled ? 'left-7' : 'left-1'
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+
+                {desktopPermission === 'granted' && (
+                  <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-white/10 cursor-pointer">
+                    <div>
+                      <div className="font-bold text-white">Only notify when in another tab</div>
+                      <div className="text-[11px] text-zinc-400 mt-0.5">
+                        Suppress OS popups while you are actively viewing this admin tab.
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={browserNotifConfig.onlyWhenBackground}
+                      onChange={(e) =>
+                        handleUpdateBrowserNotifConfig({ onlyWhenBackground: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
+                    />
+                  </label>
+                )}
+
+                {desktopPermission === 'denied' && (
+                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-[11px] text-red-200 leading-relaxed">
+                    Notifications are currently blocked by your browser. Click the site settings (lock/tune) icon in your browser&apos;s address bar, switch <strong className="text-white">Notifications</strong> to <strong className="text-white">Allow</strong>, and return here.
+                  </div>
+                )}
+
+                {desktopPermission === 'unsupported' && (
+                  <div className="p-3 rounded-xl bg-[#0B0B0D] border border-white/10 text-[11px] text-zinc-400">
+                    Your current browser does not support the Notification API. Tab-title flashing and in-page sound chimes remain active.
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {desktopPermission === 'default' && (
+                    <button
+                      type="button"
+                      onClick={handleRequestDesktopPermission}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs cursor-pointer"
+                    >
+                      <BellRing className="w-3.5 h-3.5" />
+                      <span>Enable Browser Alerts</span>
+                    </button>
+                  )}
+                  {desktopPermission === 'granted' && (
+                    <button
+                      type="button"
+                      onClick={handleTestBrowserNotification}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-xs cursor-pointer"
+                    >
+                      <BellRing className="w-3.5 h-3.5" />
+                      <span>Send Test Alert</span>
+                    </button>
+                  )}
                 </div>
               </div>
 

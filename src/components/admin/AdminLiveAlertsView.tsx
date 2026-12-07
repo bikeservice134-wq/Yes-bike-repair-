@@ -32,6 +32,7 @@ export interface LiveAlert {
   timestamp: number;
   read: boolean;
   type: 'new_booking' | 'mechanic_assigned' | 'status_change' | 'service_completed' | 'system';
+  priority?: 'normal' | 'urgent';
   title: string;
   message: string;
 }
@@ -49,10 +50,15 @@ interface AdminLiveAlertsViewProps {
   onChangeFilterType: (val: string) => void;
   onChangeSearchQuery: (val: string) => void;
   onTestSound: () => void;
+  onTestUrgentSound?: () => void;
+  onToggleAutoAlert?: () => void;
   onSimulateBooking: () => void;
   onMarkAllRead: () => void;
   onClearAll: () => void;
   onRequestDesktopPermission: () => void;
+  onTestBrowserNotification?: () => void;
+  ringingCount?: number;
+  onAcknowledgeAll?: () => void;
   onToggleAlertRead: (id: string) => void;
   onDeleteAlert: (id: string) => void;
   onOpenBooking: (booking: Booking) => void;
@@ -73,10 +79,15 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
   onChangeFilterType,
   onChangeSearchQuery,
   onTestSound,
+  onTestUrgentSound,
+  onToggleAutoAlert,
   onSimulateBooking,
   onMarkAllRead,
   onClearAll,
   onRequestDesktopPermission,
+  onTestBrowserNotification,
+  ringingCount = 0,
+  onAcknowledgeAll,
   onToggleAlertRead,
   onDeleteAlert,
   onOpenBooking,
@@ -116,14 +127,57 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {ringingCount > 0 && onAcknowledgeAll && (
+            <button
+              type="button"
+              onClick={onAcknowledgeAll}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-black transition-colors cursor-pointer animate-pulse"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>Acknowledge &amp; Silence ({ringingCount})</span>
+            </button>
+          )}
+
+          {onToggleAutoAlert && (
+            <button
+              type="button"
+              onClick={onToggleAutoAlert}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
+                soundEnabled
+                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
+                  : 'bg-[#141417] hover:bg-white/10 border-white/15 text-zinc-400 hover:text-white'
+              }`}
+              title="Toggle automatic ringtone alerts for new bookings"
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  soundEnabled ? 'bg-emerald-400' : 'bg-zinc-500'
+                }`}
+              />
+              <span>Sound: {soundEnabled ? 'ON' : 'OFF'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onTestSound}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-[#FFC107]/15 border border-[#FFC107]/35 text-xs font-bold text-[#FFC107] transition-colors cursor-pointer"
           >
             <Volume2 className="w-3.5 h-3.5" />
-            <span>Test Sound</span>
+            <span>Test Ringtone</span>
           </button>
+
+          {onTestUrgentSound && (
+            <button
+              type="button"
+              onClick={onTestUrgentSound}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-red-500/15 border border-red-500/35 text-xs font-bold text-red-300 transition-colors cursor-pointer"
+              title="Preview the separate ringtone played for urgent / breakdown bookings"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>Test Urgent</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -154,15 +208,37 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <span>Clear All</span>
           </button>
 
-          {desktopPermission !== 'granted' && (
+          {desktopPermission === 'default' && (
             <button
               type="button"
               onClick={onRequestDesktopPermission}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#FFC107] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-white/10 border border-[#FFC107]/40 text-xs font-semibold text-[#FFC107] transition-colors cursor-pointer"
             >
               <BellRing className="w-3.5 h-3.5" />
               <span>Enable Browser Alerts</span>
             </button>
+          )}
+
+          {desktopPermission === 'granted' && onTestBrowserNotification && (
+            <button
+              type="button"
+              onClick={onTestBrowserNotification}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer"
+              title="Send a test browser notification (works even in another tab)"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>Test Browser Alert</span>
+            </button>
+          )}
+
+          {desktopPermission === 'denied' && (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs font-semibold text-red-300"
+              title="Notifications are blocked in your browser site settings. Click the lock icon in the address bar to allow."
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>Alerts Blocked in Browser</span>
+            </span>
           )}
         </div>
       </div>
@@ -312,15 +388,21 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
-                        className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded font-black text-[10px] uppercase tracking-wider ${
                           alert.type === 'new_booking'
-                            ? 'bg-[#FFC107] text-black'
+                            ? alert.priority === 'urgent'
+                              ? 'bg-red-500 text-white'
+                              : 'bg-[#FFC107] text-black'
                             : alert.type === 'mechanic_assigned'
                             ? 'bg-blue-500/20 text-blue-300'
                             : 'bg-emerald-500/20 text-emerald-300'
                         }`}
                       >
-                        {alert.title}
+                        {alert.type === 'new_booking'
+                          ? alert.priority === 'urgent'
+                            ? 'URGENT BOOKING!'
+                            : 'NEW BOOKING RECEIVED!'
+                          : alert.title}
                       </span>
                       {alert.bookingId && (
                         <span className="font-mono font-bold text-[#FFC107] tabular-nums">
@@ -333,23 +415,69 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                       <span className="text-[11px] text-zinc-500">· {alert.time}</span>
                     </div>
 
-                    <p className="text-sm font-bold text-white">{alert.message}</p>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
-                      <span>{alert.vehicle}</span>
-                      <span>·</span>
-                      <span>{alert.location}</span>
-                      <span>·</span>
-                      <span className="font-mono text-zinc-300 tabular-nums">{alert.phone}</span>
-                      {alert.amount > 0 && (
-                        <>
-                          <span>·</span>
-                          <span className="font-mono font-bold text-[#FFC107] tabular-nums">
-                            ₹{alert.amount.toLocaleString('en-IN')}
+                    {alert.type === 'new_booking' ? (
+                      <div className="space-y-1.5 pt-0.5">
+                        <p className="text-sm font-bold text-white">
+                          {alert.priority === 'urgent'
+                            ? 'Urgent bike breakdown or emergency booking received. Please check the booking details now.'
+                            : 'A new customer has booked a bike service. Please check the booking details.'}
+                        </p>
+                        <div className="space-y-0.5 text-xs text-zinc-200">
+                          <div>
+                            <span className="text-zinc-400 font-semibold">Customer:</span>{' '}
+                            <span className="font-bold text-white">{alert.customerName}</span>
+                            {alert.phone && (
+                              <span className="font-mono text-zinc-300 tabular-nums ml-1.5">
+                                ({alert.phone})
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="text-zinc-400 font-semibold">Service:</span>{' '}
+                            <span>{alert.service}</span>
+                            {alert.vehicle && (
+                              <span className="text-zinc-400"> · {alert.vehicle}</span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="text-zinc-400 font-semibold">Location:</span>{' '}
+                            <span>{alert.location}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 pt-0.5">
+                          <Volume2
+                            className={`w-3 h-3 shrink-0 ${
+                              alert.priority === 'urgent' ? 'text-red-400' : 'text-[#FFC107]'
+                            }`}
+                          />
+                          <span>
+                            {alert.priority === 'urgent'
+                              ? 'Urgent priority ringtone · Live booking notification'
+                              : 'Ding-Dong! Automatic ringtone · Live booking notification'}
                           </span>
-                        </>
-                      )}
-                    </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-sm font-bold text-white">{alert.message}</p>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+                          <span>{alert.vehicle}</span>
+                          <span>·</span>
+                          <span>{alert.location}</span>
+                          <span>·</span>
+                          <span className="font-mono text-zinc-300 tabular-nums">{alert.phone}</span>
+                          {alert.amount > 0 && (
+                            <>
+                              <span>·</span>
+                              <span className="font-mono font-bold text-[#FFC107] tabular-nums">
+                                ₹{alert.amount.toLocaleString('en-IN')}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
