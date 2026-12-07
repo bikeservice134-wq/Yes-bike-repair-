@@ -5,6 +5,8 @@ import {
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
+import engineOilIcon from './assets/images/engine_oil_icon.webp';
+import jumpStartIcon from './assets/images/jump_start_icon.webp';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -273,621 +275,13 @@ const QUICK_SERVICE_OPTIONS = [
   { id: "Puncture Repair - ₹599", name: "Puncture Repair", price: "₹599", note: "Doorstep tyre puncture fix at your location", badge: "Express" },
 ];
 
-const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string[] }> = {
-  'Basic General Service': {
-    title: 'Basic General Service (₹699)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
-      'Air Filter Cleaning & Intake Inspection',
-      'Battery Voltage Check & Terminal Cleaning',
-      'Brake Check & Service (Front & Rear Shoe/Disc Inspection & Calibration)',
-      'Cables & Levers Adjustment (Clutch, Brake & Throttle Free Play)',
-      'Chain Tension Check, Slack Calibration & Synthetic Lubrication',
-      'Clutch Greasing & Smooth Engagement Calibration',
-      'Dry Wash & Exterior Detailing',
-      'Electrical Check-up (Headlight, Tail Light, Indicators & Horn Circuit)',
-      'Engine Oil Level, Viscosity & Contamination Check',
-      'Greasing & Lubrication of Vital Pivot Points & Bearings',
-      'Oil Leakage Check & Gasket/Seal Inspection',
-      'Spark Plug Cleaning, Carbon Removal & Gap Calibration'
-    ]
-  },
-  'Basic General Service - ₹699': {
-    title: 'Basic General Service (₹699)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
-      'Air Filter Cleaning & Intake Inspection',
-      'Battery Voltage Check & Terminal Cleaning',
-      'Brake Check & Service (Front & Rear Shoe/Disc Inspection & Calibration)',
-      'Cables & Levers Adjustment (Clutch, Brake & Throttle Free Play)',
-      'Chain Tension Check, Slack Calibration & Synthetic Lubrication',
-      'Clutch Greasing & Smooth Engagement Calibration',
-      'Dry Wash & Exterior Detailing',
-      'Electrical Check-up (Headlight, Tail Light, Indicators & Horn Circuit)',
-      'Engine Oil Level, Viscosity & Contamination Check',
-      'Greasing & Lubrication of Vital Pivot Points & Bearings',
-      'Oil Leakage Check & Gasket/Seal Inspection',
-      'Spark Plug Cleaning, Carbon Removal & Gap Calibration'
-    ]
-  },
-  'General Service': {
-    title: 'Basic General Service (₹699)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
-      'Air Filter Cleaning & Intake Inspection',
-      'Battery Voltage Check & Terminal Cleaning',
-      'Brake Check & Service (Front & Rear Shoe/Disc Inspection & Calibration)',
-      'Cables & Levers Adjustment (Clutch, Brake & Throttle Free Play)',
-      'Chain Tension Check, Slack Calibration & Synthetic Lubrication',
-      'Clutch Greasing & Smooth Engagement Calibration',
-      'Dry Wash & Exterior Detailing',
-      'Electrical Check-up (Headlight, Tail Light, Indicators & Horn Circuit)',
-      'Engine Oil Level, Viscosity & Contamination Check',
-      'Greasing & Lubrication of Vital Pivot Points & Bearings',
-      'Oil Leakage Check & Gasket/Seal Inspection',
-      'Spark Plug Cleaning, Carbon Removal & Gap Calibration'
-    ]
-  },
-  'General Service - ₹699': {
-    title: 'Basic General Service (₹699)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
-      'Air Filter Cleaning & Intake Inspection',
-      'Battery Voltage Check & Terminal Cleaning',
-      'Brake Check & Service (Front & Rear Shoe/Disc Inspection & Calibration)',
-      'Cables & Levers Adjustment (Clutch, Brake & Throttle Free Play)',
-      'Chain Tension Check, Slack Calibration & Synthetic Lubrication',
-      'Clutch Greasing & Smooth Engagement Calibration',
-      'Dry Wash & Exterior Detailing',
-      'Electrical Check-up (Headlight, Tail Light, Indicators & Horn Circuit)',
-      'Engine Oil Level, Viscosity & Contamination Check',
-      'Greasing & Lubrication of Vital Pivot Points & Bearings',
-      'Oil Leakage Check & Gasket/Seal Inspection',
-      'Spark Plug Cleaning, Carbon Removal & Gap Calibration'
-    ]
-  },
-  'General Service - ₹799': {
-    title: 'Basic General Service (₹699)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
-      'Air Filter Cleaning & Intake Inspection',
-      'Battery Voltage Check & Terminal Cleaning',
-      'Brake Check & Service (Front & Rear Shoe/Disc Inspection & Calibration)',
-      'Cables & Levers Adjustment (Clutch, Brake & Throttle Free Play)',
-      'Chain Tension Check, Slack Calibration & Synthetic Lubrication',
-      'Clutch Greasing & Smooth Engagement Calibration',
-      'Dry Wash & Exterior Detailing',
-      'Electrical Check-up (Headlight, Tail Light, Indicators & Horn Circuit)',
-      'Engine Oil Level, Viscosity & Contamination Check',
-      'Greasing & Lubrication of Vital Pivot Points & Bearings',
-      'Oil Leakage Check & Gasket/Seal Inspection',
-      'Spark Plug Cleaning, Carbon Removal & Gap Calibration'
-    ]
-  },
-  'General Service with Engine Oil': {
-    title: 'General Service with Engine Oil (₹1,349)',
-    steps: [
-      '• YES BIKE SERVICE — Professional Bike Care at Your Doorstep',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ Service Warranty',
-      '✅ Doorstep Service Available',
-      '🛡️ 500 KM or 1 Month Service Warranty',
-      '🔧 Recommended Service Interval: Every 3,000 KM or 3 Months',
-      '✓ Air Filter Cleaning',
-      '✓ Battery Voltage Check',
-      '✓ Brake Inspection & Servicing',
-      '✓ Cables & Levers Adjustment',
-      '✓ Chain Tension Check & Adjustment',
-      '✓ Clutch Cable Greasing',
-      '✓ Dry Wash',
-      '✓ Electrical System Check-up',
-      '✓ Engine Oil Replacement (Fresh branded 4T 10W-30 / 20W-40 Engine Oil)',
-      '✓ Greasing & Lubrication',
-      '✓ Engine Oil Leakage Check',
-      '✓ Spark Plug Cleaning & Inspection'
-    ]
-  },
-  'General Service with Engine Oil - ₹1,349': {
-    title: 'General Service with Engine Oil (₹1,349)',
-    steps: [
-      '• YES BIKE SERVICE — Professional Bike Care at Your Doorstep',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ Service Warranty',
-      '✅ Doorstep Service Available',
-      '🛡️ 500 KM or 1 Month Service Warranty',
-      '🔧 Recommended Service Interval: Every 3,000 KM or 3 Months',
-      '✓ Air Filter Cleaning',
-      '✓ Battery Voltage Check',
-      '✓ Brake Inspection & Servicing',
-      '✓ Cables & Levers Adjustment',
-      '✓ Chain Tension Check & Adjustment',
-      '✓ Clutch Cable Greasing',
-      '✓ Dry Wash',
-      '✓ Electrical System Check-up',
-      '✓ Engine Oil Replacement (Fresh branded 4T 10W-30 / 20W-40 Engine Oil)',
-      '✓ Greasing & Lubrication',
-      '✓ Engine Oil Leakage Check',
-      '✓ Spark Plug Cleaning & Inspection'
-    ]
-  },
-  'Jump Start Service': {
-    title: '⚡ Jump Start Service (/₹600/ ₹449)',
-    steps: [
-      '• Available at Your Doorstep across Bengaluru',
-      '• 30 Minutes Service Time rapid response',
-      '• Quick Battery Jump Start with commercial 12V high-cranking booster',
-      '• For Bikes & Scooters (all brands & models)',
-      'Resting Voltage & Cranking Voltage Drop Diagnostic Test',
-      'Alternator / Magneto Coil Output Voltage Evaluation at 3000 RPM',
-      'RR (Rectifier Regulator) Health & Parasitic Battery Drain Check',
-      'Terminal Sulphation & Acid Corrosion Removal',
-      'Lead Wire Re-Torque & Anti-Oxidation Protective Coating'
-    ]
-  },
-  'Jump Start Service - ₹449': {
-    title: '⚡ Jump Start Service (/₹600/ ₹449)',
-    steps: [
-      '• Available at Your Doorstep across Bengaluru',
-      '• 30 Minutes Service Time rapid response',
-      '• Quick Battery Jump Start with commercial 12V high-cranking booster',
-      '• For Bikes & Scooters (all brands & models)',
-      'Resting Voltage & Cranking Voltage Drop Diagnostic Test',
-      'Alternator / Magneto Coil Output Voltage Evaluation at 3000 RPM',
-      'RR (Rectifier Regulator) Health & Parasitic Battery Drain Check',
-      'Terminal Sulphation & Acid Corrosion Removal',
-      'Lead Wire Re-Torque & Anti-Oxidation Protective Coating'
-    ]
-  },
-  'Jump Start Service - ₹399': {
-    title: '⚡ Jump Start Service (/₹600/ ₹449)',
-    steps: [
-      '• Available at Your Doorstep across Bengaluru',
-      '• 30 Minutes Service Time rapid response',
-      '• Quick Battery Jump Start with commercial 12V high-cranking booster',
-      '• For Bikes & Scooters (all brands & models)',
-      'Resting Voltage & Cranking Voltage Drop Diagnostic Test',
-      'Alternator / Magneto Coil Output Voltage Evaluation at 3000 RPM',
-      'RR (Rectifier Regulator) Health & Parasitic Battery Drain Check',
-      'Terminal Sulphation & Acid Corrosion Removal',
-      'Lead Wire Re-Torque & Anti-Oxidation Protective Coating'
-    ]
-  },
-  'Puncture Repair': {
-    title: '🛞 Puncture Repair (₹599)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside across Bengaluru',
-      '⏱️ Rapid ~30 Minutes Turnaround Time On-Site',
-      '🔍 Comprehensive Bubble Leak Diagnostic & Foreign Object (Nail/Screw/Glass) Extraction',
-      '🛞 Professional Tubeless Puncture Sealing using High-Grade Self-Vulcanizing Strips',
-      '🛠️ Heavy-Duty Cold Vulcanizing Adhesive Application for Maximum Airtight Seal',
-      '➕ Transparent Pricing: Just ₹100 Extra for Each Additional Puncture Found on the Tyre',
-      '💨 Precision Digital Cold Tyre Pressure Inflation to OEM PSI Specifications',
-      '🔧 Schrader Valve Core Tightening, Rim Bead Leak Inspection & Valve Dust Cap Check'
-    ]
-  },
-  'Puncture Repair - ₹599': {
-    title: '🛞 Puncture Repair (₹599)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '🏠 Doorstep Assistance at Home, Office, or Roadside across Bengaluru',
-      '⏱️ Rapid ~30 Minutes Turnaround Time On-Site',
-      '🔍 Comprehensive Bubble Leak Diagnostic & Foreign Object (Nail/Screw/Glass) Extraction',
-      '🛞 Professional Tubeless Puncture Sealing using High-Grade Self-Vulcanizing Strips',
-      '🛠️ Heavy-Duty Cold Vulcanizing Adhesive Application for Maximum Airtight Seal',
-      '➕ Transparent Pricing: Just ₹100 Extra for Each Additional Puncture Found on the Tyre',
-      '💨 Precision Digital Cold Tyre Pressure Inflation to OEM PSI Specifications',
-      '🔧 Schrader Valve Core Tightening, Rim Bead Leak Inspection & Valve Dust Cap Check'
-    ]
-  },
-  'Inspection & Repair': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice',
-      '• Upfront transparent estimate before any repair or parts replacement'
-    ]
-  },
-  'Inspection & Repair - ₹399': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice',
-      '• Upfront transparent estimate before any repair or parts replacement'
-    ]
-  },
-  'Bike & Scooter Inspection & Repair': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice',
-      '• Upfront transparent estimate before any repair or parts replacement'
-    ]
-  },
-  'Bike & Scooter Inspection & Repair - ₹399': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice',
-      '• Upfront transparent estimate before any repair or parts replacement'
-    ]
-  },
-  'Running Repair': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice'
-    ]
-  },
-  'Running Repair - ₹450': {
-    title: 'Inspection & Repair (Starting at ₹399)',
-    steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
-      '✓ Complete Vehicle Inspection',
-      '✓ Engine & Brake Check',
-      '✓ Battery & Electrical System Check',
-      '✓ Fault Diagnosis & Troubleshooting',
-      '✓ Expert Mechanic Advice'
-    ]
-  },
-  'Royal Enfield Service (350cc–450cc)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield Service (350cc–450cc) - ₹2,599': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash'
-    ]
-  },
-  'Royal Enfield Service (350cc–450cc) - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash'
-    ]
-  },
-  'Royal Enfield Service (650cc)': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield Service (650cc) - ₹3,999': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 350cc–500cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 350cc–500cc General Service with Engine Oil - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 350cc–500cc General Service': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 350cc–500cc General Service - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 350cc-500 cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash'
-    ]
-  },
-  'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,599)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash'
-    ]
-  },
-  'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,399)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash'
-    ]
-  },
-  'Royal Enfield 650 cc General Service with Engine Oil Twin': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  },
-  'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-    steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
-      '✅ Service Includes (16 Points):',
-      '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
-      '✓ Spark Plug Cleaning',
-      '✓ Brake Inspection & Adjustment',
-      '✓ Clutch Adjustment',
-      '✓ Chain Cleaning & Lubrication',
-      '✓ Chain Tension Adjustment',
-      '✓ Battery Check-up',
-      '✓ Electrical Check-up',
-      '✓ Cable & Lever Adjustment',
-      '✓ Nut & Bolt Tightening',
-      '✓ Engine Leakage Inspection',
-      '✓ General Lubrication',
-      '✓ Full Bike Inspection',
-      '✓ Dry Wash',
-      '• 🏠 Home & Office Service | 🔧 Expert Mechanics | 🛡️ 500 KM / 1 Month Warranty'
-    ]
-  }
+type ServiceDetailsMap = Record<string, { title: string; steps: string[] }>;
+let cachedServiceDetails: ServiceDetailsMap | null = null;
+const loadServiceDetails = async (): Promise<ServiceDetailsMap> => {
+  if (cachedServiceDetails) return cachedServiceDetails;
+  const mod = await import('./data/serviceDetails');
+  cachedServiceDetails = mod.SERVICE_DETAILS_DATA;
+  return cachedServiceDetails;
 };
 
 const Toast = ({ message, onClose }: { message: string, onClose: () => void }) => {
@@ -931,6 +325,31 @@ export default function App() {
   const [isTechnicalDetailsOpen, setIsTechnicalDetailsOpen] = useState(false);
   const [showTechDetails, setShowTechDetails] = useState(false);
   const [technicalDetailsContent, setTechnicalDetailsContent] = useState({ title: '', steps: [] as string[] });
+
+  const openServiceDetails = async (...keys: string[]) => {
+    const map = await loadServiceDetails();
+    const matched = keys.map((k) => map[k]).find(Boolean) || map['General Service'];
+    if (matched) {
+      setTechnicalDetailsContent(matched);
+      setIsTechnicalDetailsOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    const prefetch = () => {
+      void loadServiceDetails();
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetch, { timeout: 3000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(prefetch, 1800);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     try {
@@ -1149,7 +568,9 @@ Sit back and relax. We've got your bike covered!`;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setLiveClockTime(formatTime12Hour(getCurrentTimeHHMM()));
+      if (document.hidden) return;
+      const next = formatTime12Hour(getCurrentTimeHHMM());
+      setLiveClockTime((prev) => (prev === next ? prev : next));
     }, 10000);
     return () => clearInterval(timer);
   }, []);
@@ -1595,7 +1016,11 @@ Sit back and relax. We've got your bike covered!`;
   useEffect(() => {
     const locations = ['Indiranagar', 'Koramangala', 'HSR Layout', 'Whitefield', 'Jayanagar'];
     const interval = setInterval(() => {
-      setActiveLocation(locations[Math.floor(Math.random() * locations.length)]);
+      if (document.hidden) return;
+      setActiveLocation((prev) => {
+        const candidates = locations.filter((l) => l !== prev);
+        return candidates[Math.floor(Math.random() * candidates.length)] || locations[0];
+      });
     }, 15000);
     return () => clearInterval(interval);
   }, []);
@@ -1953,8 +1378,8 @@ Sit back and relax. We've got your bike covered!`;
                       <div className="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                         {[
                           { id: "Basic General Service - ₹699", icon: "🛠️", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tools", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
-                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: "/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp", iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true },
-                          { id: "Jump Start Service - ₹449", icon: "", iconImg: "/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png", iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true },
+                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: engineOilIcon, iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true },
+                          { id: "Jump Start Service - ₹449", icon: "", iconImg: jumpStartIcon, iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true },
                           { id: "Puncture Repair - ₹599", icon: "🛞", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3" },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
@@ -2306,9 +1731,7 @@ Sit back and relax. We've got your bike covered!`;
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const details = SERVICE_DETAILS_DATA[heroService] || SERVICE_DETAILS_DATA['General Service'];
-                                  setTechnicalDetailsContent(details);
-                                  setIsTechnicalDetailsOpen(true);
+                                  void openServiceDetails(heroService, 'General Service');
                                 }}
                                 className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer py-0.5 group"
                               >
@@ -2898,9 +2321,8 @@ Sit back and relax. We've got your bike covered!`;
                     </button>
                     <button 
                       type="button"
-                      onClick={() => { 
-                        setTechnicalDetailsContent(SERVICE_DETAILS_DATA['Basic General Service'] || SERVICE_DETAILS_DATA['General Service']); 
-                        setIsTechnicalDetailsOpen(true); 
+                      onClick={() => {
+                        void openServiceDetails('Basic General Service', 'General Service');
                       }} 
                       className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
                       aria-label="View Service Details for Basic General Service"
@@ -2932,7 +2354,7 @@ Sit back and relax. We've got your bike covered!`;
                     <div className="flex items-center justify-between gap-2 mb-4 mt-1">
                       <span className="inline-flex items-center gap-1.5 text-amber-300 font-extrabold text-xs uppercase tracking-wider">
                         <img
-                          src="/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp"
+                          src={engineOilIcon}
                           alt="Bosch Josh 4T Prime Engine Oil"
                           width={16}
                           height={18}
@@ -2952,7 +2374,7 @@ Sit back and relax. We've got your bike covered!`;
                       <div className="flex items-center gap-3.5">
                         <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                           <img
-                            src="/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp"
+                            src={engineOilIcon}
                             alt="Bosch Josh 4T Prime Engine Oil"
                             width={40}
                             height={40}
@@ -3075,9 +2497,8 @@ Sit back and relax. We've got your bike covered!`;
                       </button>
                       <button 
                         type="button"
-                        onClick={() => { 
-                          setTechnicalDetailsContent(SERVICE_DETAILS_DATA['General Service with Engine Oil']); 
-                          setIsTechnicalDetailsOpen(true); 
+                        onClick={() => {
+                          void openServiceDetails('General Service with Engine Oil');
                         }} 
                         className="w-full text-center text-xs font-bold text-gray-200 hover:text-amber-300 transition-colors py-2 rounded-lg hover:bg-white/10 cursor-pointer flex items-center justify-center gap-1.5 group/details"
                         aria-label="View Service Details for General Service with Engine Oil"
@@ -3136,7 +2557,7 @@ Sit back and relax. We've got your bike covered!`;
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-13 h-13 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                         <img
-                          src="/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png"
+                          src={jumpStartIcon}
                           alt="Yes Bike Service Jump Start Battery"
                           width={44}
                           height={52}
@@ -3228,9 +2649,8 @@ Sit back and relax. We've got your bike covered!`;
                     </button>
                     <button 
                       type="button"
-                      onClick={() => { 
-                        setTechnicalDetailsContent(SERVICE_DETAILS_DATA['Jump Start Service']); 
-                        setIsTechnicalDetailsOpen(true); 
+                      onClick={() => {
+                        void openServiceDetails('Jump Start Service');
                       }} 
                       className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
                       aria-label="View Service Details for Jump Start Service"
@@ -3348,9 +2768,8 @@ Sit back and relax. We've got your bike covered!`;
                     </button>
                     <button 
                       type="button"
-                      onClick={() => { 
-                        setTechnicalDetailsContent(SERVICE_DETAILS_DATA['Puncture Repair']); 
-                        setIsTechnicalDetailsOpen(true); 
+                      onClick={() => {
+                        void openServiceDetails('Puncture Repair');
                       }} 
                       className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
                       aria-label="View Service Details for Puncture Repair"
@@ -3525,8 +2944,7 @@ Sit back and relax. We've got your bike covered!`;
                     <button
                       type="button"
                       onClick={() => {
-                        setTechnicalDetailsContent(SERVICE_DETAILS_DATA['Royal Enfield 350cc–500cc General Service with Engine Oil']);
-                        setIsTechnicalDetailsOpen(true);
+                        void openServiceDetails('Royal Enfield 350cc–500cc General Service with Engine Oil');
                       }}
                       className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors py-1.5 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5"
                     >
@@ -3689,8 +3107,7 @@ Sit back and relax. We've got your bike covered!`;
                     <button
                       type="button"
                       onClick={() => {
-                        setTechnicalDetailsContent(SERVICE_DETAILS_DATA['Royal Enfield 650 cc General Service with Engine Oil Twin']);
-                        setIsTechnicalDetailsOpen(true);
+                        void openServiceDetails('Royal Enfield 650 cc General Service with Engine Oil Twin');
                       }}
                       className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors py-1.5 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5"
                     >
@@ -4300,9 +3717,7 @@ Sit back and relax. We've got your bike covered!`;
                   <button
                     type="button"
                     onClick={() => {
-                      const details = SERVICE_DETAILS_DATA[heroService] || SERVICE_DETAILS_DATA['General Service'];
-                      setTechnicalDetailsContent(details);
-                      setIsTechnicalDetailsOpen(true);
+                      void openServiceDetails(heroService, 'General Service');
                     }}
                     className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 transition-colors cursor-pointer"
                   >
@@ -4723,9 +4138,7 @@ Sit back and relax. We've got your bike covered!`;
                       const key = selectedPackage.name.includes('650 cc')
                         ? 'Royal Enfield 650 cc General Service with Engine Oil Twin'
                         : 'Royal Enfield 350cc–500cc General Service with Engine Oil';
-                      const details = SERVICE_DETAILS_DATA[key] || SERVICE_DETAILS_DATA[selectedPackage.name] || SERVICE_DETAILS_DATA['General Service'];
-                      setTechnicalDetailsContent(details);
-                      setIsTechnicalDetailsOpen(true);
+                      void openServiceDetails(key, selectedPackage.name, 'General Service');
                     }}
                     className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500 hover:text-zinc-950 dark:bg-amber-400/10 dark:hover:bg-amber-400 dark:hover:text-zinc-950 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-all cursor-pointer shrink-0 group shadow-2xs"
                     title="View 16-Point Service Details Checklist"
@@ -4773,9 +4186,7 @@ Sit back and relax. We've got your bike covered!`;
                         <button
                           type="button"
                           onClick={() => {
-                            const details = SERVICE_DETAILS_DATA[selectedPackage.name] || SERVICE_DETAILS_DATA['General Service'];
-                            setTechnicalDetailsContent(details);
-                            setIsTechnicalDetailsOpen(true);
+                            void openServiceDetails(selectedPackage.name, 'General Service');
                           }}
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer py-0.5 group shrink-0"
                           title="View Service Details"

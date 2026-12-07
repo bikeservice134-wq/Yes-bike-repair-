@@ -1,10 +1,10 @@
 import express from 'express';
 import compression from 'compression';
-import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI } from '@google/genai';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 dotenv.config();
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -31,7 +31,7 @@ async function startServer() {
     next();
   });
   app.use((req, res, next) => {
-    if (/\.(webp|jpg|jpeg|png|svg|ico|woff2)$/i.test(req.path)) {
+    if (!req.path.startsWith('/assets/') && /\.(webp|jpg|jpeg|png|svg|ico|woff2)$/i.test(req.path)) {
       res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
     } else if (/^\/(robots\.txt|sitemap\.xml)$/i.test(req.path)) {
       res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -69,9 +69,10 @@ async function startServer() {
     }
   });
 
-  let cachedAi: GoogleGenAI | null = null;
-  const getAiClient = () => {
+  let cachedAi: any = null;
+  const getAiClient = async () => {
     if (!cachedAi) {
+      const { GoogleGenAI } = await import('@google/genai');
       cachedAi = new GoogleGenAI({
         apiKey: process.env.GEMINI_API_KEY,
         httpOptions: {
@@ -402,7 +403,8 @@ Return ONLY a JSON object with this exact shape:
   "friendlyReply": string (a short, enthusiastic confirmation message from YES BIKE SERVICE AI assistant)
 }`;
 
-      const response = await getAiClient().models.generateContent({
+      const aiClient = await getAiClient();
+      const response = await aiClient.models.generateContent({
         model: 'gemini-3.8-flash',
         contents: prompt,
         config: {
@@ -420,6 +422,7 @@ Return ONLY a JSON object with this exact shape:
   });
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { 
         middlewareMode: true,
@@ -430,14 +433,86 @@ Return ONLY a JSON object with this exact shape:
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static('dist', {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    const indexPath = path.join(distDir, 'index.html');
+    const mimeByExt: Record<string, string> = {
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.json': 'application/json; charset=utf-8',
+      '.xml': 'application/xml; charset=utf-8',
+      '.txt': 'text/plain; charset=utf-8',
+    };
+
+    // Pre-cache dist/index.html (+ Brotli/Gzip buffers, ETag, and Link preload headers) in memory for instant TTFB
+    let cachedIndex: {
+      raw: Buffer;
+      br: Buffer;
+      gz: Buffer;
+      etag: string;
+      linkHeader: string;
+    } | null = null;
+
+    if (fs.existsSync(indexPath)) {
+      const raw = fs.readFileSync(indexPath);
+      const htmlStr = raw.toString('utf-8');
+      const brPath = `${indexPath}.br`;
+      const gzPath = `${indexPath}.gz`;
+      const br = fs.existsSync(brPath)
+        ? fs.readFileSync(brPath)
+        : zlib.brotliCompressSync(raw, {
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 },
+          });
+      const gz = fs.existsSync(gzPath) ? fs.readFileSync(gzPath) : zlib.gzipSync(raw, { level: 9 });
+      const etag = `W/"${crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16)}"`;
+
+      const preloadHints: string[] = [];
+      for (const m of htmlStr.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="(\/assets\/[^"]+)"/g)) {
+        preloadHints.push(`<${m[1]}>; rel=preload; as=style`);
+      }
+      for (const m of htmlStr.matchAll(/<script[^>]+type="module"[^>]+src="(\/assets\/[^"]+)"/g)) {
+        preloadHints.push(`<${m[1]}>; rel=modulepreload; crossorigin`);
+      }
+      cachedIndex = { raw, br, gz, etag, linkHeader: preloadHints.slice(0, 4).join(', ') };
+    }
+
+    // Serve pre-compressed .br / .gz static assets directly with zero runtime compression CPU
+    app.get(/\.(js|mjs|css|svg|json|xml|txt)$/i, (req, res, next) => {
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const cleanRel = req.path.replace(/^\/+/, '');
+      const target = path.resolve(distDir, cleanRel);
+      if (!target.startsWith(`${distDir}${path.sep}`)) {
+        return res.status(403).end();
+      }
+      const ext = path.extname(target).toLowerCase();
+      const contentType = mimeByExt[ext];
+      if (!contentType) return next();
+
+      const useBr = acceptEncoding.includes('br') && fs.existsSync(`${target}.br`);
+      const useGz = !useBr && acceptEncoding.includes('gzip') && fs.existsSync(`${target}.gz`);
+      if (!useBr && !useGz) return next();
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Encoding', useBr ? 'br' : 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (req.path.startsWith('/assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      }
+      return res.sendFile(useBr ? `${target}.br` : `${target}.gz`);
+    });
+
+    app.use(express.static(distDir, {
       maxAge: '1y',
       immutable: true,
       etag: true,
+      index: false,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
           res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-        } else if (/\.(jpg|jpeg|png|webp|svg|txt|xml)$/i.test(filePath) && !filePath.includes('/assets/')) {
+        } else if (/\.(jpg|jpeg|png|webp|svg|txt|xml)$/i.test(filePath) && !filePath.includes(`${path.sep}assets${path.sep}`)) {
           res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
         }
       }
@@ -445,9 +520,30 @@ Return ONLY a JSON object with this exact shape:
     app.get('/assets/*', (_req, res) => {
       res.status(404).end();
     });
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-      res.sendFile('dist/index.html', { root: '.' });
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (!cachedIndex) {
+        return res.sendFile(indexPath);
+      }
+      res.setHeader('ETag', cachedIndex.etag);
+      if (cachedIndex.linkHeader) {
+        res.setHeader('Link', cachedIndex.linkHeader);
+      }
+      if (req.headers['if-none-match'] === cachedIndex.etag) {
+        return res.status(304).end();
+      }
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      if (acceptEncoding.includes('br')) {
+        res.setHeader('Content-Encoding', 'br');
+        return res.end(cachedIndex.br);
+      }
+      if (acceptEncoding.includes('gzip')) {
+        res.setHeader('Content-Encoding', 'gzip');
+        return res.end(cachedIndex.gz);
+      }
+      return res.end(cachedIndex.raw);
     });
   }
 

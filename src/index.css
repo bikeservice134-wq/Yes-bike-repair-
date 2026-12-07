@@ -157,11 +157,20 @@ footer {
 @keyframes hero-rise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.985);
+    transform: translate3d(0, 10px, 0) scale(0.99);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-lcp-rise {
+  0% {
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -223,26 +232,26 @@ footer {
 }
 
 .hero-anim-tagline {
-  animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  animation: hero-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
 .hero-anim-title {
-  animation: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  animation: hero-lcp-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
 .hero-anim-city {
-  animation: hero-city-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+  animation: hero-city-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
 .hero-anim-underline {
   transform-origin: left center;
-  animation: hero-underline-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+  animation: hero-underline-draw 0.34s cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
 }
 
 .hero-anim-banner {
   animation:
-    hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 240ms both,
-    banner-breathe 3.2s ease-in-out 0.8s infinite;
+    hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 70ms both,
+    banner-breathe 3.2s ease-in-out 0.45s infinite;
 }
 
 .animate-bolt-spark {
@@ -250,7 +259,7 @@ footer {
 }
 
 .hero-anim-subtitle {
-  animation: hero-rise 0.52s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+  animation: hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -327,10 +336,10 @@ footer {
   }
 }
 
-.qs-card-0 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 360ms both; }
-.qs-card-1 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 420ms both; }
-.qs-card-2 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 480ms both; }
-.qs-card-3 { animation: qs-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) 540ms both; }
+.qs-card-0 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
+.qs-card-1 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 115ms both; }
+.qs-card-2 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+.qs-card-3 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 185ms both; }
 
 .qs-selected-glow {
   animation: qs-amber-pulse 2.6s ease-in-out infinite;
@@ -395,7 +404,7 @@ footer {
 }
 
 .bk-card-enter {
-  animation: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
 }
 
 .bk-logo-pulse {
@@ -403,17 +412,17 @@ footer {
 }
 
 .bk-title-enter {
-  animation: bk-slide-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  animation: bk-slide-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) 55ms both;
 }
 
 .bk-sub-enter {
-  animation: bk-slide-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+  animation: bk-slide-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
 }
 
 .bk-avail-badge {
   animation:
-    qs-card-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 350ms both,
-    bk-emerald-pulse 2.4s ease-in-out 0.85s infinite;
+    qs-card-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
+    bk-emerald-pulse 2.4s ease-in-out 0.5s infinite;
 }
 
 .bk-divider-sweep {
