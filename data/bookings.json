@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ID-63162",
+    "customerName": "OSMAN GONI",
+    "phone": "+91 8867353838",
+    "location": "Indiranagar, Bengaluru",
+    "vehicle": "Bike - Yamaha MT-15 V2",
+    "service": "Basic General Service - ₹699",
+    "date": "2026-12-07",
+    "time": "09:05 AM",
+    "message": "🏍️🛵 BOOKING CONFIRMED!\n\nHello OSMAN GONI! 👋\n\nThank you for choosing YES BIKE SERVICE. Your booking has been received! ✅\n\n📋 BOOKING DETAILS\n🆔 ID: ID-63162\n👤 Name: OSMAN GONI\n📞 Phone: +91 8867353838\n📍 Location: Indiranagar, Bengaluru\n🏍️ Vehicle: Bike - Yamaha MT-15 V2\n🔧 Service: Basic General Service - ₹699\n📅 Date: 2026-12-07\n⏰ Time: 09:05 AM\n\n🔧 MECHANIC ASSIGNMENT IN PROGRESS\n📞 Our mechanic will call you within 10 minutes to confirm your service.\n\n🙏 Thank you for trusting us!\n\n🏍️ YES BIKE SERVICE | BENGALURU\nQuality Bike Care at Your Doorstep!\nSit back and relax. We've got your bike covered!",
+    "status": "pending",
+    "emailStatus": "sent",
+    "createdAt": "2026-12-07T03:36:23.779Z",
+    "emailProvider": "formsubmit-formdata",
+    "emailSentAt": "2026-12-07T03:36:26.708Z"
+  }
+]

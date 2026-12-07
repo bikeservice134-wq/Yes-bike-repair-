@@ -88,6 +88,15 @@ async function startServer() {
   const ADMIN_BOOKING_EMAIL = (process.env.ADMIN_BOOKING_EMAIL || 'bikeservice134@gmail.com').trim();
   const dispatchedEmailIds = new Set<string>();
   let serverFormSubmitBlocked = false;
+  let resendAuthInvalid = false;
+
+  const getConfiguredResendKey = (): string => {
+    if (resendAuthInvalid) return '';
+    const raw = (process.env.RESEND_API_KEY || '').trim().replace(/^['"]|['"]$/g, '').trim();
+    // Valid Resend API keys always start with "re_" followed by alphanumeric/underscore characters
+    if (!/^re_[A-Za-z0-9_]{16,}$/.test(raw)) return '';
+    return raw;
+  };
 
   const cleanField = (val: unknown, maxLen = 300): string =>
     typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
@@ -100,6 +109,17 @@ async function startServer() {
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
+  const isBookingEmailAlreadySent = (bookingId: string): boolean => {
+    try {
+      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
+      const list = JSON.parse(raw || '[]');
+      const existing = list.find((b: any) => b.id === bookingId);
+      return existing?.emailStatus === 'sent';
+    } catch {
+      return false;
+    }
+  };
+
   const updateBookingEmailStatus = (
     bookingId: string,
     emailStatus: 'queued' | 'dispatched_client' | 'sent' | 'failed',
@@ -110,7 +130,15 @@ async function startServer() {
       const list = JSON.parse(raw || '[]');
       const idx = list.findIndex((b: any) => b.id === bookingId);
       if (idx >= 0) {
-        list[idx] = { ...list[idx], emailStatus, ...meta };
+        // Never downgrade a booking whose email was already delivered by another channel
+        if (list[idx].emailStatus === 'sent' && emailStatus !== 'sent') {
+          return;
+        }
+        const next: Record<string, any> = { ...list[idx], emailStatus, ...meta };
+        if (emailStatus === 'sent' || emailStatus === 'dispatched_client') {
+          delete next.emailError;
+        }
+        list[idx] = next;
         fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(list, null, 2), 'utf-8');
       }
     } catch {
@@ -130,13 +158,13 @@ async function startServer() {
       time: string;
       message: string;
     },
-    siteOrigin: string
+    siteOrigin: string,
+    clientEmailDispatched = false
   ) => {
     const subject = `🔔 NEW BOOKING RECEIVED! (${record.id}) - ${record.customerName}`;
     const adminAlert =
       '🔔 NEW BOOKING RECEIVED!\n\nHello Admin! 👋\n\nYou have received a new bike service booking.\n\n📢 A new customer booking has arrived.\n\nPlease check the Admin Panel and accept the booking.';
 
-    const resendApiKey = process.env.RESEND_API_KEY?.trim();
     const fromEmail = (process.env.BOOKING_FROM_EMAIL || 'Yes Bike Service <onboarding@resend.dev>').trim();
 
     const maxAttempts = 3;
@@ -145,7 +173,8 @@ async function startServer() {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        // Primary channel: Resend transactional email API when RESEND_API_KEY is configured
+        const resendApiKey = getConfiguredResendKey();
+        // Primary channel: Resend transactional email API when a valid RESEND_API_KEY is configured
         if (resendApiKey) {
           const htmlBody = `
             <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;border:1px solid #e5e7eb;border-radius:12px;background:#ffffff;color:#111827;">
@@ -190,7 +219,23 @@ async function startServer() {
           }
           const errText = await res.text().catch(() => String(res.status));
           lastError = `Resend HTTP ${res.status}: ${errText.slice(0, 180)}`;
+
+          // Do not retry permanent authentication/config errors (invalid API key or forbidden sender)
+          if (res.status === 401 || res.status === 403) {
+            resendAuthInvalid = true;
+            if (clientEmailDispatched) {
+              updateBookingEmailStatus(record.id, 'dispatched_client');
+              console.log(`[BACKGROUND EMAIL] Resend skipped (HTTP ${res.status} — update RESEND_API_KEY secret to enable Resend). Booking ${record.id} dispatched via browser FormSubmit relay.`);
+              return;
+            }
+            // Fall through immediately to server FormSubmit relay on the next loop iteration
+            continue;
+          }
         } else {
+          if (clientEmailDispatched) {
+            updateBookingEmailStatus(record.id, 'dispatched_client');
+            return;
+          }
           // Default channel: FormSubmit AJAX relay with proper Origin/Referer headers
           const safeOrigin = /^https:\/\//i.test(siteOrigin) ? siteOrigin : 'https://yesbikeservice.in';
           const payload = {
@@ -251,9 +296,19 @@ async function startServer() {
         lastError = err?.message || 'Network timeout';
       }
 
+      if (isBookingEmailAlreadySent(record.id)) {
+        return;
+      }
+
       if (attempt < maxAttempts) {
         await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt - 1]));
       }
+    }
+
+    if (clientEmailDispatched || isBookingEmailAlreadySent(record.id)) {
+      updateBookingEmailStatus(record.id, 'dispatched_client');
+      console.log(`[BACKGROUND EMAIL] Secondary server relay skipped for ${record.id} (${lastError}); handled via browser FormSubmit relay.`);
+      return;
     }
 
     updateBookingEmailStatus(record.id, 'failed', { emailError: lastError });
@@ -277,7 +332,7 @@ async function startServer() {
         return res.status(400).json({ error: 'Customer name and phone number are required' });
       }
 
-      const usingResend = Boolean(process.env.RESEND_API_KEY?.trim());
+      const usingResend = Boolean(getConfiguredResendKey());
       const clientEmailDispatched = req.body?.clientEmailDispatched === true;
       const shouldDispatchFromServer = usingResend || !clientEmailDispatched;
 
@@ -322,7 +377,7 @@ async function startServer() {
           const oldest = dispatchedEmailIds.values().next().value;
           if (oldest) dispatchedEmailIds.delete(oldest);
         }
-        void dispatchEmailInBackground(record, siteOrigin);
+        void dispatchEmailInBackground(record, siteOrigin, clientEmailDispatched);
       }
 
       return res.json({
