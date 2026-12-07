@@ -266,19 +266,18 @@ export const buildMechanicWhatsAppUrl = (
 };
 
 export const ADMIN_NEW_BOOKING_ALERT = {
-  eyebrow: 'LIVE BOOKING ALERT',
-  title: 'NEW BOOKING RECEIVED!',
-  urgentTitle: 'URGENT BOOKING RECEIVED!',
-  subtitle: 'A new customer has booked a bike service. Please check the booking details.',
-  urgentSubtitle: 'Urgent bike breakdown or emergency booking received. Please check the booking details now.',
-  footer: 'Ding-Dong! Automatic ringtone · Live booking notification',
-  urgentFooter: 'Urgent priority ringtone · Live booking notification',
-  greeting: 'NEW BOOKING RECEIVED!',
-  headline: 'A new customer has booked a bike service. Please check the booking details.',
-  banner: 'Ding-Dong! Automatic ringtone · Live booking notification',
-  cta: 'Please check the booking details.',
-  fullText:
-    'NEW BOOKING RECEIVED! A new customer has booked a bike service. Please check the booking details.'
+  eyebrow: 'NEW BOOKING!',
+  title: 'NEW BOOKING!',
+  urgentTitle: 'NEW BOOKING!',
+  subtitle: 'New customer booking received',
+  urgentSubtitle: 'New customer booking received',
+  footer: 'Automatic ringtone · Live booking notification',
+  urgentFooter: 'Automatic ringtone · Live booking notification',
+  greeting: 'NEW BOOKING!',
+  headline: 'New customer booking received',
+  banner: 'Automatic ringtone · Live booking notification',
+  cta: 'New customer booking received',
+  fullText: 'NEW BOOKING! New customer booking received'
 } as const;
 
 

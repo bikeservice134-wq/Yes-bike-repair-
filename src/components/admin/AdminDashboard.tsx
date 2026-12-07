@@ -729,7 +729,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
     soundService.startRepeatingAlert(b.id, priority);
     soundService.triggerDesktopNotification(
       alertTitle,
-      `${alertSubtitle}\nCustomer: ${b.customerName} (${b.phone})\nVehicle: ${vehicleLabel}\nService: ${b.serviceType}\nLocation: ${b.location}\n${alertFooter}`,
+      `${alertSubtitle}\nCustomer: ${b.customerName}\nService: ${b.serviceType}\nLocation: ${b.location}\n${alertFooter}`,
       {
         tag: `ybs-booking-${b.id}`,
         requireInteraction: true,
@@ -2422,12 +2422,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className={`text-[10px] font-black uppercase tracking-widest truncate ${
+                      className={`text-sm font-black uppercase tracking-wider truncate ${
                         isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
                       }`}
                     >
-                      {isUrgentToast ? 'URGENT · LIVE BOOKING ALERT' : ADMIN_NEW_BOOKING_ALERT.eyebrow}
+                      {ADMIN_NEW_BOOKING_ALERT.title}
                     </span>
+                    {isUrgentToast && (
+                      <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 shrink-0">
+                        Urgent
+                      </span>
+                    )}
                     {isToastRinging && (
                       <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 animate-pulse shrink-0">
                         Ringing
@@ -2443,11 +2448,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="text-xs font-black text-white mt-0.5 tracking-tight">
-                  {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentTitle : ADMIN_NEW_BOOKING_ALERT.title}
-                </p>
-                <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">
-                  {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle : ADMIN_NEW_BOOKING_ALERT.subtitle}
+                <p className="text-xs font-bold text-white leading-snug mt-0.5">
+                  {ADMIN_NEW_BOOKING_ALERT.subtitle}
                 </p>
 
                 <div className="mt-2.5 p-2.5 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-1 text-xs">
@@ -2455,20 +2457,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <span className="text-zinc-400 font-semibold shrink-0">Customer:</span>
                     <span className="font-bold text-white truncate">
                       {newBookingToast.customerName}
-                    </span>
-                  </div>
-                  {newBookingToast.phone && (
-                    <div className="flex items-baseline gap-1.5 min-w-0">
-                      <span className="text-zinc-400 font-semibold shrink-0">Phone:</span>
-                      <span className="font-mono font-bold text-[#FFC107] truncate">
-                        {newBookingToast.phone}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex items-baseline gap-1.5 min-w-0">
-                    <span className="text-zinc-400 font-semibold shrink-0">Vehicle:</span>
-                    <span className="text-zinc-100 font-medium truncate">
-                      {newBookingToast.brand} {newBookingToast.model}
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5 min-w-0">
@@ -2491,9 +2479,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
                     }`}
                   />
-                  <span>
-                    {isUrgentToast ? ADMIN_NEW_BOOKING_ALERT.urgentFooter : ADMIN_NEW_BOOKING_ALERT.footer}
-                  </span>
+                  <span>{ADMIN_NEW_BOOKING_ALERT.footer}</span>
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">

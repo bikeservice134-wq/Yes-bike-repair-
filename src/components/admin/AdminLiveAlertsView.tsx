@@ -17,7 +17,11 @@ import {
   X
 } from 'lucide-react';
 import { Booking, Mechanic } from '../../types/admin';
-import { buildCustomerWhatsAppUrl, buildMechanicWhatsAppUrl } from './adminConstants';
+import {
+  ADMIN_NEW_BOOKING_ALERT,
+  buildCustomerWhatsAppUrl,
+  buildMechanicWhatsAppUrl
+} from './adminConstants';
 
 export interface LiveAlert {
   id: string;
@@ -399,11 +403,14 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                         }`}
                       >
                         {alert.type === 'new_booking'
-                          ? alert.priority === 'urgent'
-                            ? 'URGENT BOOKING!'
-                            : 'NEW BOOKING RECEIVED!'
+                          ? ADMIN_NEW_BOOKING_ALERT.title
                           : alert.title}
                       </span>
+                      {alert.type === 'new_booking' && alert.priority === 'urgent' && (
+                        <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-300 font-black text-[9px] uppercase tracking-wider">
+                          Urgent
+                        </span>
+                      )}
                       {alert.bookingId && (
                         <span className="font-mono font-bold text-[#FFC107] tabular-nums">
                           {alert.bookingId}
@@ -418,26 +425,16 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                     {alert.type === 'new_booking' ? (
                       <div className="space-y-1.5 pt-0.5">
                         <p className="text-sm font-bold text-white">
-                          {alert.priority === 'urgent'
-                            ? 'Urgent bike breakdown or emergency booking received. Please check the booking details now.'
-                            : 'A new customer has booked a bike service. Please check the booking details.'}
+                          {ADMIN_NEW_BOOKING_ALERT.subtitle}
                         </p>
                         <div className="space-y-0.5 text-xs text-zinc-200">
                           <div>
                             <span className="text-zinc-400 font-semibold">Customer:</span>{' '}
                             <span className="font-bold text-white">{alert.customerName}</span>
-                            {alert.phone && (
-                              <span className="font-mono text-zinc-300 tabular-nums ml-1.5">
-                                ({alert.phone})
-                              </span>
-                            )}
                           </div>
                           <div>
                             <span className="text-zinc-400 font-semibold">Service:</span>{' '}
                             <span>{alert.service}</span>
-                            {alert.vehicle && (
-                              <span className="text-zinc-400"> · {alert.vehicle}</span>
-                            )}
                           </div>
                           <div>
                             <span className="text-zinc-400 font-semibold">Location:</span>{' '}
@@ -450,11 +447,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                               alert.priority === 'urgent' ? 'text-red-400' : 'text-[#FFC107]'
                             }`}
                           />
-                          <span>
-                            {alert.priority === 'urgent'
-                              ? 'Urgent priority ringtone · Live booking notification'
-                              : 'Ding-Dong! Automatic ringtone · Live booking notification'}
-                          </span>
+                          <span>{ADMIN_NEW_BOOKING_ALERT.footer}</span>
                         </div>
                       </div>
                     ) : (
