@@ -5,8 +5,8 @@ import {
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
-import engineOilIcon from './assets/images/engine_oil_icon.webp';
-import jumpStartIcon from './assets/images/jump_start_icon.webp';
+const engineOilIcon = '/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp';
+const jumpStartIcon = '/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png';
 const punctureRepairIcon = '/assets/aistudio/cartoon-style-tire-illustration-orange-rim-blue-spokes-automotive-designs-401108411_5899f361.jpg';
 
 const AdminDashboard = React.lazy(() =>
@@ -1457,9 +1457,9 @@ Sit back and relax. We've got your bike covered!`;
                       <div className="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                         {[
                           { id: "Basic General Service - ₹699", icon: "🛠️", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tools", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
-                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: engineOilIcon, iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true },
-                          { id: "Jump Start Service - ₹449", icon: "", iconImg: jumpStartIcon, iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true },
-                          { id: "Puncture Repair - ₹599", icon: "", iconImg: punctureRepairIcon, iconAlt: "Puncture Repair", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3", isSquareIcon: true },
+                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: engineOilIcon, iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true, isLargerSquare: true },
+                          { id: "Jump Start Service - ₹449", icon: "", iconImg: jumpStartIcon, iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true, isLargerSquare: true },
+                          { id: "Puncture Repair - ₹599", icon: "", iconImg: punctureRepairIcon, iconAlt: "Puncture Repair", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3", isSquareIcon: true, isZoomedTyre: true },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
                           return (
@@ -1467,7 +1467,7 @@ Sit back and relax. We've got your bike covered!`;
                               <button
                                 type="button"
                                 onClick={() => setHeroService(srv.id)}
-                                className={`group relative overflow-hidden w-full h-[52px] sm:h-[56px] p-1 rounded-lg sm:rounded-xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-between active:scale-95 ${
+                                className={`group relative overflow-hidden w-full h-[54px] sm:h-[58px] p-1 rounded-lg sm:rounded-xl text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-between active:scale-95 ${
                                   isSelected
                                     ? 'qs-selected-glow bg-amber-500 text-zinc-950 border-amber-500 font-black shadow-md ring-1 sm:ring-2 ring-amber-400/50 scale-[1.03]'
                                     : 'bg-white dark:bg-zinc-900/95 border-gray-200 dark:border-zinc-800 text-gray-800 dark:text-zinc-200 hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-md font-semibold shadow-xs backdrop-blur-md'
@@ -1479,17 +1479,43 @@ Sit back and relax. We've got your bike covered!`;
                                     className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/40 to-transparent animate-badge-shimmer pointer-events-none"
                                   ></span>
                                 )}
-                                <div className="relative h-4 sm:h-4.5 flex items-center justify-center">
+                                <div className="relative h-5 sm:h-5.5 flex items-center justify-center">
                                   {srv.iconImg ? (
-                                    <img
-                                      src={srv.iconImg}
-                                      alt={srv.iconAlt}
-                                      width={18}
-                                      height={20}
-                                      loading="eager"
-                                      decoding="async"
-                                      className={`h-4 sm:h-4.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
-                                    />
+                                    srv.isZoomedTyre ? (
+                                      <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-[5px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
+                                        <img
+                                          src={srv.iconImg}
+                                          alt={srv.iconAlt}
+                                          width={24}
+                                          height={24}
+                                          loading="eager"
+                                          decoding="async"
+                                          className={`w-[138%] h-[138%] max-w-none object-contain select-none pointer-events-none ${srv.iconAnim}`}
+                                        />
+                                      </span>
+                                    ) : srv.isLargerSquare ? (
+                                      <span className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-[5px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
+                                        <img
+                                          src={srv.iconImg}
+                                          alt={srv.iconAlt}
+                                          width={24}
+                                          height={24}
+                                          loading="eager"
+                                          decoding="async"
+                                          className={`w-full h-full object-contain select-none pointer-events-none ${srv.iconAnim}`}
+                                        />
+                                      </span>
+                                    ) : (
+                                      <img
+                                        src={srv.iconImg}
+                                        alt={srv.iconAlt}
+                                        width={18}
+                                        height={20}
+                                        loading="eager"
+                                        decoding="async"
+                                        className={`h-4 sm:h-4.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
+                                      />
+                                    )
                                   ) : srv.icon ? (
                                     <span className={`text-xs sm:text-sm leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
                                       {srv.icon}
@@ -2435,11 +2461,11 @@ Sit back and relax. We've got your bike covered!`;
                         <img
                           src={engineOilIcon}
                           alt="Bosch Josh 4T Prime Engine Oil"
-                          width={16}
-                          height={18}
+                          width={24}
+                          height={24}
                           loading="lazy"
                           decoding="async"
-                          className="h-4.5 w-auto object-contain rounded-[3px] bg-white/95 p-[1px] shrink-0 select-none"
+                          className="h-6 w-6 object-contain rounded-[4px] bg-white p-[1px] shrink-0 select-none"
                         />
                         Engine Oil Included
                       </span>
@@ -2451,12 +2477,12 @@ Sit back and relax. We've got your bike covered!`;
                     {/* Header */}
                     <div className="relative z-10 mb-4">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                           <img
                             src={engineOilIcon}
                             alt="Bosch Josh 4T Prime Engine Oil"
-                            width={40}
-                            height={40}
+                            width={64}
+                            height={64}
                             loading="lazy"
                             decoding="async"
                             className="w-full h-full object-contain qs-icon-oil"
@@ -2634,12 +2660,12 @@ Sit back and relax. We've got your bike covered!`;
                   {/* Header */}
                   <div className="relative z-10 mb-3">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-13 h-13 bg-white rounded-2xl flex items-center justify-center p-1 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                         <img
                           src={jumpStartIcon}
                           alt="Yes Bike Service Jump Start Battery"
-                          width={44}
-                          height={52}
+                          width={64}
+                          height={64}
                           loading="lazy"
                           decoding="async"
                           className="w-full h-full object-contain qs-icon-bolt"
@@ -2761,15 +2787,15 @@ Sit back and relax. We've got your bike covered!`;
                   {/* Header */}
                   <div className="relative z-10 mb-3">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-13 h-13 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                         <img
                           src={punctureRepairIcon}
                           alt="Puncture Repair"
-                          width={52}
-                          height={52}
+                          width={64}
+                          height={64}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-contain scale-125 qs-icon-tyre"
+                          className="w-[138%] h-[138%] max-w-none object-contain qs-icon-tyre"
                         />
                       </div>
                       <div>
@@ -2803,15 +2829,17 @@ Sit back and relax. We've got your bike covered!`;
                       <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Fast Arrival</span>
                     </div>
                     <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <img
-                        src={punctureRepairIcon}
-                        alt="Puncture Repair"
-                        width={20}
-                        height={20}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-5 h-5 rounded-[4px] object-contain bg-white ring-1 ring-amber-400/40 mb-0.5 select-none"
-                      />
+                      <span className="w-7 h-7 rounded-md bg-white ring-1 ring-amber-400/40 overflow-hidden flex items-center justify-center mb-0.5 shrink-0">
+                        <img
+                          src={punctureRepairIcon}
+                          alt="Puncture Repair"
+                          width={28}
+                          height={28}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-[138%] h-[138%] max-w-none object-contain select-none"
+                        />
+                      </span>
                       <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">1 Tyre Fix</span>
                       <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">All 2-Wheelers</span>
                     </div>
