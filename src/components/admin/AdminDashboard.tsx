@@ -39,7 +39,9 @@ import {
   Menu,
   Edit3,
   Save,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Sun,
+  Moon
 } from 'lucide-react';
 import {
   Booking,
@@ -265,6 +267,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
   const [showJobCardModal, setShowJobCardModal] = useState<JobCard | null>(null);
   const [showNotificationCenter, setShowNotificationCenter] = useState(false);
   const [showSoundMenu, setShowSoundMenu] = useState(false);
+  const [adminTheme, setAdminTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('yesbike_admin_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('yesbike_admin_theme', adminTheme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [adminTheme]);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -1559,10 +1578,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
   if (!adminUser) {
     return (
-      <AdminLogin
-        onLoginSuccess={(user) => setAdminUser(user)}
-        onReturnToHome={onReturnToHome}
-      />
+      <div className={adminTheme === 'light' ? 'admin-white-theme' : ''}>
+        <AdminLogin
+          onLoginSuccess={(user) => setAdminUser(user)}
+          onReturnToHome={onReturnToHome}
+        />
+      </div>
     );
   }
 
@@ -1648,32 +1669,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full justify-between">
-      <div className="p-3.5 space-y-5 overflow-y-auto">
+      <div className="p-4 space-y-6 overflow-y-auto">
         {/* Brand Block (Sidebar Header) */}
-        <div className="flex items-center justify-between px-2 py-1">
+        <div className="flex items-center justify-between px-1.5 py-0.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#FFC107] text-black font-black flex items-center justify-center text-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#FFC107] text-black font-black flex items-center justify-center text-sm tracking-tight shrink-0 shadow-xs">
               YB
             </div>
             <div className="leading-tight">
-              <div className="font-black text-white text-xs tracking-wide">YES BIKE SERVICE</div>
-              <div className="text-[10px] text-zinc-400">Bengaluru Dispatch</div>
+              <div className="font-bold text-white text-[13px] tracking-tight">YES BIKE SERVICE</div>
+              <div className="text-[11px] text-zinc-400">Bengaluru Dispatch</div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 cursor-pointer"
+            className="md:hidden p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Groups */}
-        <nav className="space-y-4">
+        <nav className="space-y-5">
           {navGroups.map((group) => (
             <div key={group.label} className="space-y-1">
-              <div className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              <div className="px-3 pb-0.5 text-[11px] font-semibold tracking-wide text-zinc-500">
                 {group.label}
               </div>
               {group.items.map((item) => {
@@ -1683,10 +1704,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectNav(item.id)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#FFC107] text-black font-bold'
-                        : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                        ? 'bg-[#FFC107] text-black font-semibold shadow-2xs'
+                        : 'text-zinc-400 font-medium hover:text-white hover:bg-white/5'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
@@ -1695,12 +1716,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     </span>
                     {typeof item.count === 'number' && item.count > 0 && (
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold tabular-nums ${
+                        className={`text-[11px] font-mono tabular-nums ${
                           item.urgent && !isActive
-                            ? 'bg-red-500 text-white'
+                            ? 'px-1.5 py-0.5 rounded-md bg-red-500 text-white font-bold text-[10px]'
                             : isActive
-                            ? 'bg-black/20 text-black'
-                            : 'bg-white/8 text-zinc-300'
+                            ? 'font-bold text-black/80'
+                            : 'font-medium text-zinc-500'
                         }`}
                       >
                         {item.count}
@@ -1715,42 +1736,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
       </div>
 
       {/* Sidebar Footer */}
-      <div className="p-3.5 border-t border-white/10 space-y-2.5">
-        <div className="flex items-center gap-2.5 px-2">
+      <div className="p-4 border-t border-white/10 space-y-3">
+        <div className="flex items-center gap-2.5 px-1.5">
           {adminUser.avatarUrl ? (
             <img
               src={adminUser.avatarUrl}
               alt={adminUser.name}
-              className="w-7 h-7 rounded-full border border-[#FFC107]/60 shrink-0"
+              className="w-8 h-8 rounded-full border border-[#FFC107]/50 shrink-0 object-cover"
             />
           ) : (
-            <div className="w-7 h-7 rounded-full bg-[#FFC107]/15 border border-[#FFC107]/40 text-[#FFC107] font-black text-xs flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#FFC107]/15 border border-[#FFC107]/35 text-[#FFC107] font-bold text-xs flex items-center justify-center shrink-0">
               {adminUser.email ? adminUser.email[0].toUpperCase() : 'A'}
             </div>
           )}
           <div className="min-w-0">
-            <div className="text-xs font-bold text-white truncate">{adminUser.email}</div>
-            <div className="text-[10px] text-zinc-400">
+            <div className="text-xs font-semibold text-white truncate">{adminUser.email}</div>
+            <div className="text-[11px] text-zinc-500">
               {adminUser.role === 'super_admin' ? 'Master Admin' : 'Dispatcher'}
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 pt-1">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onReturnToHome}
-            className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer"
           >
-            <ExternalLink className="w-3 h-3 text-[#FFC107]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#FFC107]" />
             <span>Website</span>
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0B0B0D] hover:bg-red-500/15 border border-white/10 hover:border-red-500/35 text-[11px] font-semibold text-zinc-300 hover:text-red-400 transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#0B0B0D] hover:bg-red-500/15 border border-white/10 hover:border-red-500/35 text-[11px] font-semibold text-zinc-300 hover:text-red-400 transition-all cursor-pointer"
           >
-            <LogOut className="w-3 h-3" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
           </button>
         </div>
@@ -1798,7 +1819,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-white flex font-sans antialiased selection:bg-[#FFC107] selection:text-black">
+    <div
+      className={`${
+        adminTheme === 'light' ? 'admin-white-theme ' : ''
+      }min-h-screen bg-[#0B0B0D] text-white flex font-sans antialiased selection:bg-[#FFC107] selection:text-black`}
+    >
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-60 lg:w-64 bg-[#141417] border-r border-white/10 flex-col shrink-0 sticky top-0 h-screen">
         {renderSidebarContent()}
@@ -1819,23 +1844,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
       {/* Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Clean Contextual Top Bar */}
-        <header className="h-16 bg-[#141417] border-b border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+        {/* Clean Contextual Frosted Top Bar */}
+        <header className="h-16 bg-[#141417]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden p-2 rounded-lg bg-[#0B0B0D] border border-white/10 text-zinc-300 hover:text-white cursor-pointer"
+              className="md:hidden p-2 rounded-xl bg-[#0B0B0D] border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-zinc-500">
-                <span className="hidden sm:inline">Admin</span>
-                <span className="hidden sm:inline">/</span>
-                <span className="text-sm font-black text-white truncate">
+                <span className="hidden sm:inline font-medium">Operations</span>
+                <span className="hidden sm:inline text-zinc-600">/</span>
+                <span className="text-sm font-bold text-white tracking-tight truncate">
                   {TAB_TITLES[activeTab]}
                 </span>
               </div>
@@ -1843,26 +1868,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
           </div>
 
           {/* Search + Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Global Search */}
             <div className="relative hidden lg:block w-64 xl:w-72">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder="Search bookings, phones, bikes... (/)"
+                placeholder="Search bookings, phones, bikes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
+                className="w-full bg-[#0B0B0D] border border-white/10 rounded-xl pl-8.5 pr-8 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
               />
-              {searchQuery && (
+              {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
+              ) : (
+                <kbd className="hidden xl:inline-flex items-center justify-center w-5 h-5 rounded-md border border-white/10 bg-white/5 text-[10px] font-mono text-zinc-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                  /
+                </kbd>
               )}
             </div>
 
@@ -1871,7 +1900,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               <button
                 type="button"
                 onClick={() => acknowledgeBookingAlert()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-black transition-colors cursor-pointer animate-pulse whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-colors cursor-pointer animate-pulse whitespace-nowrap shrink-0"
                 title="Acknowledge and stop the repeating booking ringtone"
               >
                 <BellRing className="w-3.5 h-3.5" />
@@ -1885,13 +1914,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               <button
                 type="button"
                 onClick={() => void handleUnlockAudio()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107]/25 border border-[#FFC107]/50 text-[#FFC107] text-[11px] font-black transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107]/15 hover:bg-[#FFC107]/25 border border-[#FFC107]/45 text-[#FFC107] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
                 title="Browsers require one click before booking ringtones can autoplay"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Enable Sound</span>
               </button>
             )}
+
+            {/* Theme Toggle (White / Dark) */}
+            <button
+              type="button"
+              onClick={() => setAdminTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-zinc-400 hover:text-white transition-all cursor-pointer shrink-0"
+              title={adminTheme === 'light' ? 'Switch to dark mode' : 'Switch to white mode'}
+              aria-label={adminTheme === 'light' ? 'Switch to dark mode' : 'Switch to white mode'}
+            >
+              {adminTheme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#FFC107]" />}
+            </button>
 
             {/* Sound Control + Auto Alert ON/OFF */}
             <div className="relative flex items-center gap-1.5">
@@ -1903,7 +1943,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   handleUpdateSoundConfig({ enabled: next });
                   triggerToast(`Auto Alert turned ${next ? 'ON' : 'OFF'}.`);
                 }}
-                className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   soundConfig.enabled
                     ? 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-300'
                     : 'bg-[#0B0B0D] hover:bg-white/10 border-white/10 text-zinc-400 hover:text-white'
@@ -1912,7 +1952,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    soundConfig.enabled ? 'bg-emerald-400' : 'bg-zinc-500'
+                    soundConfig.enabled ? 'bg-emerald-500' : 'bg-zinc-500'
                   }`}
                 />
                 <span>Sound {soundConfig.enabled ? 'ON' : 'OFF'}</span>
@@ -1924,7 +1964,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   setShowSoundMenu(!showSoundMenu);
                   setShowNotificationCenter(false);
                 }}
-                className={`p-2 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+                className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
                   soundConfig.enabled
                     ? 'bg-[#0B0B0D] border-[#FFC107]/40 text-[#FFC107]'
                     : 'bg-[#0B0B0D] border-white/10 text-zinc-500 hover:text-white'
@@ -2408,7 +2448,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 setPreselectedPkg(null);
                 setShowNewBookingModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>New Booking</span>
@@ -2418,7 +2458,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
         {/* Action Feedback Toast */}
         {actionToast && (
-          <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#141417] border border-[#FFC107]/50 text-xs font-bold text-white shadow-2xl flex items-center gap-2">
+          <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-[#141417] border border-[#FFC107]/45 text-xs font-semibold text-white shadow-2xl flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#FFC107] shrink-0" />
             <span>{actionToast}</span>
           </div>
@@ -2430,13 +2470,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
           const isToastRinging = ringingIds.includes(newBookingToast.id);
           return (
           <div
-            className={`fixed top-20 right-4 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] bg-[#141417] border-2 rounded-2xl p-4 shadow-2xl ${
-              isUrgentToast ? 'border-red-500' : 'border-[#FFC107]'
+            className={`fixed top-20 right-4 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] bg-[#141417] border rounded-2xl overflow-hidden shadow-2xl ${
+              isUrgentToast ? 'border-red-500/70' : 'border-[#FFC107]/60'
             }`}
           >
-            <div className="flex items-start gap-3">
+            <div className={`h-1 w-full ${isUrgentToast ? 'bg-red-500' : 'bg-[#FFC107]'}`} />
+            <div className="p-4 sm:p-5 flex items-start gap-3.5">
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
                   isUrgentToast ? 'bg-red-500 text-white' : 'bg-[#FFC107] text-black'
                 } ${isToastRinging ? 'animate-bounce' : ''}`}
               >
@@ -2444,21 +2485,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-zinc-300 truncate">
+                  <span className="text-[11px] font-semibold tracking-wide text-zinc-400 truncate">
                     {ADMIN_NEW_BOOKING_ALERT.eyebrow}
                   </span>
                   <button
                     type="button"
                     onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
-                    className="text-zinc-400 hover:text-white cursor-pointer"
+                    className="p-1 -mr-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                     title="Acknowledge and silence alert"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
+                <div className="flex items-center gap-2 min-w-0 mt-0.5">
                   <span
-                    className={`text-sm font-black tracking-tight truncate ${
+                    className={`text-base font-extrabold tracking-tight truncate ${
                       isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
                     }`}
                   >
@@ -2467,63 +2508,63 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       : ADMIN_NEW_BOOKING_ALERT.title}
                   </span>
                   {isUrgentToast && (
-                    <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/35 text-[10px] font-bold text-red-300 shrink-0">
                       Urgent
                     </span>
                   )}
                   {isToastRinging && (
-                    <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 animate-pulse shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md bg-red-500/15 border border-red-500/35 text-[10px] font-bold text-red-300 animate-pulse shrink-0">
                       Ringing
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-semibold text-zinc-100 leading-snug mt-0.5">
+                <p className="text-xs text-zinc-300 leading-relaxed mt-1">
                   {isUrgentToast
                     ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle
                     : ADMIN_NEW_BOOKING_ALERT.subtitle}
                 </p>
 
-                <div className="mt-2.5 p-2.5 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-1 text-xs">
-                  <div className="flex items-baseline gap-1.5 min-w-0">
-                    <span className="text-zinc-400 font-semibold shrink-0">Customer:</span>
-                    <span className="font-bold text-white truncate">
+                <div className="mt-3 pt-2.5 border-t border-white/10 space-y-1.5 text-xs">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="text-zinc-500 font-medium w-16 shrink-0">Customer</span>
+                    <span className="font-semibold text-white truncate">
                       {newBookingToast.customerName}
                     </span>
                   </div>
                   {newBookingToast.phone && (
-                    <div className="flex items-baseline gap-1.5 min-w-0">
-                      <span className="text-zinc-400 font-semibold shrink-0">Phone:</span>
-                      <span className="font-mono font-bold text-[#FFC107] truncate">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="text-zinc-500 font-medium w-16 shrink-0">Phone</span>
+                      <span className="font-mono font-semibold text-[#FFC107] tabular-nums truncate">
                         {newBookingToast.phone}
                       </span>
                     </div>
                   )}
                   {(newBookingToast.brand || newBookingToast.model) && (
-                    <div className="flex items-baseline gap-1.5 min-w-0">
-                      <span className="text-zinc-400 font-semibold shrink-0">Vehicle:</span>
-                      <span className="text-zinc-100 font-medium truncate">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="text-zinc-500 font-medium w-16 shrink-0">Vehicle</span>
+                      <span className="text-zinc-200 font-medium truncate">
                         {newBookingToast.brand} {newBookingToast.model}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-baseline gap-1.5 min-w-0">
-                    <span className="text-zinc-400 font-semibold shrink-0">Service:</span>
-                    <span className="text-zinc-100 font-medium truncate">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="text-zinc-500 font-medium w-16 shrink-0">Service</span>
+                    <span className="text-zinc-200 font-medium truncate">
                       {newBookingToast.serviceType}
                     </span>
                   </div>
-                  <div className="flex items-baseline gap-1.5 min-w-0">
-                    <span className="text-zinc-400 font-semibold shrink-0">Location:</span>
-                    <span className="text-zinc-100 font-medium truncate">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="text-zinc-500 font-medium w-16 shrink-0">Location</span>
+                    <span className="text-zinc-200 font-medium truncate">
                       {newBookingToast.location}
                     </span>
                   </div>
                 </div>
 
-                <p className="mt-2 flex items-center justify-between gap-1.5 text-[10px] font-semibold text-zinc-400">
+                <p className="mt-3 pt-2 border-t border-white/5 flex items-center justify-between gap-2 text-[10px] font-medium text-zinc-400">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <Volume2
-                      className={`w-3 h-3 shrink-0 ${
+                      className={`w-3.5 h-3.5 shrink-0 ${
                         isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
                       }`}
                     />
@@ -2534,7 +2575,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     </span>
                   </span>
                   {soundConfig.varyPerBooking && !isUrgentToast && (
-                    <span className="font-mono text-[9px] text-zinc-500 shrink-0">
+                    <span className="font-mono text-[10px] text-zinc-500 shrink-0">
                       {soundService.getBookingVariantLabel(newBookingToast.id)}
                     </span>
                   )}
@@ -2545,7 +2586,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <button
                       type="button"
                       onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
-                      className="px-2.5 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 text-white text-xs font-black cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold cursor-pointer transition-colors"
                     >
                       Acknowledge &amp; Silence
                     </button>
@@ -2556,7 +2597,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       handleUpdateStatus(newBookingToast.id, 'accepted', 'Accepted via Live Alert Banner');
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Accept Booking
                   </button>
@@ -2566,7 +2607,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setSelectedBooking(newBookingToast);
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#FFC107] text-black text-xs font-black cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all"
                   >
                     Inspect
                   </button>
@@ -2576,7 +2617,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setShowAssignModal(newBookingToast);
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#0B0B0D] border border-white/10 text-white text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Assign
                   </button>
@@ -2589,7 +2630,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#22C55E] text-xs font-bold"
+                    className="px-3 py-1.5 rounded-xl bg-[#22C55E]/12 hover:bg-[#22C55E] border border-[#22C55E]/30 text-[#22C55E] hover:text-white text-xs font-semibold transition-colors"
                   >
                     WhatsApp mechanic send
                   </a>
@@ -2631,10 +2672,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  <h1 className="text-2xl font-extrabold text-white tracking-tight">
                     Operations Overview
                   </h1>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Real-time doorstep dispatch, fleet readiness, and revenue tracking across Bengaluru.
                   </p>
                 </div>
@@ -2642,7 +2683,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <button
                     type="button"
                     onClick={handleSimulateNewBooking}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition-all cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#FFC107]" />
                     <span>Simulate Alert</span>
@@ -2650,7 +2691,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <button
                     type="button"
                     onClick={() => handleExportCSV()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition-all cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-[#FFC107]" />
                     <span>Export CSV</span>
@@ -2658,20 +2699,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 </div>
               </div>
 
-              {/* Primary 4 KPI Cards (Clean, High-Contrast, Tabular Numerals) */}
+              {/* Primary 4 KPI Cards (Single-Elevation, High-Contrast, Tabular Numerals) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div
                   onClick={() => setActiveTab('reports')}
-                  className="bg-[#141417] p-5 rounded-xl border border-white/10 hover:border-[#FFC107]/50 transition-colors cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="font-semibold">Total Revenue</span>
-                    <IndianRupee className="w-4 h-4 text-[#FFC107]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-400">Total Revenue</span>
+                    <span className="w-8 h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
+                      <IndianRupee className="w-4 h-4 text-[#FFC107]" />
+                    </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white mt-2 font-mono tabular-nums">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
                     ₹{stats.totalRevenue.toLocaleString('en-IN')}
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium tabular-nums">
                     <span className="text-emerald-400">
                       ₹{stats.collectedRevenue.toLocaleString('en-IN')} collected
                     </span>
@@ -2683,16 +2726,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
                 <div
                   onClick={() => setActiveTab('new_bookings')}
-                  className="bg-[#141417] p-5 rounded-xl border border-white/10 hover:border-[#FFC107]/50 transition-colors cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="font-semibold">Pending & New Dispatch</span>
-                    <Clock className="w-4 h-4 text-amber-400" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-400">Pending &amp; New Dispatch</span>
+                    <span className="w-8 h-8 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4 text-amber-400" />
+                    </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white mt-2 font-mono tabular-nums">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
                     {stats.pendingBookings + stats.acceptedBookings}
                   </div>
-                  <div className="mt-2 text-[11px] text-zinc-400 tabular-nums">
+                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
                     {stats.newBookings} new · {stats.pendingBookings} pending review
                   </div>
                 </div>
@@ -2702,48 +2747,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     setActiveTab('all_bookings');
                     setFilterStatus('completed');
                   }}
-                  className="bg-[#141417] p-5 rounded-xl border border-white/10 hover:border-emerald-400/50 transition-colors cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-emerald-400/50 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="font-semibold">Active & Completed</span>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-400">Active &amp; Completed</span>
+                    <span className="w-8 h-8 rounded-lg bg-emerald-500/12 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white mt-2 font-mono tabular-nums">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
                     {stats.completedBookings}
-                    <span className="text-sm font-bold text-zinc-500"> / {stats.totalBookings}</span>
+                    <span className="text-base font-semibold text-zinc-500"> / {stats.totalBookings}</span>
                   </div>
-                  <div className="mt-2 text-[11px] text-zinc-400 tabular-nums">
+                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
                     {stats.mechanicAssigned + stats.onTheWay + stats.serviceInProgress} jobs in field
                   </div>
                 </div>
 
                 <div
                   onClick={() => setActiveTab('mechanics')}
-                  className="bg-[#141417] p-5 rounded-xl border border-white/10 hover:border-[#FFC107]/50 transition-colors cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="font-semibold">Available Mechanics</span>
-                    <UserCheck className="w-4 h-4 text-[#FFC107]" />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-400">Available Mechanics</span>
+                    <span className="w-8 h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
+                      <UserCheck className="w-4 h-4 text-[#FFC107]" />
+                    </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-black text-white mt-2 font-mono tabular-nums">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
                     {stats.availableMechanics}
-                    <span className="text-sm font-bold text-zinc-500"> / {mechanics.length}</span>
+                    <span className="text-base font-semibold text-zinc-500"> / {mechanics.length}</span>
                   </div>
-                  <div className="mt-2 text-[11px] text-zinc-400 tabular-nums">
+                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
                     {mechanics.filter((m) => m.status === 'on_job').length} currently on doorstep jobs
                   </div>
                 </div>
               </div>
 
               {/* Interactive Dispatch Stage Strip (Live Counts per Stage) */}
-              <div className="bg-[#141417] p-4 rounded-xl border border-white/10">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
+              <div className="bg-[#141417] p-5 rounded-2xl border border-white/10">
+                <div className="flex items-center justify-between mb-3.5">
+                  <span className="text-sm font-bold text-white tracking-tight">
                     Live Dispatch Pipeline
                   </span>
                   <span className="text-[11px] text-zinc-500">Click any stage to filter bookings</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
                   {(
                     [
                       { id: 'pending', count: stats.pendingBookings },
@@ -2771,13 +2820,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                           setFilterStatus(stage.id);
                           setActiveTab('all_bookings');
                         }}
-                        className="p-2.5 rounded-lg bg-[#0B0B0D] hover:bg-white/5 border border-white/8 hover:border-[#FFC107]/40 text-left transition-colors cursor-pointer"
+                        className="p-3 rounded-xl bg-[#0B0B0D] hover:bg-white/5 border border-white/8 hover:border-[#FFC107]/45 text-left transition-all cursor-pointer"
                       >
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400">
-                          <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-400">
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}`} />
                           <span className="truncate">{meta.shortLabel}</span>
                         </div>
-                        <div className="text-lg font-black text-white font-mono tabular-nums mt-1">
+                        <div className="text-xl font-extrabold text-white tracking-tight tabular-nums mt-1.5">
                           {stage.count}
                         </div>
                       </button>
@@ -2789,9 +2838,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               {/* Dispatch Queue + Fleet Readiness */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {/* Active Dispatch Feed (2 cols) */}
-                <div className="lg:col-span-2 bg-[#141417] rounded-xl border border-white/10 overflow-hidden">
+                <div className="lg:col-span-2 bg-[#141417] rounded-2xl border border-white/10 overflow-hidden">
                   <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
                       <CalendarCheck className="w-4 h-4 text-[#FFC107]" />
                       <span>Active Dispatch Queue</span>
                     </h2>
@@ -3931,6 +3980,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               fallbackWhatsApp={businessSettings.whatsappNumber}
               desktopPermission={desktopPermission}
               soundEnabled={soundConfig.enabled}
+              soundConfig={soundConfig}
+              onUpdateSoundConfig={handleUpdateSoundConfig}
+              onApplyBestSettings={() => {
+                void soundService.unlockAudio();
+                handleUpdateSoundConfig({
+                  enabled: true,
+                  volume: Math.max(soundConfig.volume, 0.85),
+                  tone: 'chime_sequence',
+                  voiceAnnounce: true,
+                  repeatUntilAck: true,
+                  varyPerBooking: true
+                });
+                if (desktopPermission === 'default') {
+                  void handleRequestDesktopPermission();
+                }
+                triggerToast('Best live booking alert settings enabled (including background tabs).');
+              }}
               filterType={alertFilterType}
               searchQuery={alertSearchQuery}
               onChangeFilterType={setAlertFilterType}
@@ -3975,31 +4041,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
           {activeTab === 'settings' && (
             <div className="space-y-6 max-w-3xl">
               <div>
-                <h1 className="text-xl font-black text-white tracking-tight">System Settings</h1>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <h1 className="text-2xl font-extrabold text-white tracking-tight">System Settings</h1>
+                <p className="text-xs text-zinc-400 mt-1">
                   Configure audio dispatch alerts, business contact details, and data exports.
                 </p>
               </div>
 
               {/* Audio Notification Settings */}
-              <div className="bg-[#141417] p-6 rounded-xl border border-white/10 space-y-5 text-xs">
-                <div className="flex items-center justify-between pb-3 border-b border-white/10 gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-black text-white">
-                        YES BIKE SERVICE – Live Booking Ringtone
-                      </h3>
-                      <span className="px-2 py-0.5 rounded bg-[#FFC107]/15 border border-[#FFC107]/35 font-mono text-[10px] text-[#FFC107]">
-                        3 Chimes → Voice → 2 Chimes
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-[#0B0B0D] border border-white/10 font-mono text-[10px] text-zinc-300">
-                        {BOOKING_RINGTONE_FILE}
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 font-mono text-[10px] text-red-300">
-                        {URGENT_RINGTONE_FILE}
-                      </span>
+              <div className="bg-[#141417] p-6 rounded-2xl border border-white/10 space-y-5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between pb-4 border-b border-white/10 gap-3">
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-white tracking-tight">
+                      YES BIKE SERVICE – Live Booking Ringtone
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-zinc-400">
+                      <span className="text-[#FFC107] font-semibold">3 Chimes → Voice → 2 Chimes</span>
+                      <span>·</span>
+                      <span>{BOOKING_RINGTONE_FILE}</span>
+                      <span>·</span>
+                      <span className="text-red-400">{URGENT_RINGTONE_FILE}</span>
                     </div>
-                    <p className="text-[11px] text-zinc-400 mt-1">
+                    <p className="text-xs text-zinc-400 pt-0.5 leading-relaxed">
                       Recommended sequence:{' '}
                       <span className="text-zinc-200 font-semibold">
                         Three quick notification chimes
@@ -4016,15 +4078,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       if (next) void soundService.unlockAudio();
                       handleUpdateSoundConfig({ enabled: next });
                     }}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[11px] font-black transition-colors cursor-pointer shrink-0 ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer shrink-0 self-start ${
                       soundConfig.enabled
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                        : 'bg-zinc-800 border-white/10 text-zinc-400'
+                        ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300'
+                        : 'bg-[#0B0B0D] border-white/10 text-zinc-400'
                     }`}
                   >
                     <span
-                      className={`w-2 h-2 rounded-full ${
-                        soundConfig.enabled ? 'bg-emerald-400' : 'bg-zinc-500'
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        soundConfig.enabled ? 'bg-emerald-500' : 'bg-zinc-500'
                       }`}
                     />
                     <span>Sound: {soundConfig.enabled ? 'ON' : 'OFF'}</span>

@@ -137,15 +137,15 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
   const isLocked = Boolean(lockedUntil && Date.now() < lockedUntil);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0D] text-white flex flex-col justify-between p-4 sm:p-6 font-sans antialiased selection:bg-[#FFC107] selection:text-black">
+    <div className="admin-auth-bg min-h-screen text-white flex flex-col justify-between p-4 sm:p-6 font-sans antialiased selection:bg-[#FFC107] selection:text-black">
       {/* Top Bar */}
       <div className="w-full max-w-5xl mx-auto flex items-center justify-between pt-2">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#FFC107] text-black font-black flex items-center justify-center text-sm tracking-tight">
+          <div className="w-9 h-9 rounded-xl bg-[#FFC107] text-black font-black flex items-center justify-center text-sm tracking-tight shadow-xs">
             YB
           </div>
           <div className="leading-tight">
-            <span className="font-extrabold text-white text-sm tracking-wide block">YES BIKE SERVICE</span>
+            <span className="font-bold text-white text-sm tracking-tight block">YES BIKE SERVICE</span>
             <span className="text-[11px] text-zinc-400">Bengaluru Operations Console</span>
           </div>
         </div>
@@ -153,7 +153,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
         <button
           type="button"
           onClick={onReturnToHome}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141417] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#FFC107]" />
           <span>Back to Website</span>
@@ -161,26 +161,28 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
       </div>
 
       {/* Main Auth Container */}
-      <div className="w-full max-w-md mx-auto my-8">
-        <div className="bg-[#141417] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-[420px] mx-auto my-8">
+        <div className="bg-[#141417] border border-white/10 rounded-3xl p-7 sm:p-9 space-y-6 shadow-2xl">
           {/* Header */}
-          <div className="space-y-2">
-            <div className="w-11 h-11 rounded-xl bg-[#FFC107]/10 border border-[#FFC107]/25 flex items-center justify-center">
+          <div className="space-y-2.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#FFC107]/15 border border-[#FFC107]/30 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5 text-[#FFC107]" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Admin Sign In
-            </h1>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Sign in with your authorized workspace account or dispatch passcode to manage bookings, mechanics, and invoices.
-            </p>
+            <div>
+              <h1 className="text-2xl font-extrabold text-white tracking-tight">
+                Admin Sign In
+              </h1>
+              <p className="text-xs text-zinc-400 leading-relaxed mt-1">
+                Sign in with your authorized workspace account or dispatch passcode to manage bookings, mechanics, and invoices.
+              </p>
+            </div>
           </div>
 
           {/* Error Notice */}
           {error && (
             <div
               role="alert"
-              className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-300"
+              className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-xs text-red-300 leading-relaxed"
             >
               <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -192,7 +194,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
             type="button"
             disabled={isLoading}
             onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-zinc-950 hover:bg-zinc-100 font-bold text-sm transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
+            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-zinc-950 border border-zinc-200 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 font-semibold text-sm transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-zinc-900" />
@@ -222,8 +224,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
           {/* Divider */}
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-white/10" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-              or passcode
+            <span className="text-[11px] font-medium text-zinc-500">
+              or sign in with passcode
             </span>
             <div className="flex-1 h-px bg-white/10" />
           </div>
@@ -231,11 +233,11 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
           {/* Passcode Form */}
           <form onSubmit={handlePasscodeLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <label htmlFor="admin-passcode" className="text-xs font-semibold text-zinc-300">
                   Admin Passcode
                 </label>
-                <span className="text-[11px] text-zinc-500 font-mono">bikeservice134@gmail.com</span>
+                <span className="text-[11px] text-zinc-500 font-mono truncate">bikeservice134@gmail.com</span>
               </div>
 
               <div className="relative">
@@ -249,13 +251,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
                   placeholder="Enter admin passcode"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
-                  className="w-full bg-[#0B0B0D] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#FFC107] focus:ring-1 focus:ring-[#FFC107] disabled:opacity-50 font-mono"
+                  className="w-full bg-[#0B0B0D] border border-white/10 rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107] disabled:opacity-50 font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPasscode(!showPasscode)}
                   aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -265,7 +267,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
             <button
               type="submit"
               disabled={isLocked || !passcode.trim()}
-              className="w-full py-3 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-black text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
+              className="w-full py-3 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
             >
               <Lock className="w-4 h-4" />
               <span>{isLocked ? `Locked (${remainingSeconds}s)` : 'Unlock Admin Panel'}</span>
@@ -284,7 +286,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
       </div>
 
       {/* Footer */}
-      <div className="w-full max-w-5xl mx-auto text-center text-[11px] text-zinc-600 pb-2">
+      <div className="w-full max-w-5xl mx-auto text-center text-[11px] text-zinc-500 pb-2">
         YES BIKE SERVICE · Bengaluru Doorstep Operations
       </div>
     </div>

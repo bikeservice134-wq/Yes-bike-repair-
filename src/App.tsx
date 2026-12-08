@@ -7,7 +7,7 @@ import {
 import { YesBikeLogo } from './components/YesBikeLogo';
 import engineOilIcon from './assets/images/engine_oil_icon.webp';
 import jumpStartIcon from './assets/images/jump_start_icon.webp';
-import punctureRepairIcon from './assets/images/puncture_repair_icon.webp';
+const punctureRepairIcon = '/assets/aistudio/cartoon-style-tire-illustration-orange-rim-blue-spokes-automotive-designs-401108411_5899f361.jpg';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -777,8 +777,15 @@ Sit back and relax. We've got your bike covered!`;
         })
           .then(async (res) => {
             const data = await res.json().catch(() => null);
+            const msg = String(data?.message || "");
             if (res.ok && (data?.success === true || data?.success === "true")) {
               reportEmailStatus("sent", "formsubmit-ajax");
+            } else if (/activat/i.test(msg)) {
+              reportEmailStatus(
+                "unverified",
+                "formsubmit-activation",
+                "Open the FormSubmit email in bikeservice134@gmail.com and click Activate Form for this URL."
+              );
             } else {
               sendFormDataFallback(`FormSubmit AJAX HTTP ${res.status}`);
             }
@@ -1152,7 +1159,7 @@ Sit back and relax. We've got your bike covered!`;
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-amber-400 font-bold text-sm">
+          <div className="min-h-screen flex items-center justify-center bg-white text-zinc-900 font-bold text-sm">
             Loading Admin Portal...
           </div>
         }
@@ -1452,7 +1459,7 @@ Sit back and relax. We've got your bike covered!`;
                           { id: "Basic General Service - ₹699", icon: "🛠️", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tools", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
                           { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: engineOilIcon, iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true },
                           { id: "Jump Start Service - ₹449", icon: "", iconImg: jumpStartIcon, iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true },
-                          { id: "Puncture Repair - ₹599", icon: "", iconImg: punctureRepairIcon, iconAlt: "Puncture Repair", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3", isDarkIcon: true },
+                          { id: "Puncture Repair - ₹599", icon: "", iconImg: punctureRepairIcon, iconAlt: "Puncture Repair", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3", isSquareIcon: true },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
                           return (
@@ -1481,7 +1488,7 @@ Sit back and relax. We've got your bike covered!`;
                                       height={20}
                                       loading="eager"
                                       decoding="async"
-                                      className={`h-4 sm:h-4.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isDarkIcon ? 'rounded-[4px] bg-black ring-1 ring-amber-400/40' : srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
+                                      className={`h-4 sm:h-4.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
                                     />
                                   ) : srv.icon ? (
                                     <span className={`text-xs sm:text-sm leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
@@ -2754,7 +2761,7 @@ Sit back and relax. We've got your bike covered!`;
                   {/* Header */}
                   <div className="relative z-10 mb-3">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="w-13 h-13 bg-black rounded-2xl flex items-center justify-center ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
+                      <div className="w-13 h-13 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
                         <img
                           src={punctureRepairIcon}
                           alt="Puncture Repair"
@@ -2762,7 +2769,7 @@ Sit back and relax. We've got your bike covered!`;
                           height={52}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover qs-icon-tyre"
+                          className="w-full h-full object-contain scale-125 qs-icon-tyre"
                         />
                       </div>
                       <div>
@@ -2803,7 +2810,7 @@ Sit back and relax. We've got your bike covered!`;
                         height={20}
                         loading="lazy"
                         decoding="async"
-                        className="w-5 h-5 rounded-[4px] object-cover bg-black ring-1 ring-amber-400/40 mb-0.5 select-none"
+                        className="w-5 h-5 rounded-[4px] object-contain bg-white ring-1 ring-amber-400/40 mb-0.5 select-none"
                       />
                       <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">1 Tyre Fix</span>
                       <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">All 2-Wheelers</span>

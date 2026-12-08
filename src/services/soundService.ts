@@ -12,6 +12,7 @@
 export type AlertSoundTone = 'chime_sequence' | 'two_tone' | 'doorstep' | 'arpeggio' | 'dispatch';
 export type VoiceAlertScript = 'recommended' | 'sequence' | 'short' | 'full';
 export type VoiceAlertGender = 'female' | 'male' | 'auto';
+export type SequencePreviewPhase = 'idle' | 'intro' | 'voice' | 'confirm';
 
 export const VOICE_ALERT_SCRIPTS: Record<
   VoiceAlertScript,
@@ -222,12 +223,105 @@ class SoundService {
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private voiceListListeners: Set<() => void> = new Set();
 
+  // Inline Web Worker timer so repeating alerts stay timely in background tabs
+  private bgWorker: Worker | null = null;
+  private bgCallbacks: Map<number, () => void> = new Map();
+  private bgNextId = 1;
+  private repeatBgTimerId: number | null = null;
+  private voiceSafetyTimerId: number | null = null;
+
   constructor() {
     this.loadConfig();
     this.loadBrowserNotifConfig();
     this.loadNotifiedState();
     this.initInteractionListener();
     this.initVoices();
+    this.initBackgroundTimer();
+    this.initVisibilityListener();
+  }
+
+  private initBackgroundTimer() {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined' || typeof Blob === 'undefined') {
+      return;
+    }
+    try {
+      const workerCode = `
+        const timers = new Map();
+        self.onmessage = function(e) {
+          const { cmd, id, delay } = e.data || {};
+          if (cmd === 'set') {
+            if (timers.has(id)) clearTimeout(timers.get(id));
+            const t = setTimeout(() => {
+              timers.delete(id);
+              self.postMessage({ id });
+            }, Math.max(0, Number(delay) || 0));
+            timers.set(id, t);
+          } else if (cmd === 'clear') {
+            if (timers.has(id)) {
+              clearTimeout(timers.get(id));
+              timers.delete(id);
+            }
+          }
+        };
+      `;
+      const blob = new Blob([workerCode], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onmessage = (ev: MessageEvent<{ id?: number }>) => {
+        const id = ev.data?.id;
+        if (typeof id !== 'number') return;
+        const cb = this.bgCallbacks.get(id);
+        if (cb) {
+          this.bgCallbacks.delete(id);
+          cb();
+        }
+      };
+      worker.onerror = () => {
+        this.bgWorker = null;
+      };
+      this.bgWorker = worker;
+    } catch {
+      this.bgWorker = null;
+    }
+  }
+
+  private setBgTimeout(cb: () => void, delayMs: number): number {
+    if (this.bgWorker) {
+      const id = this.bgNextId++;
+      this.bgCallbacks.set(id, cb);
+      this.bgWorker.postMessage({ cmd: 'set', id, delay: delayMs });
+      return id;
+    }
+    if (typeof window !== 'undefined') {
+      return -window.setTimeout(cb, delayMs);
+    }
+    return 0;
+  }
+
+  private clearBgTimeout(timerId: number | null) {
+    if (timerId === null || timerId === 0) return;
+    if (timerId > 0) {
+      this.bgCallbacks.delete(timerId);
+      try {
+        this.bgWorker?.postMessage({ cmd: 'clear', id: timerId });
+      } catch {
+        // ignore
+      }
+    } else if (typeof window !== 'undefined') {
+      window.clearTimeout(Math.abs(timerId));
+    }
+  }
+
+  private initVisibilityListener() {
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.activeRingingIds.size > 0 && this.config.enabled) {
+        if (this.audioCtx && this.audioCtx.state === 'suspended' && this.userInteracted) {
+          this.audioCtx.resume().catch(() => {});
+        }
+      }
+    });
   }
 
   private loadConfig() {
@@ -878,6 +972,10 @@ class SoundService {
       window.clearTimeout(this.confirmTimer);
       this.confirmTimer = null;
     }
+    if (this.voiceSafetyTimerId !== null) {
+      this.clearBgTimeout(this.voiceSafetyTimerId);
+      this.voiceSafetyTimerId = null;
+    }
   }
 
   /**
@@ -932,14 +1030,26 @@ class SoundService {
       }
 
       utter.volume = Math.max(0.15, Math.min(1, volumeOverride ?? this.config.volume));
-      utter.onend = () => {
+      const estimatedMs = Math.max(2400, Math.min(10500, phrase.length * 95 + 1400));
+      if (this.voiceSafetyTimerId !== null) {
+        this.clearBgTimeout(this.voiceSafetyTimerId);
+      }
+      this.voiceSafetyTimerId = this.setBgTimeout(() => {
+        this.voiceSafetyTimerId = null;
+        if (this.activeUtterance === utter) this.activeUtterance = null;
+        finish();
+      }, estimatedMs);
+
+      const completeUtterance = () => {
+        if (this.voiceSafetyTimerId !== null) {
+          this.clearBgTimeout(this.voiceSafetyTimerId);
+          this.voiceSafetyTimerId = null;
+        }
         if (this.activeUtterance === utter) this.activeUtterance = null;
         finish();
       };
-      utter.onerror = () => {
-        if (this.activeUtterance === utter) this.activeUtterance = null;
-        finish();
-      };
+      utter.onend = completeUtterance;
+      utter.onerror = completeUtterance;
       this.activeUtterance = utter;
       window.speechSynthesis.speak(utter);
     } catch {
@@ -954,14 +1064,21 @@ class SoundService {
   public previewVoiceAlert(
     script?: VoiceAlertScript,
     gender?: VoiceAlertGender,
-    priority: BookingAlertPriority = 'normal'
+    priority: BookingAlertPriority = 'normal',
+    variantIndexOverride?: number,
+    onPhaseChange?: (phase: SequencePreviewPhase) => void
   ) {
     this.userInteracted = true;
     const masterVol = Math.max(0.15, Math.min(1, this.config.volume));
-    const variantIdx = this.getOrAssignBookingVariant();
+    const variantIdx =
+      typeof variantIndexOverride === 'number'
+        ? ((variantIndexOverride % BOOKING_CHIME_PROFILES.length) + BOOKING_CHIME_PROFILES.length) %
+          BOOKING_CHIME_PROFILES.length
+        : this.getOrAssignBookingVariant();
     this.activeVariantIndex = variantIdx;
 
     this.clearVoiceAndConfirmTimers();
+    onPhaseChange?.('intro');
 
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -992,13 +1109,19 @@ class SoundService {
     if (typeof window !== 'undefined') {
       this.voiceTimer = window.setTimeout(() => {
         this.voiceTimer = null;
+        onPhaseChange?.('voice');
         this.speakNewBooking(masterVol, priority, script, gender, () => {
           this.confirmTimer = window.setTimeout(() => {
             this.confirmTimer = null;
+            onPhaseChange?.('confirm');
             const ctx = this.getAudioContext();
             if (ctx && ctx.state === 'running') {
               this.playTwoConfirmationChimes(ctx, masterVol, variantIdx, priority);
             }
+            this.confirmTimer = window.setTimeout(() => {
+              this.confirmTimer = null;
+              onPhaseChange?.('idle');
+            }, 620);
           }, 120);
         });
       }, introDelayMs);
@@ -1206,9 +1329,13 @@ class SoundService {
       window.clearTimeout(this.repeatTimer);
       this.repeatTimer = null;
     }
+    if (this.repeatBgTimerId !== null) {
+      this.clearBgTimeout(this.repeatBgTimerId);
+      this.repeatBgTimerId = null;
+    }
 
-    this.repeatTimer = window.setTimeout(() => {
-      this.repeatTimer = null;
+    this.repeatBgTimerId = this.setBgTimeout(() => {
+      this.repeatBgTimerId = null;
       if (sessionId !== this.repeatSessionId) return;
       if (!this.config.enabled || this.activeRingingIds.size === 0) {
         this.stopRepeatingAlert();
@@ -1300,6 +1427,10 @@ class SoundService {
         window.clearTimeout(this.repeatTimer);
         this.repeatTimer = null;
       }
+      if (this.repeatBgTimerId !== null) {
+        this.clearBgTimeout(this.repeatBgTimerId);
+        this.repeatBgTimerId = null;
+      }
       this.clearVoiceAndConfirmTimers();
       this.playAlertCycle(this.repeatSessionId);
     }
@@ -1322,6 +1453,10 @@ class SoundService {
       if (this.repeatTimer !== null && typeof window !== 'undefined') {
         window.clearTimeout(this.repeatTimer);
         this.repeatTimer = null;
+      }
+      if (this.repeatBgTimerId !== null) {
+        this.clearBgTimeout(this.repeatBgTimerId);
+        this.repeatBgTimerId = null;
       }
       this.clearVoiceAndConfirmTimers();
       for (const audio of [this.ringtoneAudio, this.urgentRingtoneAudio]) {
