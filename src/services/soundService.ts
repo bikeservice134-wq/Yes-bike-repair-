@@ -559,8 +559,8 @@ class SoundService {
 
   public sendTestNotification(onClick?: () => void): boolean {
     return this.triggerDesktopNotification(
-      'NEW BOOKING!',
-      'New customer booking received\nCustomer: Test Customer\nService: Basic General Service - ₹699\nLocation: Indiranagar, Bengaluru\nAutomatic ringtone · Live booking notification',
+      'YES BIKE SERVICE',
+      'NEW BOOKING!\nNew customer booking received\nCustomer: Test Customer\nService: Basic General Service - ₹699\nLocation: Indiranagar, Bengaluru\nAutomatic ringtone · Live booking notification',
       {
         tag: 'ybs-test-notification',
         requireInteraction: false,

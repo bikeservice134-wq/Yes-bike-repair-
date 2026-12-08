@@ -266,18 +266,19 @@ export const buildMechanicWhatsAppUrl = (
 };
 
 export const ADMIN_NEW_BOOKING_ALERT = {
-  eyebrow: 'NEW BOOKING!',
+  brand: 'YES BIKE SERVICE',
+  eyebrow: 'YES BIKE SERVICE',
   title: 'NEW BOOKING!',
   urgentTitle: 'NEW BOOKING!',
   subtitle: 'New customer booking received',
   urgentSubtitle: 'New customer booking received',
   footer: 'Automatic ringtone · Live booking notification',
   urgentFooter: 'Automatic ringtone · Live booking notification',
-  greeting: 'NEW BOOKING!',
+  greeting: 'YES BIKE SERVICE',
   headline: 'New customer booking received',
   banner: 'Automatic ringtone · Live booking notification',
   cta: 'New customer booking received',
-  fullText: 'NEW BOOKING! New customer booking received'
+  fullText: 'YES BIKE SERVICE — NEW BOOKING! New customer booking received'
 } as const;
 
 

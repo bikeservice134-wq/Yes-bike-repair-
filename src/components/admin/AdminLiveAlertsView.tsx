@@ -390,6 +390,11 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
+                    {alert.type === 'new_booking' && (
+                      <div className="text-[10px] font-black uppercase tracking-widest text-zinc-300">
+                        {ADMIN_NEW_BOOKING_ALERT.brand}
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
                         className={`px-2 py-0.5 rounded font-black text-[10px] uppercase tracking-wider ${
