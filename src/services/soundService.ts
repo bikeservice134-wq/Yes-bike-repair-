@@ -9,8 +9,8 @@
  * - Persists lastNotifiedBookingId + rolling notified ID history to prevent duplicate alerts.
  */
 
-export type AlertSoundTone = 'two_tone' | 'doorstep' | 'arpeggio' | 'dispatch';
-export type VoiceAlertScript = 'short' | 'full';
+export type AlertSoundTone = 'chime_sequence' | 'two_tone' | 'doorstep' | 'arpeggio' | 'dispatch';
+export type VoiceAlertScript = 'recommended' | 'sequence' | 'short' | 'full';
 export type VoiceAlertGender = 'female' | 'male' | 'auto';
 
 export const VOICE_ALERT_SCRIPTS: Record<
@@ -23,17 +23,33 @@ export const VOICE_ALERT_SCRIPTS: Record<
     urgentSpeechText: string;
   }
 > = {
+  recommended: {
+    label: 'Recommended Voice Script',
+    badge: 'Recommended',
+    text: 'Attention! New booking received. YES BIKE SERVICE. Please check your admin panel.',
+    speechText:
+      'Attention! New booking received. Yes Bike Service. Please check your admin panel.',
+    urgentSpeechText:
+      'Attention! Urgent booking received. Yes Bike Service. Please check your admin panel immediately.'
+  },
+  sequence: {
+    label: 'Quick Sequence Voice',
+    badge: 'Ultra crisp',
+    text: 'New Booking Received!',
+    speechText: 'New Booking Received!',
+    urgentSpeechText: 'Urgent Booking Received!'
+  },
   short: {
-    label: 'Short Version',
-    badge: 'Best for admin ringtone',
+    label: 'Short Repeat',
+    badge: 'Admin ringtone',
     text: 'New Booking Received! New Booking Received! Please check your admin panel.',
     speechText: 'New Booking Received! New Booking Received! Please check your admin panel.',
     urgentSpeechText:
       'Urgent Booking Received! Urgent Booking Received! Please check your admin panel immediately.'
   },
   full: {
-    label: 'Recommended Voice Alert',
-    badge: 'Full announcement',
+    label: 'Full Detailed Alert',
+    badge: 'Detailed',
     text: 'Attention! New Booking Received! A customer has just booked a service with YES BIKE SERVICE. Please check the booking details and respond immediately!',
     speechText:
       'Attention! New Booking Received! A customer has just booked a service with Yes Bike Service. Please check the booking details and respond immediately!',
@@ -41,6 +57,40 @@ export const VOICE_ALERT_SCRIPTS: Record<
       'Attention! Urgent Booking Received! A customer needs immediate assistance with Yes Bike Service. Please check the booking details and respond immediately!'
   }
 };
+
+export interface BookingChimeProfile {
+  name: string;
+  introNotes: [number, number, number]; // Three quick notification chimes
+  confirmNotes: [number, number]; // Two confirmation chimes after voice
+}
+
+export const BOOKING_CHIME_PROFILES: BookingChimeProfile[] = [
+  {
+    name: 'Crystal C',
+    introNotes: [523.25, 659.25, 783.99],
+    confirmNotes: [783.99, 1046.5]
+  },
+  {
+    name: 'Bright D',
+    introNotes: [587.33, 739.99, 880.0],
+    confirmNotes: [880.0, 1174.66]
+  },
+  {
+    name: 'Warm F',
+    introNotes: [698.46, 880.0, 1046.5],
+    confirmNotes: [880.0, 1046.5]
+  },
+  {
+    name: 'Crisp G',
+    introNotes: [783.99, 987.77, 1174.66],
+    confirmNotes: [987.77, 1567.98]
+  },
+  {
+    name: 'Royal E',
+    introNotes: [659.25, 830.61, 987.77],
+    confirmNotes: [987.77, 1318.51]
+  }
+];
 
 export interface SoundConfig {
   enabled: boolean;
@@ -50,6 +100,7 @@ export interface SoundConfig {
   voiceAnnounce: boolean;
   voiceScript: VoiceAlertScript;
   voiceGender: VoiceAlertGender;
+  varyPerBooking: boolean; // Play a different chime profile for every new booking
 }
 
 export type BookingAlertPriority = 'normal' | 'urgent';
@@ -82,16 +133,17 @@ export function detectBookingPriority(booking: {
   return URGENT_KEYWORDS_REGEX.test(combined) ? 'urgent' : 'normal';
 }
 
-const STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config_v3';
+const STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config_v4';
+const LEGACY_STORAGE_KEY_SOUND_CONFIG_V3 = 'yesbike_admin_sound_config_v3';
 const LEGACY_STORAGE_KEY_SOUND_CONFIG = 'yesbike_admin_sound_config_v2';
 const STORAGE_KEY_LAST_NOTIFIED_ID = 'yesbike_admin_last_notified_booking_id';
 const STORAGE_KEY_NOTIFIED_IDS = 'yesbike_admin_notified_booking_ids';
 const MAX_STORED_NOTIFIED_IDS = 200;
-const REPEAT_INTERVAL_NO_VOICE_MS = 4400; // Chime-only repeat interval when voice is muted
-const REPEAT_PAUSE_SHORT_VOICE_MS = 2200; // Calm pause after short voice alert finishes
-const REPEAT_PAUSE_FULL_VOICE_MS = 2800; // Calm pause after full voice alert finishes
-const REPEAT_SAFETY_SHORT_MS = 8500; // Fallback timer if SpeechSynthesis onend does not fire
-const REPEAT_SAFETY_FULL_MS = 13500; // Fallback timer for full voice script
+const REPEAT_INTERVAL_NO_VOICE_MS = 4200; // Chime-only repeat interval when voice is muted
+const REPEAT_PAUSE_SHORT_VOICE_MS = 2200; // Calm pause after short/recommended voice + 2 confirmation chimes
+const REPEAT_PAUSE_FULL_VOICE_MS = 2800; // Calm pause after full voice alert + 2 confirmation chimes
+const REPEAT_SAFETY_SHORT_MS = 9500; // Fallback timer if SpeechSynthesis onend does not fire (incl. background tabs)
+const REPEAT_SAFETY_FULL_MS = 14200; // Fallback timer for full voice script
 const MAX_REPEAT_CYCLES = 120; // Safety cap
 
 const FEMALE_VOICE_REGEX =
@@ -104,12 +156,13 @@ const QUALITY_VOICE_REGEX = /\b(neural|natural|online|enhanced|premium|google|mi
 
 const DEFAULT_CONFIG: SoundConfig = {
   enabled: true,
-  volume: 0.8, // Crisp, premium, attention-grabbing — not loud or irritating
-  tone: 'two_tone',
+  volume: 0.85, // Crisp, premium, energetic alert — audible even in background tabs
+  tone: 'chime_sequence', // 3 quick notification chimes -> Voice -> 2 confirmation chimes
   repeatUntilAck: true,
   voiceAnnounce: true,
-  voiceScript: 'short',
-  voiceGender: 'female'
+  voiceScript: 'recommended',
+  voiceGender: 'female',
+  varyPerBooking: true
 };
 
 export interface BrowserNotificationConfig {
@@ -139,6 +192,7 @@ class SoundService {
   private urgentRingtoneAudio: HTMLAudioElement | null = null;
   private ringtoneUnlocked = false;
   private voiceTimer: number | null = null;
+  private confirmTimer: number | null = null;
   private config: SoundConfig = { ...DEFAULT_CONFIG };
   private browserNotifConfig: BrowserNotificationConfig = { ...DEFAULT_BROWSER_NOTIF_CONFIG };
   private userInteracted = false;
@@ -148,6 +202,11 @@ class SoundService {
   // Persistent duplicate-alert guards
   private lastNotifiedBookingId: string | null = null;
   private notifiedIds: string[] = [];
+
+  // Per-booking distinct chime variant rotation
+  private bookingVariantMap: Map<string, number> = new Map();
+  private nextVariantCounter = 0;
+  private activeVariantIndex = 0;
 
   // Repeating alert until acknowledged (tracks booking priority: normal vs urgent)
   private activeRingingIds: Map<string, BookingAlertPriority> = new Map();
@@ -172,21 +231,57 @@ class SoundService {
   }
 
   private loadConfig() {
+    const validTone = (val: unknown): AlertSoundTone =>
+      val === 'chime_sequence' ||
+      val === 'two_tone' ||
+      val === 'doorstep' ||
+      val === 'arpeggio' ||
+      val === 'dispatch'
+        ? val
+        : DEFAULT_CONFIG.tone;
+
+    const validScript = (val: unknown): VoiceAlertScript =>
+      val === 'recommended' || val === 'sequence' || val === 'short' || val === 'full'
+        ? val
+        : DEFAULT_CONFIG.voiceScript;
+
+    const validGender = (val: unknown): VoiceAlertGender =>
+      val === 'female' || val === 'male' || val === 'auto' ? val : DEFAULT_CONFIG.voiceGender;
+
     try {
-      const savedV3 = localStorage.getItem(STORAGE_KEY_SOUND_CONFIG);
+      const savedV4 = localStorage.getItem(STORAGE_KEY_SOUND_CONFIG);
+      if (savedV4) {
+        const parsed = JSON.parse(savedV4);
+        this.config = {
+          ...DEFAULT_CONFIG,
+          ...parsed,
+          tone: validTone(parsed.tone),
+          voiceScript: validScript(parsed.voiceScript),
+          voiceGender: validGender(parsed.voiceGender),
+          varyPerBooking:
+            typeof parsed.varyPerBooking === 'boolean'
+              ? parsed.varyPerBooking
+              : DEFAULT_CONFIG.varyPerBooking
+        };
+        return;
+      }
+      const savedV3 = localStorage.getItem(LEGACY_STORAGE_KEY_SOUND_CONFIG_V3);
       if (savedV3) {
         const parsed = JSON.parse(savedV3);
-        const voiceScript: VoiceAlertScript =
-          parsed.voiceScript === 'full' || parsed.voiceScript === 'short'
-            ? parsed.voiceScript
-            : DEFAULT_CONFIG.voiceScript;
-        const voiceGender: VoiceAlertGender =
-          parsed.voiceGender === 'female' ||
-          parsed.voiceGender === 'male' ||
-          parsed.voiceGender === 'auto'
-            ? parsed.voiceGender
-            : DEFAULT_CONFIG.voiceGender;
-        this.config = { ...DEFAULT_CONFIG, ...parsed, voiceScript, voiceGender };
+        this.config = {
+          ...DEFAULT_CONFIG,
+          enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : DEFAULT_CONFIG.enabled,
+          volume: typeof parsed.volume === 'number' ? parsed.volume : DEFAULT_CONFIG.volume,
+          repeatUntilAck:
+            typeof parsed.repeatUntilAck === 'boolean'
+              ? parsed.repeatUntilAck
+              : DEFAULT_CONFIG.repeatUntilAck,
+          voiceAnnounce:
+            typeof parsed.voiceAnnounce === 'boolean'
+              ? parsed.voiceAnnounce
+              : DEFAULT_CONFIG.voiceAnnounce,
+          voiceGender: validGender(parsed.voiceGender)
+        };
         return;
       }
       const legacy = localStorage.getItem(LEGACY_STORAGE_KEY_SOUND_CONFIG);
@@ -201,6 +296,31 @@ class SoundService {
     } catch {
       this.config = { ...DEFAULT_CONFIG };
     }
+  }
+
+  private getOrAssignBookingVariant(bookingId?: string): number {
+    if (!this.config.varyPerBooking) return 0;
+    if (bookingId && this.bookingVariantMap.has(bookingId)) {
+      return this.bookingVariantMap.get(bookingId) ?? 0;
+    }
+    const idx = this.nextVariantCounter % BOOKING_CHIME_PROFILES.length;
+    this.nextVariantCounter += 1;
+    if (bookingId) {
+      this.bookingVariantMap.set(bookingId, idx);
+      if (this.bookingVariantMap.size > MAX_STORED_NOTIFIED_IDS) {
+        const firstKey = this.bookingVariantMap.keys().next().value;
+        if (firstKey) this.bookingVariantMap.delete(firstKey);
+      }
+    }
+    return idx;
+  }
+
+  public getBookingVariantLabel(bookingId?: string): string {
+    const idx =
+      bookingId && this.bookingVariantMap.has(bookingId)
+        ? this.bookingVariantMap.get(bookingId) ?? 0
+        : this.activeVariantIndex;
+    return BOOKING_CHIME_PROFILES[idx % BOOKING_CHIME_PROFILES.length].name;
   }
 
   private initVoices() {
@@ -559,8 +679,8 @@ class SoundService {
 
   public sendTestNotification(onClick?: () => void): boolean {
     return this.triggerDesktopNotification(
-      'YES BIKE SERVICE',
-      'NEW BOOKING!\nNew customer booking received\nCustomer: Test Customer\nService: Basic General Service - ₹699\nLocation: Indiranagar, Bengaluru\nAutomatic ringtone · Live booking notification',
+      'YES BIKE SERVICE – 🔔 New Booking!',
+      'A customer has placed a new service booking. Please check the admin panel and respond immediately.\nCustomer: Test Customer (+91 98440 55123)\nService: Basic General Service - ₹699\nLocation: Indiranagar, Bengaluru',
       {
         tag: 'ybs-test-notification',
         requireInteraction: false,
@@ -620,11 +740,11 @@ class SoundService {
   private playMp3Ringtone(
     volume: number,
     priority: BookingAlertPriority,
-    onFallback: () => void
+    onFallback?: () => void
   ) {
     const audio = this.getRingtoneAudio(priority);
     if (!audio) {
-      onFallback();
+      onFallback?.();
       return;
     }
     try {
@@ -645,11 +765,11 @@ class SoundService {
             this.setAudioUnlocked(true);
           })
           .catch(() => {
-            onFallback();
+            onFallback?.();
           });
       }
     } catch {
-      onFallback();
+      onFallback?.();
     }
   }
 
@@ -748,9 +868,21 @@ class SoundService {
     return this.compressor || ctx.destination;
   }
 
+  private clearVoiceAndConfirmTimers() {
+    if (typeof window === 'undefined') return;
+    if (this.voiceTimer !== null) {
+      window.clearTimeout(this.voiceTimer);
+      this.voiceTimer = null;
+    }
+    if (this.confirmTimer !== null) {
+      window.clearTimeout(this.confirmTimer);
+      this.confirmTimer = null;
+    }
+  }
+
   /**
    * Energetic, clear professional voice announcement (female / male / auto)
-   * using the selected Short or Full Recommended Voice Alert script.
+   * using the selected Recommended / Quick / Short / Full Voice Alert script.
    */
   private speakNewBooking(
     volumeOverride?: number,
@@ -774,9 +906,9 @@ class SoundService {
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
         window.speechSynthesis.cancel();
       }
-      const scriptKey = scriptOverride ?? this.config.voiceScript ?? 'short';
+      const scriptKey = scriptOverride ?? this.config.voiceScript ?? 'recommended';
       const genderKey = genderOverride ?? this.config.voiceGender ?? 'female';
-      const scriptDef = VOICE_ALERT_SCRIPTS[scriptKey] || VOICE_ALERT_SCRIPTS.short;
+      const scriptDef = VOICE_ALERT_SCRIPTS[scriptKey] || VOICE_ALERT_SCRIPTS.recommended;
       const phrase = priority === 'urgent' ? scriptDef.urgentSpeechText : scriptDef.speechText;
 
       const utter = new SpeechSynthesisUtterance(phrase);
@@ -816,8 +948,8 @@ class SoundService {
   }
 
   /**
-   * Preview a voice alert script & female/male/auto style with a crisp short notification chime
-   * right before the announcement.
+   * Play the full recommended preview sequence:
+   * 3 quick notification chimes -> Voice announcement -> 2 confirmation chimes.
    */
   public previewVoiceAlert(
     script?: VoiceAlertScript,
@@ -826,11 +958,10 @@ class SoundService {
   ) {
     this.userInteracted = true;
     const masterVol = Math.max(0.15, Math.min(1, this.config.volume));
+    const variantIdx = this.getOrAssignBookingVariant();
+    this.activeVariantIndex = variantIdx;
 
-    if (this.voiceTimer !== null && typeof window !== 'undefined') {
-      window.clearTimeout(this.voiceTimer);
-      this.voiceTimer = null;
-    }
+    this.clearVoiceAndConfirmTimers();
 
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -843,122 +974,204 @@ class SoundService {
     try {
       const ctx = this.getAudioContext();
       if (ctx) {
-        const triggerChime = () => {
+        const triggerIntro = () => {
           this.setAudioUnlocked(true);
-          this.playShortPreChime(ctx, masterVol, priority);
+          this.playThreeQuickChimes(ctx, masterVol, variantIdx, priority);
         };
         if (ctx.state === 'suspended') {
-          ctx.resume().then(triggerChime).catch(() => {});
+          ctx.resume().then(triggerIntro).catch(() => {});
         } else {
-          triggerChime();
+          triggerIntro();
         }
       }
     } catch {
       // ignore Web Audio failure and still speak
     }
 
-    const delayMs = priority === 'urgent' ? 440 : 390;
+    const introDelayMs = priority === 'urgent' ? 540 : 580;
     if (typeof window !== 'undefined') {
       this.voiceTimer = window.setTimeout(() => {
         this.voiceTimer = null;
-        this.speakNewBooking(masterVol, priority, script, gender);
-      }, delayMs);
+        this.speakNewBooking(masterVol, priority, script, gender, () => {
+          this.confirmTimer = window.setTimeout(() => {
+            this.confirmTimer = null;
+            const ctx = this.getAudioContext();
+            if (ctx && ctx.state === 'running') {
+              this.playTwoConfirmationChimes(ctx, masterVol, variantIdx, priority);
+            }
+          }, 120);
+        });
+      }, introDelayMs);
     }
   }
 
   /**
    * Play a single notification ringtone sequence:
-   * Chime (Ding-Dong! ×2 / selected tone) -> optional voice alert (Short or Full script).
-   * Uses urgent-booking-alert.mp3 for urgent/breakdown bookings.
+   * Default (chime_sequence): 3 quick notification chimes -> Voice announcement -> 2 confirmation chimes.
+   * Uses a rotating harmonic chime profile per booking when varyPerBooking is ON.
    */
   public playNewBookingSound(
     toneOverride?: AlertSoundTone,
     includeVoice?: boolean,
     priority: BookingAlertPriority = 'normal',
-    onVoiceComplete?: () => void
+    onCycleComplete?: () => void,
+    variantIndexOverride?: number
   ) {
     if (!this.config.enabled && !toneOverride && priority === 'normal') {
-      onVoiceComplete?.();
+      onCycleComplete?.();
       return;
     }
 
     try {
       const selectedTone = toneOverride || this.config.tone;
       const masterVol = Math.max(0.1, Math.min(1, this.config.volume));
+      const variantIdx =
+        typeof variantIndexOverride === 'number'
+          ? variantIndexOverride
+          : this.getOrAssignBookingVariant();
+      this.activeVariantIndex = variantIdx;
 
-      const playSynthFallback = () => {
+      const isSequenceTone = selectedTone === 'chime_sequence';
+
+      const triggerConfirmationAndFinish = () => {
+        if (!isSequenceTone || typeof window === 'undefined') {
+          onCycleComplete?.();
+          return;
+        }
+        this.confirmTimer = window.setTimeout(() => {
+          this.confirmTimer = null;
+          try {
+            const ctx = this.getAudioContext();
+            if (ctx) {
+              if (ctx.state === 'suspended' && this.userInteracted) {
+                ctx
+                  .resume()
+                  .then(() => {
+                    this.playTwoConfirmationChimes(ctx, masterVol, variantIdx, priority);
+                  })
+                  .catch(() => {});
+              } else if (ctx.state === 'running') {
+                this.playTwoConfirmationChimes(ctx, masterVol, variantIdx, priority);
+              }
+            }
+          } catch {
+            // ignore
+          }
+          this.confirmTimer = window.setTimeout(() => {
+            this.confirmTimer = null;
+            onCycleComplete?.();
+          }, 480);
+        }, 120);
+      };
+
+      const playSynthChime = () => {
         const ctx = this.getAudioContext();
-        if (!ctx) return;
+        if (!ctx) {
+          this.playMp3Ringtone(masterVol, priority);
+          return;
+        }
+        const runNotes = () => {
+          this.setAudioUnlocked(true);
+          if (isSequenceTone) {
+            this.playThreeQuickChimes(ctx, masterVol, variantIdx, priority);
+            return;
+          }
+          if (priority === 'urgent') {
+            this.playUrgentPriorityChime(ctx, masterVol);
+            return;
+          }
+          switch (selectedTone) {
+            case 'two_tone':
+              this.playPremiumDoubleDingDong(ctx, masterVol);
+              break;
+            case 'doorstep':
+              this.playDoorstepChime(ctx, masterVol);
+              break;
+            case 'arpeggio':
+              this.playArpeggio(ctx, masterVol);
+              break;
+            case 'dispatch':
+              this.playDispatchBeep(ctx, masterVol);
+              break;
+            default:
+              this.playThreeQuickChimes(ctx, masterVol, variantIdx, priority);
+          }
+        };
+
         if (ctx.state === 'suspended') {
           if (!this.userInteracted && !toneOverride) {
             this.pendingUnlockReplay = true;
+            // Fallback attempt via pre-unlocked HTMLAudio for background tabs
+            if (this.ringtoneUnlocked) {
+              this.playMp3Ringtone(masterVol, priority);
+            }
             return;
           }
           ctx
             .resume()
             .then(() => {
               if (ctx.state === 'running') {
-                this.setAudioUnlocked(true);
+                runNotes();
+              } else if (this.ringtoneUnlocked) {
+                this.playMp3Ringtone(masterVol, priority);
               }
             })
             .catch(() => {
               this.pendingUnlockReplay = true;
+              if (this.ringtoneUnlocked) {
+                this.playMp3Ringtone(masterVol, priority);
+              }
             });
         } else if (ctx.state === 'running') {
-          this.setAudioUnlocked(true);
-        }
-
-        if (priority === 'urgent') {
-          this.playUrgentPriorityChime(ctx, masterVol);
-          return;
-        }
-
-        switch (selectedTone) {
-          case 'two_tone':
-            this.playPremiumDoubleDingDong(ctx, masterVol);
-            break;
-          case 'doorstep':
-            this.playDoorstepChime(ctx, masterVol);
-            break;
-          case 'arpeggio':
-            this.playArpeggio(ctx, masterVol);
-            break;
-          case 'dispatch':
-            this.playDispatchBeep(ctx, masterVol);
-            break;
-          default:
-            this.playPremiumDoubleDingDong(ctx, masterVol);
+          runNotes();
         }
       };
 
-      if (priority === 'urgent' || selectedTone === 'two_tone') {
+      if (selectedTone === 'two_tone' || (priority === 'urgent' && !isSequenceTone)) {
         if (!this.userInteracted && !toneOverride && !this.ringtoneUnlocked) {
           this.pendingUnlockReplay = true;
         }
-        this.playMp3Ringtone(masterVol, priority, playSynthFallback);
+        this.playMp3Ringtone(masterVol, priority, playSynthChime);
       } else {
-        playSynthFallback();
+        playSynthChime();
       }
 
       const shouldSpeak =
         typeof includeVoice === 'boolean' ? includeVoice : this.config.voiceAnnounce;
-      if (this.voiceTimer !== null) {
-        window.clearTimeout(this.voiceTimer);
-        this.voiceTimer = null;
-      }
+      this.clearVoiceAndConfirmTimers();
+
       if (shouldSpeak && (this.userInteracted || Boolean(toneOverride))) {
-        const voiceDelayMs =
-          priority === 'urgent' ? 1240 : selectedTone === 'two_tone' ? 1480 : 680;
+        const voiceDelayMs = isSequenceTone
+          ? priority === 'urgent'
+            ? 540
+            : 580
+          : priority === 'urgent'
+            ? 1240
+            : selectedTone === 'two_tone'
+              ? 1480
+              : 680;
         this.voiceTimer = window.setTimeout(() => {
           this.voiceTimer = null;
-          this.speakNewBooking(masterVol, priority, undefined, undefined, onVoiceComplete);
+          this.speakNewBooking(
+            masterVol,
+            priority,
+            undefined,
+            undefined,
+            triggerConfirmationAndFinish
+          );
         }, voiceDelayMs);
+      } else if (isSequenceTone && typeof window !== 'undefined') {
+        // Voice muted: play 3 quick chimes -> brief beat -> 2 confirmation chimes
+        this.voiceTimer = window.setTimeout(() => {
+          this.voiceTimer = null;
+          triggerConfirmationAndFinish();
+        }, 620);
       } else {
-        onVoiceComplete?.();
+        onCycleComplete?.();
       }
     } catch (err) {
       console.warn('[Audio Alert] Error playing ringtone:', err);
-      onVoiceComplete?.();
+      onCycleComplete?.();
     }
   }
 
@@ -974,6 +1187,14 @@ class SoundService {
       if (prio === 'urgent') return 'urgent';
     }
     return 'normal';
+  }
+
+  private getLatestActiveBookingId(): string | undefined {
+    let last: string | undefined;
+    for (const id of this.activeRingingIds.keys()) {
+      last = id;
+    }
+    return last;
   }
 
   private scheduleNextRepeat(sessionId: number, delayMs: number) {
@@ -1016,10 +1237,12 @@ class SoundService {
       return;
     }
 
+    const latestBookingId = this.getLatestActiveBookingId();
+    const variantIdx = this.getOrAssignBookingVariant(latestBookingId);
     const speakThisCycle = this.config.voiceAnnounce;
     const isFullScript = this.config.voiceScript === 'full';
 
-    // Safety fallback timer in case SpeechSynthesis onend never fires on a mobile browser
+    // Safety fallback timer in case SpeechSynthesis onend never fires (e.g. background tab throttling)
     const safetyDelayMs = !speakThisCycle
       ? REPEAT_INTERVAL_NO_VOICE_MS
       : isFullScript
@@ -1027,32 +1250,41 @@ class SoundService {
         : REPEAT_SAFETY_SHORT_MS;
     this.scheduleNextRepeat(sessionId, safetyDelayMs);
 
-    this.playNewBookingSound(undefined, speakThisCycle, priority, () => {
-      if (sessionId !== this.repeatSessionId) return;
-      if (!this.config.enabled || this.activeRingingIds.size === 0) return;
-      const pauseMs = !speakThisCycle
-        ? REPEAT_INTERVAL_NO_VOICE_MS
-        : isFullScript
-          ? REPEAT_PAUSE_FULL_VOICE_MS
-          : REPEAT_PAUSE_SHORT_VOICE_MS;
-      this.scheduleNextRepeat(sessionId, pauseMs);
-    });
+    this.playNewBookingSound(
+      undefined,
+      speakThisCycle,
+      priority,
+      () => {
+        if (sessionId !== this.repeatSessionId) return;
+        if (!this.config.enabled || this.activeRingingIds.size === 0) return;
+        const pauseMs = !speakThisCycle
+          ? REPEAT_INTERVAL_NO_VOICE_MS
+          : isFullScript
+            ? REPEAT_PAUSE_FULL_VOICE_MS
+            : REPEAT_PAUSE_SHORT_VOICE_MS;
+        this.scheduleNextRepeat(sessionId, pauseMs);
+      },
+      variantIdx
+    );
   }
 
   /**
    * Start a repeating alert for a newly created booking ID until acknowledged.
-   * Uses a chained timeout after each voice announcement ends so scripts never overlap.
+   * Assigns a fresh chime profile for every new booking when varyPerBooking is ON
+   * and uses a chained timeout after voice + confirmation chimes so alerts never overlap.
    */
   public startRepeatingAlert(bookingId: string, priority: BookingAlertPriority = 'normal') {
     if (!bookingId) return;
     if (!this.config.enabled) return;
 
+    const variantIdx = this.getOrAssignBookingVariant(bookingId);
+
     if (!this.config.repeatUntilAck) {
-      this.playNewBookingSound(undefined, this.config.voiceAnnounce, priority);
+      this.playNewBookingSound(undefined, this.config.voiceAnnounce, priority, undefined, variantIdx);
       return;
     }
 
-    const wasAlreadyRinging = this.activeRingingIds.size > 0;
+    const isNewBookingEntry = !this.activeRingingIds.has(bookingId);
     this.activeRingingIds.set(bookingId, priority);
     this.repeatCycles = 0;
     this.emitRingingChange();
@@ -1061,13 +1293,14 @@ class SoundService {
       this.pendingUnlockReplay = true;
     }
 
-    // Start a fresh chained loop (or upgrade immediately if a new urgent booking arrives)
-    if (!wasAlreadyRinging || priority === 'urgent') {
+    // Play immediately with this booking's distinct chime profile
+    if (isNewBookingEntry || priority === 'urgent') {
       this.repeatSessionId += 1;
       if (this.repeatTimer !== null && typeof window !== 'undefined') {
         window.clearTimeout(this.repeatTimer);
         this.repeatTimer = null;
       }
+      this.clearVoiceAndConfirmTimers();
       this.playAlertCycle(this.repeatSessionId);
     }
   }
@@ -1090,10 +1323,7 @@ class SoundService {
         window.clearTimeout(this.repeatTimer);
         this.repeatTimer = null;
       }
-      if (this.voiceTimer !== null && typeof window !== 'undefined') {
-        window.clearTimeout(this.voiceTimer);
-        this.voiceTimer = null;
-      }
+      this.clearVoiceAndConfirmTimers();
       for (const audio of [this.ringtoneAudio, this.urgentRingtoneAudio]) {
         try {
           if (audio) {
@@ -1138,6 +1368,54 @@ class SoundService {
         // ignore
       }
     });
+  }
+
+  /**
+   * Sequence Step 1: Three quick crisp notification chimes (distinct musical key per booking).
+   */
+  private playThreeQuickChimes(
+    ctx: AudioContext,
+    volume: number,
+    variantIndex = 0,
+    priority: BookingAlertPriority = 'normal'
+  ) {
+    const now = ctx.currentTime;
+    const out = this.getOutputNode(ctx);
+    const v = volume * 0.86;
+    if (priority === 'urgent') {
+      const notes: [number, number, number] = [698.46, 880.0, 1174.66];
+      notes.forEach((freq, idx) => {
+        this.createBellHarmonic(ctx, out, freq, now + idx * 0.11, 0.28, v * (0.88 + idx * 0.06));
+      });
+      return;
+    }
+    const profile = BOOKING_CHIME_PROFILES[variantIndex % BOOKING_CHIME_PROFILES.length];
+    profile.introNotes.forEach((freq, idx) => {
+      const dur = idx === 2 ? 0.38 : 0.24;
+      this.createBellHarmonic(ctx, out, freq, now + idx * 0.13, dur, v * (0.85 + idx * 0.07));
+    });
+  }
+
+  /**
+   * Sequence Step 3: Two crisp confirmation chimes played cleanly after the voice announcement.
+   */
+  private playTwoConfirmationChimes(
+    ctx: AudioContext,
+    volume: number,
+    variantIndex = 0,
+    priority: BookingAlertPriority = 'normal'
+  ) {
+    const now = ctx.currentTime;
+    const out = this.getOutputNode(ctx);
+    const v = volume * 0.78;
+    if (priority === 'urgent') {
+      this.createBellHarmonic(ctx, out, 1046.5, now, 0.24, v * 0.92);
+      this.createBellHarmonic(ctx, out, 1396.91, now + 0.14, 0.36, v);
+      return;
+    }
+    const profile = BOOKING_CHIME_PROFILES[variantIndex % BOOKING_CHIME_PROFILES.length];
+    this.createBellHarmonic(ctx, out, profile.confirmNotes[0], now, 0.24, v * 0.86);
+    this.createBellHarmonic(ctx, out, profile.confirmNotes[1], now + 0.15, 0.4, v * 0.98);
   }
 
   /**

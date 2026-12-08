@@ -392,7 +392,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                   <div className="space-y-1.5 min-w-0">
                     {alert.type === 'new_booking' && (
                       <div className="text-[10px] font-black uppercase tracking-widest text-zinc-300">
-                        {ADMIN_NEW_BOOKING_ALERT.brand}
+                        {ADMIN_NEW_BOOKING_ALERT.eyebrow}
                       </div>
                     )}
                     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -408,7 +408,9 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                         }`}
                       >
                         {alert.type === 'new_booking'
-                          ? ADMIN_NEW_BOOKING_ALERT.title
+                          ? alert.priority === 'urgent'
+                            ? ADMIN_NEW_BOOKING_ALERT.urgentTitle
+                            : ADMIN_NEW_BOOKING_ALERT.title
                           : alert.title}
                       </span>
                       {alert.type === 'new_booking' && alert.priority === 'urgent' && (
@@ -430,13 +432,26 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                     {alert.type === 'new_booking' ? (
                       <div className="space-y-1.5 pt-0.5">
                         <p className="text-sm font-bold text-white">
-                          {ADMIN_NEW_BOOKING_ALERT.subtitle}
+                          {alert.priority === 'urgent'
+                            ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle
+                            : ADMIN_NEW_BOOKING_ALERT.subtitle}
                         </p>
                         <div className="space-y-0.5 text-xs text-zinc-200">
                           <div>
                             <span className="text-zinc-400 font-semibold">Customer:</span>{' '}
                             <span className="font-bold text-white">{alert.customerName}</span>
+                            {alert.phone && (
+                              <span className="font-mono text-[#FFC107] tabular-nums ml-1.5">
+                                ({alert.phone})
+                              </span>
+                            )}
                           </div>
+                          {alert.vehicle && (
+                            <div>
+                              <span className="text-zinc-400 font-semibold">Vehicle:</span>{' '}
+                              <span>{alert.vehicle}</span>
+                            </div>
+                          )}
                           <div>
                             <span className="text-zinc-400 font-semibold">Service:</span>{' '}
                             <span>{alert.service}</span>
@@ -452,7 +467,11 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                               alert.priority === 'urgent' ? 'text-red-400' : 'text-[#FFC107]'
                             }`}
                           />
-                          <span>{ADMIN_NEW_BOOKING_ALERT.footer}</span>
+                          <span>
+                            {alert.priority === 'urgent'
+                              ? ADMIN_NEW_BOOKING_ALERT.urgentFooter
+                              : ADMIN_NEW_BOOKING_ALERT.footer}
+                          </span>
                         </div>
                       </div>
                     ) : (

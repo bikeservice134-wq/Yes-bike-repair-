@@ -728,8 +728,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
     setAlerts((prev) => [newAlert, ...prev]);
     soundService.startRepeatingAlert(b.id, priority);
     soundService.triggerDesktopNotification(
-      ADMIN_NEW_BOOKING_ALERT.brand,
-      `${alertTitle}\n${alertSubtitle}\nCustomer: ${b.customerName}\nService: ${b.serviceType}\nLocation: ${b.location}\n${alertFooter}`,
+      `${ADMIN_NEW_BOOKING_ALERT.brand} – ${alertTitle}`,
+      `${alertSubtitle}\nCustomer: ${b.customerName}${b.phone ? ` (${b.phone})` : ''}${vehicleLabel ? `\nVehicle: ${vehicleLabel}` : ''}\nService: ${b.serviceType}\nLocation: ${b.location}`,
       {
         tag: `ybs-booking-${b.id}`,
         requireInteraction: true,
@@ -1993,7 +1993,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       />
                     </label>
                     <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-200 cursor-pointer">
-                      <span className="leading-tight">Voice alert (with pre-chime)</span>
+                      <span>Different chime per booking</span>
+                      <input
+                        type="checkbox"
+                        checked={soundConfig.varyPerBooking}
+                        onChange={(e) =>
+                          handleUpdateSoundConfig({ varyPerBooking: e.target.checked })
+                        }
+                        className="w-3.5 h-3.5 accent-[#FFC107] cursor-pointer shrink-0"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-200 cursor-pointer">
+                      <span className="leading-tight">Voice alert (3 chimes → Voice → 2 chimes)</span>
                       <input
                         type="checkbox"
                         checked={soundConfig.voiceAnnounce}
@@ -2012,7 +2023,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                           <div className="grid grid-cols-2 gap-1">
                             {(
                               [
-                                { id: 'short', label: 'Short (Best)' },
+                                { id: 'recommended', label: 'Recommended ★' },
+                                { id: 'sequence', label: 'Quick Voice' },
+                                { id: 'short', label: 'Short Repeat' },
                                 { id: 'full', label: 'Full Alert' }
                               ] as Array<{ id: VoiceAlertScript; label: string }>
                             ).map((item) => (
@@ -2023,7 +2036,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                                   handleUpdateSoundConfig({ voiceScript: item.id });
                                   soundService.previewVoiceAlert(item.id, soundConfig.voiceGender);
                                 }}
-                                className={`px-2 py-1 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
+                                className={`px-2 py-1 rounded text-[10px] font-bold border transition-colors cursor-pointer truncate ${
                                   soundConfig.voiceScript === item.id
                                     ? 'bg-[#FFC107]/15 border-[#FFC107] text-[#FFC107]'
                                     : 'bg-[#141417] border-white/10 text-zinc-400 hover:text-white'
@@ -2070,10 +2083,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
                   <div className="grid grid-cols-2 gap-1.5">
                     {[
-                      { id: 'two_tone', name: 'Ding-Dong ×2 ★' },
-                      { id: 'doorstep', name: 'Classic Bell' },
-                      { id: 'arpeggio', name: 'Arpeggio' },
-                      { id: 'dispatch', name: 'Express Alert' }
+                      { id: 'chime_sequence', name: '3+Voice+2 ★', full: true },
+                      { id: 'two_tone', name: 'Ding-Dong ×2', full: false },
+                      { id: 'doorstep', name: 'Classic Bell', full: false },
+                      { id: 'arpeggio', name: 'Arpeggio', full: false },
+                      { id: 'dispatch', name: 'Express Alert', full: false }
                     ].map((tone) => (
                       <button
                         key={tone.id}
@@ -2082,7 +2096,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                           handleUpdateSoundConfig({ tone: tone.id as AlertSoundTone });
                           handleTestSound(tone.id as AlertSoundTone);
                         }}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-between border cursor-pointer ${
+                        className={`${tone.full ? 'col-span-2' : ''} px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-between border cursor-pointer ${
                           soundConfig.tone === tone.id
                             ? 'bg-[#FFC107]/15 border-[#FFC107] text-[#FFC107]'
                             : 'bg-[#0B0B0D] border-white/10 text-zinc-400 hover:text-white'
@@ -2431,7 +2445,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-black uppercase tracking-widest text-zinc-300 truncate">
-                    {ADMIN_NEW_BOOKING_ALERT.brand}
+                    {ADMIN_NEW_BOOKING_ALERT.eyebrow}
                   </span>
                   <button
                     type="button"
@@ -2444,11 +2458,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 </div>
                 <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
                   <span
-                    className={`text-sm font-black uppercase tracking-wider truncate ${
+                    className={`text-sm font-black tracking-tight truncate ${
                       isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
                     }`}
                   >
-                    {ADMIN_NEW_BOOKING_ALERT.title}
+                    {isUrgentToast
+                      ? ADMIN_NEW_BOOKING_ALERT.urgentTitle
+                      : ADMIN_NEW_BOOKING_ALERT.title}
                   </span>
                   {isUrgentToast && (
                     <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black uppercase tracking-wider text-red-300 shrink-0">
@@ -2461,8 +2477,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-bold text-white leading-snug mt-0.5">
-                  {ADMIN_NEW_BOOKING_ALERT.subtitle}
+                <p className="text-xs font-semibold text-zinc-100 leading-snug mt-0.5">
+                  {isUrgentToast
+                    ? ADMIN_NEW_BOOKING_ALERT.urgentSubtitle
+                    : ADMIN_NEW_BOOKING_ALERT.subtitle}
                 </p>
 
                 <div className="mt-2.5 p-2.5 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-1 text-xs">
@@ -2472,6 +2490,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       {newBookingToast.customerName}
                     </span>
                   </div>
+                  {newBookingToast.phone && (
+                    <div className="flex items-baseline gap-1.5 min-w-0">
+                      <span className="text-zinc-400 font-semibold shrink-0">Phone:</span>
+                      <span className="font-mono font-bold text-[#FFC107] truncate">
+                        {newBookingToast.phone}
+                      </span>
+                    </div>
+                  )}
+                  {(newBookingToast.brand || newBookingToast.model) && (
+                    <div className="flex items-baseline gap-1.5 min-w-0">
+                      <span className="text-zinc-400 font-semibold shrink-0">Vehicle:</span>
+                      <span className="text-zinc-100 font-medium truncate">
+                        {newBookingToast.brand} {newBookingToast.model}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-baseline gap-1.5 min-w-0">
                     <span className="text-zinc-400 font-semibold shrink-0">Service:</span>
                     <span className="text-zinc-100 font-medium truncate">
@@ -2486,13 +2520,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   </div>
                 </div>
 
-                <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400">
-                  <Volume2
-                    className={`w-3 h-3 shrink-0 ${
-                      isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
-                    }`}
-                  />
-                  <span>{ADMIN_NEW_BOOKING_ALERT.footer}</span>
+                <p className="mt-2 flex items-center justify-between gap-1.5 text-[10px] font-semibold text-zinc-400">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <Volume2
+                      className={`w-3 h-3 shrink-0 ${
+                        isUrgentToast ? 'text-red-400' : 'text-[#FFC107]'
+                      }`}
+                    />
+                    <span className="truncate">
+                      {isUrgentToast
+                        ? ADMIN_NEW_BOOKING_ALERT.urgentFooter
+                        : ADMIN_NEW_BOOKING_ALERT.footer}
+                    </span>
+                  </span>
+                  {soundConfig.varyPerBooking && !isUrgentToast && (
+                    <span className="font-mono text-[9px] text-zinc-500 shrink-0">
+                      {soundService.getBookingVariantLabel(newBookingToast.id)}
+                    </span>
+                  )}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -3942,17 +3987,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-black text-white">
-                        Live Booking Alert Ringtone
+                        YES BIKE SERVICE – Live Booking Ringtone
                       </h3>
-                      <span className="px-2 py-0.5 rounded bg-[#0B0B0D] border border-white/10 font-mono text-[10px] text-[#FFC107]">
+                      <span className="px-2 py-0.5 rounded bg-[#FFC107]/15 border border-[#FFC107]/35 font-mono text-[10px] text-[#FFC107]">
+                        3 Chimes → Voice → 2 Chimes
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#0B0B0D] border border-white/10 font-mono text-[10px] text-zinc-300">
                         {BOOKING_RINGTONE_FILE}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 font-mono text-[10px] text-red-300">
                         {URGENT_RINGTONE_FILE}
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-400 mt-0.5">
-                      Sequence: <span className="text-zinc-200 font-semibold">Ding-Dong! · Ding-Dong!</span> chime + clear <span className="text-zinc-200 font-semibold">Female / Male voice announcement</span>. Breakdown &amp; roadside bookings play a distinct urgent chime automatically.
+                    <p className="text-[11px] text-zinc-400 mt-1">
+                      Recommended sequence:{' '}
+                      <span className="text-zinc-200 font-semibold">
+                        Three quick notification chimes
+                      </span>{' '}
+                      → <span className="text-[#FFC107] font-semibold">Voice announcement</span> →{' '}
+                      <span className="text-zinc-200 font-semibold">Two confirmation chimes</span>.
+                      Plays automatically for every new booking, including in background tabs.
                     </p>
                   </div>
                   <button
@@ -3980,13 +4034,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
                     {
-                      id: 'two_tone',
-                      name: 'Double Ding-Dong! (Recommended)',
-                      desc: `Plays ${BOOKING_RINGTONE_FILE} · Crisp, warm chime`
+                      id: 'chime_sequence',
+                      name: '3 Quick Chimes → Voice → 2 Confirm (Recommended)',
+                      desc: 'Three quick chimes, automatic voice announcement, then two confirmation chimes',
+                      full: true
                     },
-                    { id: 'doorstep', name: 'Classic Bell', desc: 'Single rich arrival chime' },
-                    { id: 'arpeggio', name: 'Harmonic Arpeggio', desc: 'Ascending 4-note melody' },
-                    { id: 'dispatch', name: 'Express Dispatch', desc: 'Crisp triple-pulse alert' }
+                    {
+                      id: 'two_tone',
+                      name: 'Double Ding-Dong!',
+                      desc: `Plays ${BOOKING_RINGTONE_FILE} · Crisp, warm chime`,
+                      full: false
+                    },
+                    { id: 'doorstep', name: 'Classic Bell', desc: 'Single rich arrival chime', full: false },
+                    { id: 'arpeggio', name: 'Harmonic Arpeggio', desc: 'Ascending 4-note melody', full: false },
+                    { id: 'dispatch', name: 'Express Dispatch', desc: 'Crisp triple-pulse alert', full: false }
                   ].map((tone) => (
                     <div
                       key={tone.id}
@@ -3994,7 +4055,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                         handleUpdateSoundConfig({ tone: tone.id as AlertSoundTone });
                         handleTestSound(tone.id as AlertSoundTone);
                       }}
-                      className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-colors ${
+                      className={`${tone.full ? 'sm:col-span-2' : ''} p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         soundConfig.tone === tone.id
                           ? 'bg-[#FFC107]/12 border-[#FFC107] text-white'
                           : 'bg-[#0B0B0D] border-white/10 text-zinc-400 hover:text-white'
@@ -4014,7 +4075,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     <div>
                       <div className="font-bold text-white">Repeat until acknowledged</div>
                       <div className="text-[10px] text-zinc-400 mt-0.5">
-                        Re-rings cleanly after each announcement finishes until silenced
+                        Re-rings cleanly after each chime + voice cycle finishes until silenced
                       </div>
                     </div>
                     <input
@@ -4050,9 +4111,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
                     />
                   </label>
+                  <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-white/10 cursor-pointer">
+                    <div>
+                      <div className="font-bold text-white">Different alert for every new booking</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
+                        Rotates 5 distinct chime profiles so back-to-back bookings stand out
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={soundConfig.varyPerBooking}
+                      onChange={(e) =>
+                        handleUpdateSoundConfig({ varyPerBooking: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
+                    />
+                  </label>
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-white/10">
+                    <div className="min-w-0">
+                      <div className="font-bold text-white">Background tab alerts</div>
+                      <div className="text-[10px] text-zinc-400 mt-0.5">
+                        {desktopPermission === 'granted'
+                          ? 'Active — plays & notifies even when tab is in background'
+                          : desktopPermission === 'denied'
+                            ? 'Blocked in browser site settings'
+                            : 'Allow browser alerts for background tab wake-up'}
+                      </div>
+                    </div>
+                    {desktopPermission === 'granted' ? (
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-black text-[10px] shrink-0">
+                        ON
+                      </span>
+                    ) : desktopPermission === 'default' ? (
+                      <button
+                        type="button"
+                        onClick={handleRequestDesktopPermission}
+                        className="px-2.5 py-1 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-[10px] cursor-pointer shrink-0"
+                      >
+                        Enable
+                      </button>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-red-500/15 border border-red-500/35 text-red-300 font-bold text-[10px] shrink-0">
+                        Blocked
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                {/* Recommended Voice Alert Script & Voice Style */}
+                {/* Voice Alert Script & Voice Style */}
                 <div
                   className={`p-4 rounded-xl bg-[#0B0B0D] border border-white/10 space-y-3.5 transition-opacity ${
                     soundConfig.voiceAnnounce ? 'opacity-100' : 'opacity-55'
@@ -4060,9 +4166,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="font-black text-white text-xs">Recommended Voice Alert</div>
+                      <div className="font-black text-white text-xs uppercase tracking-wider">
+                        Voice Alert Script
+                      </div>
                       <div className="text-[10px] text-zinc-400 mt-0.5">
-                        Professional energetic, clear voice with a short notification chime before the announcement.
+                        Plays 3 quick notification chimes → selected voice announcement → 2 confirmation chimes.
                       </div>
                     </div>
                     <button
@@ -4079,69 +4187,73 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107]/25 border border-[#FFC107]/40 text-[#FFC107] font-bold text-[11px] cursor-pointer shrink-0"
                     >
                       <Play className="w-3 h-3 fill-[#FFC107]" />
-                      <span>Preview Voice</span>
+                      <span>Preview Sequence</span>
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 gap-2">
-                    {(['short', 'full'] as VoiceAlertScript[]).map((scriptKey) => {
-                      const def = VOICE_ALERT_SCRIPTS[scriptKey];
-                      const active = soundConfig.voiceScript === scriptKey;
-                      return (
-                        <div
-                          key={scriptKey}
-                          onClick={() => {
-                            handleUpdateSoundConfig({
-                              voiceAnnounce: true,
-                              voiceScript: scriptKey
-                            });
-                            soundService.previewVoiceAlert(scriptKey, soundConfig.voiceGender);
-                          }}
-                          className={`p-3 rounded-xl border flex items-start justify-between gap-3 cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-[#FFC107]/10 border-[#FFC107]'
-                              : 'bg-[#141417] border-white/10 hover:border-white/25'
-                          }`}
-                        >
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-bold text-xs text-white">{def.label}</span>
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide ${
-                                  scriptKey === 'short'
-                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                                    : 'bg-white/5 text-zinc-300 border border-white/10'
-                                }`}
-                              >
-                                {def.badge}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-zinc-300 leading-relaxed">
-                              “{def.text}”
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            aria-label={`Play ${def.label}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
+                    {(['recommended', 'sequence', 'short', 'full'] as VoiceAlertScript[]).map(
+                      (scriptKey) => {
+                        const def = VOICE_ALERT_SCRIPTS[scriptKey];
+                        const active = soundConfig.voiceScript === scriptKey;
+                        return (
+                          <div
+                            key={scriptKey}
+                            onClick={() => {
                               handleUpdateSoundConfig({
                                 voiceAnnounce: true,
                                 voiceScript: scriptKey
                               });
                               soundService.previewVoiceAlert(scriptKey, soundConfig.voiceGender);
                             }}
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors cursor-pointer ${
+                            className={`p-3 rounded-xl border flex items-start justify-between gap-3 cursor-pointer transition-colors ${
                               active
-                                ? 'bg-[#FFC107] border-[#FFC107] text-black'
-                                : 'bg-[#0B0B0D] border-white/15 text-[#FFC107] hover:border-[#FFC107]/60'
+                                ? 'bg-[#FFC107]/10 border-[#FFC107]'
+                                : 'bg-[#141417] border-white/10 hover:border-white/25'
                             }`}
                           >
-                            <Play className="w-3 h-3 fill-current" />
-                          </button>
-                        </div>
-                      );
-                    })}
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-bold text-xs text-white">{def.label}</span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide ${
+                                    scriptKey === 'recommended'
+                                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                      : scriptKey === 'sequence'
+                                        ? 'bg-[#FFC107]/15 text-[#FFC107] border border-[#FFC107]/30'
+                                        : 'bg-white/5 text-zinc-300 border border-white/10'
+                                  }`}
+                                >
+                                  {def.badge}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-zinc-300 leading-relaxed">
+                                “{def.text}”
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Play ${def.label}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleUpdateSoundConfig({
+                                  voiceAnnounce: true,
+                                  voiceScript: scriptKey
+                                });
+                                soundService.previewVoiceAlert(scriptKey, soundConfig.voiceGender);
+                              }}
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-[#FFC107] border-[#FFC107] text-black'
+                                  : 'bg-[#0B0B0D] border-white/15 text-[#FFC107] hover:border-[#FFC107]/60'
+                              }`}
+                            >
+                              <Play className="w-3 h-3 fill-current" />
+                            </button>
+                          </div>
+                        );
+                      }
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-white/10">
