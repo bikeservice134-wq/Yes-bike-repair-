@@ -1585,14 +1585,14 @@ Sit back and relax. We've got your bike covered!`;
                         aria-hidden="true"
                         className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
                       ></span>
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-1 min-w-[170px]">
                         <YesBikeLogo priority={true} size={22} className="bk-logo-pulse w-5.5 h-5.5 shrink-0" />
                         <div className="min-w-0">
-                          <h2 className="bk-title-enter text-[11px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
-                            Quick &amp; Easy Booking
+                          <h2 className="bk-title-enter text-[10px] sm:text-[10.5px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                            Quick Book in Seconds. We Come to You.
                           </h2>
-                          <p className="bk-sub-enter text-[8.5px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                            Doorstep Service • Bengaluru
+                          <p className="bk-sub-enter text-[8px] sm:text-[8.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                            Trusted Bike &amp; Scooter Service Across Bengaluru.
                           </p>
                         </div>
                       </div>
@@ -1605,7 +1605,7 @@ Sit back and relax. We've got your bike covered!`;
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                           <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                         </span>
-                        <span className="relative">Available Today</span>
+                        <span className="relative">Mechanic Available Today</span>
                       </div>
                     </div>
 
@@ -1901,13 +1901,13 @@ Sit back and relax. We've got your bike covered!`;
                             ) : (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
                                 <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                                <span>BOOK DOORSTEP SERVICE</span>
+                                <span>SUBMIT THE BOOKING FORM</span>
                                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
                               </div>
                             )}
                           </button>
-                          <p className="text-[9px] text-center text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                            ~30 min dispatch • Pay after service
+                          <p className="text-[9.5px] text-center text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                            ~30 min doorstep mechanic dispatch • Pay after service
                           </p>
 
 
@@ -3565,14 +3565,14 @@ Sit back and relax. We've got your bike covered!`;
                 aria-hidden="true"
                 className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
               ></span>
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
                 <YesBikeLogo size={22} className="bk-logo-pulse w-5.5 h-5.5 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="bk-title-enter text-[11px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
-                    Quick &amp; Easy Booking
+                  <h2 className="bk-title-enter text-[10.5px] sm:text-[11px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                    Quick Book in Seconds. We Come to You.
                   </h2>
-                  <p className="bk-sub-enter text-[8.5px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                    Doorstep Service • Bengaluru
+                  <p className="bk-sub-enter text-[8px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                    Trusted Bike &amp; Scooter Service Across Bengaluru.
                   </p>
                 </div>
               </div>
@@ -3585,7 +3585,7 @@ Sit back and relax. We've got your bike covered!`;
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                 </span>
-                <span className="relative">Available Today</span>
+                <span className="relative">Mechanic Available Today</span>
               </div>
             </div>
 
@@ -3865,7 +3865,7 @@ Sit back and relax. We've got your bike covered!`;
                   ) : (
                     <div className="flex items-center justify-center gap-1.5">
                       <Wrench className="w-3 h-3 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                      <span>BOOK SERVICE NOW</span>
+                      <span>SUBMIT THE BOOKING FORM</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
                     </div>
                   )}
