@@ -137,32 +137,33 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
   const isLocked = Boolean(lockedUntil && Date.now() < lockedUntil);
 
   return (
-    <div className="admin-auth-bg min-h-screen text-white flex flex-col justify-between p-4 sm:p-6 font-sans antialiased selection:bg-[#FFC107] selection:text-black">
+    <div className="admin-auth-bg min-h-[100dvh] text-white flex flex-col justify-between p-3.5 sm:p-6 font-sans antialiased selection:bg-[#FFC107] selection:text-black">
       {/* Top Bar */}
-      <div className="w-full max-w-5xl mx-auto flex items-center justify-between pt-2">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#FFC107] text-black font-black flex items-center justify-center text-sm tracking-tight shadow-xs">
+      <div className="w-full max-w-5xl mx-auto flex items-center justify-between gap-2 pt-1 sm:pt-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#FFC107] text-black font-black flex items-center justify-center text-sm tracking-tight shadow-xs shrink-0">
             YB
           </div>
-          <div className="leading-tight">
-            <span className="font-bold text-white text-sm tracking-tight block">YES BIKE SERVICE</span>
-            <span className="text-[11px] text-zinc-400">Bengaluru Operations Console</span>
+          <div className="leading-tight min-w-0">
+            <span className="font-bold text-white text-xs sm:text-sm tracking-tight block truncate">YES BIKE SERVICE</span>
+            <span className="text-[10px] sm:text-[11px] text-zinc-400 truncate block">Bengaluru Console</span>
           </div>
         </div>
 
         <button
           type="button"
           onClick={onReturnToHome}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#FFC107]" />
-          <span>Back to Website</span>
+          <span className="hidden min-[380px]:inline">Back to Website</span>
+          <span className="min-[380px]:hidden">Back</span>
         </button>
       </div>
 
       {/* Main Auth Container */}
-      <div className="w-full max-w-[420px] mx-auto my-8">
-        <div className="bg-[#141417] border border-white/10 rounded-3xl p-7 sm:p-9 space-y-6 shadow-2xl">
+      <div className="w-full max-w-[420px] mx-auto my-6 sm:my-8">
+        <div className="bg-[#141417] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-9 space-y-5 sm:space-y-6 shadow-2xl">
           {/* Header */}
           <div className="space-y-2.5">
             <div className="w-11 h-11 rounded-2xl bg-[#FFC107]/15 border border-[#FFC107]/30 flex items-center justify-center">

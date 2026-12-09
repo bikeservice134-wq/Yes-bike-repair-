@@ -215,7 +215,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <button
               type="button"
               onClick={onAcknowledgeAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-colors cursor-pointer animate-pulse whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-colors cursor-pointer animate-pulse whitespace-nowrap shrink-0"
             >
               <BellRing className="w-3.5 h-3.5" />
               <span>Acknowledge &amp; Silence ({ringingCount})</span>
@@ -226,7 +226,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <button
               type="button"
               onClick={onToggleAutoAlert}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 soundEnabled
                   ? 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-300'
                   : 'bg-[#141417] hover:bg-white/10 border-white/15 text-zinc-400 hover:text-white'
@@ -245,7 +245,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
           <button
             type="button"
             onClick={onTestSound}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-[#FFC107]/15 border border-[#FFC107]/35 text-xs font-semibold text-[#FFC107] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-[#FFC107]/15 border border-[#FFC107]/35 text-xs font-semibold text-[#FFC107] transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>Test Ringtone</span>
@@ -255,7 +255,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <button
               type="button"
               onClick={onTestUrgentSound}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-red-500/15 border border-red-500/35 text-xs font-semibold text-red-300 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-red-500/15 border border-red-500/35 text-xs font-semibold text-red-300 transition-all cursor-pointer whitespace-nowrap shrink-0"
               title="Preview the separate ringtone played for urgent / breakdown bookings"
             >
               <BellRing className="w-3.5 h-3.5" />
@@ -266,7 +266,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
           <button
             type="button"
             onClick={onSimulateBooking}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Simulate Live Booking</span>
@@ -276,7 +276,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             type="button"
             onClick={onMarkAllRead}
             disabled={unreadCount === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
           >
             <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Mark All Read</span>
@@ -328,79 +328,79 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
       </div>
 
       {/* 4 Summary Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-zinc-400">Total Logged</span>
-            <span className="w-8 h-8 rounded-lg bg-emerald-500/12 flex items-center justify-center shrink-0">
-              <Radio className="w-4 h-4 text-emerald-400" />
+            <span className="text-[11px] sm:text-xs font-semibold text-zinc-400">Total Logged</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/12 flex items-center justify-center shrink-0">
+              <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
             </span>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white mt-2.5 tracking-tight tabular-nums">
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight tabular-nums">
             {alerts.length}
           </div>
-          <div className="text-[11px] font-medium text-emerald-400 mt-1.5">Firestore listener active</div>
+          <div className="text-[10px] sm:text-[11px] font-medium text-emerald-400 mt-1">Firestore listener active</div>
         </div>
 
-        <div className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10">
+        <div className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-zinc-400">Unread Alerts</span>
-            <span className="w-8 h-8 rounded-lg bg-red-500/12 flex items-center justify-center shrink-0">
-              <Bell className="w-4 h-4 text-red-400" />
+            <span className="text-[11px] sm:text-xs font-semibold text-zinc-400">Unread Alerts</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-500/12 flex items-center justify-center shrink-0">
+              <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-400" />
             </span>
           </div>
           <div
-            className={`text-2xl sm:text-3xl font-extrabold mt-2.5 tracking-tight tabular-nums ${
+            className={`text-xl sm:text-3xl font-extrabold mt-2 tracking-tight tabular-nums ${
               unreadCount > 0 ? 'text-red-400' : 'text-white'
             }`}
           >
             {unreadCount}
           </div>
-          <div className="text-[11px] text-zinc-400 mt-1.5">
-            {unreadCount > 0 ? 'Pending dispatcher review' : 'All caught up'}
+          <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-1">
+            {unreadCount > 0 ? 'Pending review' : 'All caught up'}
           </div>
         </div>
 
-        <div className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10">
+        <div className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-zinc-400">New Bookings</span>
-            <span className="w-8 h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-[#FFC107]" />
+            <span className="text-[11px] sm:text-xs font-semibold text-zinc-400">New Bookings</span>
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFC107]" />
             </span>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-[#FFC107] mt-2.5 tracking-tight tabular-nums">
+          <div className="text-xl sm:text-3xl font-extrabold text-[#FFC107] mt-2 tracking-tight tabular-nums">
             {alerts.filter((a) => a.type === 'new_booking').length}
           </div>
-          <div className="text-[11px] text-zinc-400 mt-1.5">Incoming doorstep jobs</div>
+          <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-1">Incoming jobs</div>
         </div>
 
-        <div className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10">
+        <div className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-zinc-400">Audio Monitor</span>
+            <span className="text-[11px] sm:text-xs font-semibold text-zinc-400">Audio Monitor</span>
             <span
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${
                 soundEnabled ? 'bg-[#FFC107]/15' : 'bg-white/5'
               }`}
             >
-              <Volume2 className={`w-4 h-4 ${soundEnabled ? 'text-[#FFC107]' : 'text-zinc-500'}`} />
+              <Volume2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${soundEnabled ? 'text-[#FFC107]' : 'text-zinc-500'}`} />
             </span>
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white mt-2.5 tracking-tight">
+          <div className="text-xl sm:text-3xl font-extrabold text-white mt-2 tracking-tight">
             {soundEnabled ? 'Active' : 'Muted'}
           </div>
-          <div className="text-[11px] text-zinc-400 mt-1.5">3 chimes · Voice · 2 chimes</div>
+          <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-1">3 chimes · Voice · 2 chimes</div>
         </div>
       </div>
 
       {/* Live Booking Ringtone Studio & Specification Card */}
       <section className="bg-[#141417] rounded-2xl border border-white/10 overflow-hidden">
         <div className="h-1 w-full bg-[#FFC107]" />
-        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10">
           <div className="min-w-0">
             <div className="text-[11px] font-semibold tracking-wide text-[#FFC107]">
               Live Booking Alert
             </div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+            <h2 className="text-sm sm:text-lg font-extrabold text-white tracking-tight">
               YES BIKE SERVICE – Live Booking Ringtone
             </h2>
           </div>
@@ -409,7 +409,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <button
               type="button"
               onClick={() => handlePlaySequence()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5 fill-black" />
               <span>{previewPhase === 'idle' ? 'Play Ringtone Sequence' : 'Playing Sequence...'}</span>
@@ -443,7 +443,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
 
         {studioOpen && (
           <>
-            <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
               {/* Left Column: Notification Card Preview + Voice Alert Scripts */}
               <div className="lg:col-span-6 space-y-4">
                 {/* Live Popup Preview */}
@@ -669,7 +669,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                       >
                         <span className="flex items-center gap-2.5 text-zinc-200 font-medium min-w-0">
                           <span className="shrink-0">{feat.icon}</span>
-                          <span className="truncate">{feat.label}</span>
+                          <span className="leading-snug">{feat.label}</span>
                         </span>
                         {feat.alwaysOn ? (
                           <span className="text-[11px] font-semibold text-emerald-400 shrink-0">
@@ -718,12 +718,12 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             </div>
 
             {/* Best Setting Background-Tab Footer Bar */}
-            <div className="px-5 py-3 bg-[#0B0B0D] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+            <div className="px-3.5 sm:px-5 py-3 bg-[#0B0B0D] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
               <div className="text-zinc-300 leading-relaxed">
                 <span className="font-semibold text-white">Best setting:</span> Play the alert automatically whenever a new booking arrives, even when the admin panel is open in the background.
               </div>
               {desktopPermission === 'granted' ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Background alerts active</span>
                 </span>
@@ -731,13 +731,13 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                 <button
                   type="button"
                   onClick={onRequestDesktopPermission}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  className="min-h-[38px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black text-[11px] font-bold transition-all cursor-pointer shrink-0 self-start sm:self-auto"
                 >
                   <BellRing className="w-3.5 h-3.5" />
                   <span>Enable Background Alerts</span>
                 </button>
               ) : (
-                <span className="text-[11px] font-semibold text-red-400 whitespace-nowrap shrink-0">
+                <span className="text-[11px] font-semibold text-red-400 shrink-0 leading-snug">
                   Allow browser notifications in site settings
                 </span>
               )}
@@ -748,7 +748,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
 
       {/* Segmented Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#141417] p-2.5 rounded-2xl border border-white/10">
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0B0B0D] border border-white/5 text-xs">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0B0B0D] border border-white/5 text-xs overflow-x-auto sm:flex-wrap no-scrollbar">
           {[
             { id: 'all', label: `All (${alerts.length})` },
             { id: 'unread', label: `Unread (${unreadCount})` },
@@ -760,7 +760,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onChangeFilterType(tab.id)}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer tabular-nums ${
+              className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                 filterType === tab.id
                   ? 'bg-[#FFC107] text-black shadow-2xs'
                   : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -778,13 +778,13 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             placeholder="Filter alerts..."
             value={searchQuery}
             onChange={(e) => onChangeSearchQuery(e.target.value)}
-            className="w-full bg-[#0B0B0D] border border-white/10 rounded-xl pl-8.5 pr-8 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
+            className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-xl pl-8.5 pr-8 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onChangeSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -830,7 +830,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             return (
               <div
                 key={alert.id}
-                className={`admin-card-lift p-5 rounded-2xl border ${
+                className={`admin-card-lift p-3.5 sm:p-5 rounded-2xl border ${
                   alert.read
                     ? 'bg-[#141417] border-white/10'
                     : alert.priority === 'urgent'
@@ -959,7 +959,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                               onAcceptBooking(relatedBooking);
                               if (!alert.read) onToggleAlertRead(alert.id);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Accept Booking</span>
@@ -971,7 +971,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                             onOpenBooking(relatedBooking);
                             if (!alert.read) onToggleAlertRead(alert.id);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all"
+                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Inspect</span>
@@ -982,7 +982,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                             onOpenAssign(relatedBooking);
                             if (!alert.read) onToggleAlertRead(alert.id);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition-colors"
+                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition-colors"
                         >
                           <UserCheck className="w-3.5 h-3.5 text-[#FFC107]" />
                           <span>Assign</span>
@@ -994,7 +994,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                       href={buildMechanicWhatsAppUrl(fallbackBooking, mechanics, fallbackWhatsApp)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#22C55E]/12 hover:bg-[#22C55E] text-[#22C55E] hover:text-white border border-[#22C55E]/30 text-xs font-semibold transition-colors"
+                      className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#22C55E]/12 hover:bg-[#22C55E] text-[#22C55E] hover:text-white border border-[#22C55E]/30 text-xs font-semibold transition-colors"
                       title="WhatsApp mechanic send"
                     >
                       <Wrench className="w-3.5 h-3.5" />
@@ -1005,7 +1005,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                       href={buildCustomerWhatsAppUrl(fallbackBooking)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-[#22C55E] text-emerald-400 hover:text-white border border-white/10 transition-colors"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-2 rounded-xl bg-[#0B0B0D] hover:bg-[#22C55E] text-emerald-400 hover:text-white border border-white/10 transition-colors"
                       title="WhatsApp Customer"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
@@ -1013,7 +1013,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
 
                     <a
                       href={`tel:${alert.phone.replace(/[^0-9+]/g, '')}`}
-                      className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 text-zinc-300 border border-white/10 transition-colors"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 text-zinc-300 border border-white/10 transition-colors"
                       title="Call Customer"
                     >
                       <Phone className="w-3.5 h-3.5" />
@@ -1022,7 +1022,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleAlertRead(alert.id)}
-                      className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 text-zinc-400 hover:text-white border border-white/10 cursor-pointer transition-colors"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 text-zinc-400 hover:text-white border border-white/10 cursor-pointer transition-colors"
                       title={alert.read ? 'Mark unread' : 'Mark read'}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1031,7 +1031,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onDeleteAlert(alert.id)}
-                      className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-red-500/15 text-zinc-500 hover:text-red-400 border border-white/10 cursor-pointer transition-colors"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-2 rounded-xl bg-[#0B0B0D] hover:bg-red-500/15 text-zinc-500 hover:text-red-400 border border-white/10 cursor-pointer transition-colors"
                       title="Delete alert"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

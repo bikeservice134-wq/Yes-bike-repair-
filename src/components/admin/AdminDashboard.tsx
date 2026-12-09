@@ -1822,10 +1822,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
     <div
       className={`${
         adminTheme === 'light' ? 'admin-white-theme ' : ''
-      }min-h-screen bg-[#0B0B0D] text-white flex font-sans antialiased selection:bg-[#FFC107] selection:text-black`}
+      }min-h-[100dvh] bg-[#0B0B0D] text-white flex font-sans antialiased selection:bg-[#FFC107] selection:text-black`}
     >
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-60 lg:w-64 bg-[#141417] border-r border-white/10 flex-col shrink-0 sticky top-0 h-screen">
+      <aside className="hidden md:flex w-60 lg:w-64 bg-[#141417] border-r border-white/10 flex-col shrink-0 sticky top-0 h-[100dvh]">
         {renderSidebarContent()}
       </aside>
 
@@ -1836,7 +1836,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
             className="fixed inset-0 bg-black/75 backdrop-blur-xs"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[82vw] bg-[#141417] border-r border-white/10 h-full">
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#141417] border-r border-white/10 h-full overflow-y-auto">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -1845,13 +1845,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
       {/* Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Clean Contextual Frosted Top Bar */}
-        <header className="h-16 bg-[#141417]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-14 sm:h-16 bg-[#141417]/90 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden p-2 rounded-xl bg-[#0B0B0D] border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[#0B0B0D] border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -1860,7 +1860,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <span className="hidden sm:inline font-medium">Operations</span>
                 <span className="hidden sm:inline text-zinc-600">/</span>
-                <span className="text-sm font-bold text-white tracking-tight truncate">
+                <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate">
                   {TAB_TITLES[activeTab]}
                 </span>
               </div>
@@ -1868,7 +1868,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
           </div>
 
           {/* Search + Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Global Search */}
             <div className="relative hidden lg:block w-64 xl:w-72">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1926,7 +1926,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
             <button
               type="button"
               onClick={() => setAdminTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              className="p-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-zinc-400 hover:text-white transition-all cursor-pointer shrink-0"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-zinc-400 hover:text-white transition-all cursor-pointer shrink-0"
               title={adminTheme === 'light' ? 'Switch to dark mode' : 'Switch to white mode'}
               aria-label={adminTheme === 'light' ? 'Switch to dark mode' : 'Switch to white mode'}
             >
@@ -1964,7 +1964,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   setShowSoundMenu(!showSoundMenu);
                   setShowNotificationCenter(false);
                 }}
-                className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+                className={`min-w-[40px] min-h-[40px] rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold ${
                   soundConfig.enabled
                     ? 'bg-[#0B0B0D] border-[#FFC107]/40 text-[#FFC107]'
                     : 'bg-[#0B0B0D] border-white/10 text-zinc-500 hover:text-white'
@@ -1975,7 +1975,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </button>
 
               {showSoundMenu && (
-                <div className="absolute right-0 top-full mt-2 w-76 bg-[#141417] border border-white/15 rounded-xl shadow-2xl z-50 p-4 space-y-3.5">
+                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-[#141417] border border-white/15 rounded-xl shadow-2xl z-50 p-4 space-y-3.5">
                   <div className="flex items-center justify-between pb-2 border-b border-white/10">
                     <div>
                       <span className="text-xs font-black text-white uppercase tracking-wider block">
@@ -2205,7 +2205,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   setShowNotificationCenter(!showNotificationCenter);
                   setShowSoundMenu(false);
                 }}
-                className={`relative p-2 rounded-lg border transition-colors cursor-pointer ${
+                className={`relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   unreadAlertsCount > 0
                     ? 'bg-[#0B0B0D] border-[#FFC107]/45 text-[#FFC107]'
                     : 'bg-[#0B0B0D] border-white/10 text-zinc-400 hover:text-white'
@@ -2221,7 +2221,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </button>
 
               {showNotificationCenter && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#141417] border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                <div className="fixed inset-x-3 top-16 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-h-[calc(100dvh-5rem)] flex flex-col bg-[#141417] border border-white/15 rounded-2xl shadow-2xl z-50 overflow-hidden">
                   <div className="px-4 py-3 bg-[#0B0B0D] border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -2292,7 +2292,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     ))}
                   </div>
 
-                  <div className="max-h-80 overflow-y-auto p-2 space-y-1.5">
+                  <div className="flex-1 min-h-0 max-h-80 overflow-y-auto p-2 space-y-1.5">
                     {alerts
                       .filter((a) => {
                         if (alertsDropdownFilter === 'unread') return !a.read;
@@ -2448,17 +2448,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 setPreselectedPkg(null);
                 setShowNewBookingModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 min-h-[40px] sm:min-h-0 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>New Booking</span>
+              <Plus className="w-4 h-4 shrink-0" />
+              <span className="hidden min-[400px]:inline">New Booking</span>
+              <span className="min-[400px]:hidden">New</span>
             </button>
           </div>
         </header>
 
         {/* Action Feedback Toast */}
         {actionToast && (
-          <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-[#141417] border border-[#FFC107]/45 text-xs font-semibold text-white shadow-2xl flex items-center gap-2.5">
+          <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-50 px-4 py-3 rounded-2xl bg-[#141417] border border-[#FFC107]/45 text-xs font-semibold text-white shadow-2xl flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-[#FFC107] shrink-0" />
             <span>{actionToast}</span>
           </div>
@@ -2470,7 +2471,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
           const isToastRinging = ringingIds.includes(newBookingToast.id);
           return (
           <div
-            className={`fixed top-20 right-4 sm:right-6 z-50 max-w-md w-[calc(100vw-2rem)] bg-[#141417] border rounded-2xl overflow-hidden shadow-2xl ${
+            className={`fixed top-16 sm:top-20 left-3 right-3 sm:left-auto sm:right-6 z-50 max-w-md sm:w-full max-h-[calc(100dvh-5rem)] overflow-y-auto bg-[#141417] border rounded-2xl shadow-2xl ${
               isUrgentToast ? 'border-red-500/70' : 'border-[#FFC107]/60'
             }`}
           >
@@ -2581,12 +2582,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   )}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <div className="mt-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
                   {isToastRinging && (
                     <button
                       type="button"
                       onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
-                      className="px-3 py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold cursor-pointer transition-colors"
+                      className="col-span-2 sm:col-span-1 px-3 py-2 sm:py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold cursor-pointer transition-colors text-center"
                     >
                       Acknowledge &amp; Silence
                     </button>
@@ -2597,7 +2598,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       handleUpdateStatus(newBookingToast.id, 'accepted', 'Accepted via Live Alert Banner');
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                    className="px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors text-center"
                   >
                     Accept Booking
                   </button>
@@ -2607,7 +2608,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setSelectedBooking(newBookingToast);
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all"
+                    className="px-3 py-2 sm:py-1.5 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all text-center"
                   >
                     Inspect
                   </button>
@@ -2617,7 +2618,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setShowAssignModal(newBookingToast);
                       acknowledgeBookingAlert(newBookingToast.id);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold cursor-pointer transition-colors"
+                    className="px-3 py-2 sm:py-1.5 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold cursor-pointer transition-colors text-center"
                   >
                     Assign
                   </button>
@@ -2630,9 +2631,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => acknowledgeBookingAlert(newBookingToast.id)}
-                    className="px-3 py-1.5 rounded-xl bg-[#22C55E]/12 hover:bg-[#22C55E] border border-[#22C55E]/30 text-[#22C55E] hover:text-white text-xs font-semibold transition-colors"
+                    className="px-3 py-2 sm:py-1.5 rounded-xl bg-[#22C55E]/12 hover:bg-[#22C55E] border border-[#22C55E]/30 text-[#22C55E] hover:text-white text-xs font-semibold transition-colors text-center truncate"
                   >
-                    WhatsApp mechanic send
+                    WhatsApp mechanic
                   </a>
                 </div>
               </div>
@@ -2642,22 +2643,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
         })()}
 
         {/* Main Scrollable Workspace */}
-        <main className="flex-1 p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 pb-24 md:pb-6 space-y-5 sm:space-y-6 max-w-[1600px] w-full mx-auto">
           {/* Mobile Search Input (shown on mobile/tablet where top bar search hides) */}
           <div className="lg:hidden relative">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search ID, customer, phone, bike..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#141417] border border-white/10 rounded-xl pl-9 pr-8 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
+              className="w-full min-h-[42px] bg-[#141417] border border-white/10 rounded-xl pl-9 pr-9 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 cursor-pointer"
+                aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2700,21 +2702,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
 
               {/* Primary 4 KPI Cards (Single-Elevation, High-Contrast, Tabular Numerals) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 <div
                   onClick={() => setActiveTab('reports')}
-                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-400">Total Revenue</span>
-                    <span className="w-8 h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
-                      <IndianRupee className="w-4 h-4 text-[#FFC107]" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 leading-tight">Total Revenue</span>
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
+                      <IndianRupee className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFC107]" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
+                  <div className="text-xl sm:text-3xl font-extrabold text-white mt-2.5 sm:mt-3 tracking-tight tabular-nums">
                     ₹{stats.totalRevenue.toLocaleString('en-IN')}
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium tabular-nums">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-medium tabular-nums">
                     <span className="text-emerald-400">
                       ₹{stats.collectedRevenue.toLocaleString('en-IN')} collected
                     </span>
@@ -2726,19 +2728,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
                 <div
                   onClick={() => setActiveTab('new_bookings')}
-                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-400">Pending &amp; New Dispatch</span>
-                    <span className="w-8 h-8 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
-                      <Clock className="w-4 h-4 text-amber-400" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 leading-tight">Pending &amp; New</span>
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
+                      <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
+                  <div className="text-xl sm:text-3xl font-extrabold text-white mt-2.5 sm:mt-3 tracking-tight tabular-nums">
                     {stats.pendingBookings + stats.acceptedBookings}
                   </div>
-                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
-                    {stats.newBookings} new · {stats.pendingBookings} pending review
+                  <div className="mt-2 text-[10px] sm:text-[11px] text-zinc-400 tabular-nums">
+                    {stats.newBookings} new · {stats.pendingBookings} review
                   </div>
                 </div>
 
@@ -2747,52 +2749,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     setActiveTab('all_bookings');
                     setFilterStatus('completed');
                   }}
-                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-emerald-400/50 cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10 hover:border-emerald-400/50 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-400">Active &amp; Completed</span>
-                    <span className="w-8 h-8 rounded-lg bg-emerald-500/12 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 leading-tight">Completed Jobs</span>
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/12 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
+                  <div className="text-xl sm:text-3xl font-extrabold text-white mt-2.5 sm:mt-3 tracking-tight tabular-nums">
                     {stats.completedBookings}
-                    <span className="text-base font-semibold text-zinc-500"> / {stats.totalBookings}</span>
+                    <span className="text-xs sm:text-base font-semibold text-zinc-500"> / {stats.totalBookings}</span>
                   </div>
-                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
+                  <div className="mt-2 text-[10px] sm:text-[11px] text-zinc-400 tabular-nums">
                     {stats.mechanicAssigned + stats.onTheWay + stats.serviceInProgress} jobs in field
                   </div>
                 </div>
 
                 <div
                   onClick={() => setActiveTab('mechanics')}
-                  className="admin-card-lift bg-[#141417] p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
+                  className="admin-card-lift bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10 hover:border-[#FFC107]/50 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-400">Available Mechanics</span>
-                    <span className="w-8 h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
-                      <UserCheck className="w-4 h-4 text-[#FFC107]" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-zinc-400 leading-tight">Mechanics Ready</span>
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FFC107]/15 flex items-center justify-center shrink-0">
+                      <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFC107]" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight tabular-nums">
+                  <div className="text-xl sm:text-3xl font-extrabold text-white mt-2.5 sm:mt-3 tracking-tight tabular-nums">
                     {stats.availableMechanics}
-                    <span className="text-base font-semibold text-zinc-500"> / {mechanics.length}</span>
+                    <span className="text-xs sm:text-base font-semibold text-zinc-500"> / {mechanics.length}</span>
                   </div>
-                  <div className="mt-2.5 text-[11px] text-zinc-400 tabular-nums">
-                    {mechanics.filter((m) => m.status === 'on_job').length} currently on doorstep jobs
+                  <div className="mt-2 text-[10px] sm:text-[11px] text-zinc-400 tabular-nums">
+                    {mechanics.filter((m) => m.status === 'on_job').length} on doorstep jobs
                   </div>
                 </div>
               </div>
 
               {/* Interactive Dispatch Stage Strip (Live Counts per Stage) */}
-              <div className="bg-[#141417] p-5 rounded-2xl border border-white/10">
-                <div className="flex items-center justify-between mb-3.5">
+              <div className="bg-[#141417] p-3.5 sm:p-5 rounded-2xl border border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-3.5">
                   <span className="text-sm font-bold text-white tracking-tight">
                     Live Dispatch Pipeline
                   </span>
-                  <span className="text-[11px] text-zinc-500">Click any stage to filter bookings</span>
+                  <span className="text-[11px] text-zinc-500">Tap any stage to filter bookings</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-2.5">
                   {(
                     [
                       { id: 'pending', count: stats.pendingBookings },
@@ -2820,7 +2822,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                           setFilterStatus(stage.id);
                           setActiveTab('all_bookings');
                         }}
-                        className="p-3 rounded-xl bg-[#0B0B0D] hover:bg-white/5 border border-white/8 hover:border-[#FFC107]/45 text-left transition-all cursor-pointer"
+                        className="p-3 min-h-[64px] rounded-xl bg-[#0B0B0D] hover:bg-white/5 border border-white/8 hover:border-[#FFC107]/45 text-left transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-400">
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}`} />
@@ -2839,7 +2841,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {/* Active Dispatch Feed (2 cols) */}
                 <div className="lg:col-span-2 bg-[#141417] rounded-2xl border border-white/10 overflow-hidden">
-                  <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                  <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
                     <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
                       <CalendarCheck className="w-4 h-4 text-[#FFC107]" />
                       <span>Active Dispatch Queue</span>
@@ -2850,7 +2852,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                         setFilterStatus('all');
                         setActiveTab('all_bookings');
                       }}
-                      className="text-xs text-[#FFC107] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-[#FFC107] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <span>View all ({bookings.length})</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2863,7 +2865,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       return (
                         <div
                           key={b.id}
-                          className="px-5 py-3.5 hover:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+                          className="px-3.5 sm:px-5 py-3.5 hover:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -2908,7 +2910,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                                     handleUpdateStatus(b.id, nextMeta.nextStatus!);
                                   }
                                 }}
-                                className="px-2.5 py-1.5 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107] text-[#FFC107] hover:text-black text-[11px] font-bold transition-colors cursor-pointer"
+                                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-[#FFC107]/15 hover:bg-[#FFC107] text-[#FFC107] hover:text-black text-[11px] font-bold transition-colors cursor-pointer"
                               >
                                 {nextMeta.nextLabel}
                               </button>
@@ -2922,14 +2924,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                               target="_blank"
                               rel="noopener noreferrer"
                               title="WhatsApp mechanic send"
-                              className="p-1.5 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] text-[#22C55E] hover:text-black transition-colors"
+                              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] text-[#22C55E] hover:text-black transition-colors"
                             >
                               <Wrench className="w-3.5 h-3.5" />
                             </a>
                             <button
                               type="button"
                               onClick={() => setSelectedBooking(b)}
-                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition-colors cursor-pointer"
                               title="Inspect booking"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -2944,7 +2946,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 {/* Mechanics On Duty (1 col) */}
                 <div className="bg-[#141417] rounded-xl border border-white/10 flex flex-col justify-between overflow-hidden">
                   <div>
-                    <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                    <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between">
                       <h2 className="text-sm font-bold text-white flex items-center gap-2">
                         <UserCheck className="w-4 h-4 text-[#FFC107]" />
                         <span>Mechanics On Duty</span>
@@ -2962,7 +2964,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       {mechanics.slice(0, 5).map((m) => (
                         <div
                           key={m.id}
-                          className="px-5 py-3 flex items-center justify-between gap-2 text-xs"
+                          className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
                             <div className="font-bold text-white flex items-center gap-1.5">
@@ -2980,7 +2982,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                               handleMechanicStatusChange(m.id, e.target.value as Mechanic['status'])
                             }
                             aria-label={`Status for ${m.name}`}
-                            className={`text-[11px] font-bold rounded-md px-2 py-1 border bg-[#0B0B0D] focus:outline-none cursor-pointer ${
+                            className={`min-h-[38px] sm:min-h-0 text-[11px] font-bold rounded-md px-2 py-1 border bg-[#0B0B0D] focus:outline-none cursor-pointer ${
                               m.status === 'available'
                                 ? 'text-emerald-400 border-emerald-500/30'
                                 : m.status === 'on_job'
@@ -3060,16 +3062,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
 
               {/* Filter & Sort Toolbar */}
-              <div className="p-3 bg-[#141417] rounded-xl border border-white/10 flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-zinc-400 font-semibold pr-1">
-                  <Filter className="w-3.5 h-3.5 text-[#FFC107]" />
-                  <span>Filter:</span>
-                </span>
+              <div className="p-3 bg-[#141417] rounded-xl border border-white/10 grid grid-cols-1 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+                <div className="min-[380px]:col-span-2 sm:col-span-1 inline-flex items-center justify-between sm:justify-start gap-1.5 text-zinc-400 font-semibold pr-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Filter className="w-3.5 h-3.5 text-[#FFC107]" />
+                    <span>Filter Bookings</span>
+                  </span>
+                  {(filterStatus !== 'all' ||
+                    filterPayment !== 'all' ||
+                    filterLocation !== 'all' ||
+                    filterService !== 'all' ||
+                    filterDate ||
+                    searchQuery) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilterStatus('all');
+                        setFilterPayment('all');
+                        setFilterLocation('all');
+                        setFilterService('all');
+                        setFilterDate('');
+                        setSearchQuery('');
+                      }}
+                      className="sm:hidden px-2 py-1 text-[11px] text-red-400 hover:underline font-semibold cursor-pointer"
+                    >
+                      Reset all
+                    </button>
+                  )}
+                </div>
 
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -3085,7 +3110,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 <select
                   value={filterPayment}
                   onChange={(e) => setFilterPayment(e.target.value)}
-                  className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                 >
                   <option value="all">All Payments</option>
                   <option value="Paid">Paid</option>
@@ -3096,7 +3121,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 <select
                   value={filterLocation}
                   onChange={(e) => setFilterLocation(e.target.value)}
-                  className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                 >
                   <option value="all">All Bengaluru Zones</option>
                   {BENGALURU_ZONES.map((z) => (
@@ -3109,7 +3134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 <select
                   value={filterService}
                   onChange={(e) => setFilterService(e.target.value)}
-                  className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                 >
                   <option value="all">All Packages</option>
                   <option value="Basic General Service">Basic General Service (₹699)</option>
@@ -3124,15 +3149,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   type="date"
                   value={filterDate}
                   onChange={(e) => setFilterDate(e.target.value)}
-                  className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#FFC107]"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#FFC107]"
                 />
 
-                <div className="flex items-center gap-1.5 ml-auto">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500" />
+                <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500 shrink-0 hidden sm:block" />
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                    className="bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                    className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-2 sm:py-1.5 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                   >
                     <option value="newest">Newest First</option>
                     <option value="amount_desc">Highest Amount</option>
@@ -3156,7 +3181,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setFilterDate('');
                       setSearchQuery('');
                     }}
-                    className="px-2.5 py-1 text-xs text-red-400 hover:underline font-semibold cursor-pointer"
+                    className="hidden sm:inline-block px-2.5 py-1 text-xs text-red-400 hover:underline font-semibold cursor-pointer"
                   >
                     Reset
                   </button>
@@ -3204,9 +3229,196 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                 </div>
               )}
 
-              {/* Desktop High-Density Table */}
+              {/* Responsive Bookings Cards (Mobile) + High-Density Table (Desktop) */}
               <div className="bg-[#141417] rounded-xl border border-white/10 overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (< md) */}
+                <div className="md:hidden divide-y divide-white/10">
+                  {filteredBookings.length === 0 ? (
+                    <div className="py-12 px-4 text-center space-y-2">
+                      <p className="text-sm font-bold text-white">No bookings found</p>
+                      <p className="text-xs text-zinc-400">
+                        Try adjusting your filters or create a new phone/walk-in booking.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowNewBookingModal(true)}
+                        className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFC107] text-black font-black text-xs cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>New Booking</span>
+                      </button>
+                    </div>
+                  ) : (
+                    filteredBookings.map((b) => {
+                      const isChecked = selectedBookingIds.includes(b.id);
+                      return (
+                        <div
+                          key={b.id}
+                          className={`p-3.5 space-y-3 ${isChecked ? 'bg-[#FFC107]/[0.05]' : ''}`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                aria-label={`Select booking ${b.id}`}
+                                onChange={() =>
+                                  setSelectedBookingIds((prev) =>
+                                    prev.includes(b.id)
+                                      ? prev.filter((id) => id !== b.id)
+                                      : [...prev, b.id]
+                                  )
+                                }
+                                className="w-4 h-4 accent-[#FFC107] cursor-pointer shrink-0"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setSelectedBooking(b)}
+                                className="font-mono font-bold text-xs text-[#FFC107] hover:underline flex items-center gap-1.5 cursor-pointer truncate tabular-nums"
+                              >
+                                <span>{b.id}</span>
+                                {b.isNew && (
+                                  <span className="px-1.5 py-0.5 rounded bg-red-500 text-white text-[9px] font-black leading-none">
+                                    NEW
+                                  </span>
+                                )}
+                              </button>
+                            </div>
+
+                            <select
+                              value={b.status}
+                              onChange={(e) =>
+                                handleUpdateStatus(b.id, e.target.value as BookingStatus)
+                              }
+                              aria-label={`Status for ${b.id}`}
+                              className="min-h-[38px] bg-[#0B0B0D] border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-white focus:outline-none focus:border-[#FFC107] cursor-pointer shrink-0"
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="accepted">Accepted</option>
+                              <option value="mechanic_assigned">Assigned</option>
+                              <option value="on_the_way">On The Way</option>
+                              <option value="mechanic_reached">Reached</option>
+                              <option value="service_started">Service Started</option>
+                              <option value="completed">Completed</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </div>
+
+                          <div className="flex items-start justify-between gap-2 text-xs">
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="font-bold text-white truncate">{b.customerName}</div>
+                              <div className="text-[11px] font-mono text-zinc-400 tabular-nums">
+                                {b.phone}
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0 font-mono tabular-nums">
+                              <div className="font-black text-white text-sm">
+                                ₹{b.amount.toLocaleString('en-IN')}
+                              </div>
+                              <span
+                                className={`text-[10px] font-sans font-bold ${
+                                  b.paymentStatus === 'Paid'
+                                    ? 'text-emerald-400'
+                                    : b.paymentStatus === 'Partial'
+                                    ? 'text-amber-300'
+                                    : 'text-zinc-500'
+                                }`}
+                              >
+                                {b.paymentStatus}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-[#0B0B0D] border border-white/8 text-[11px] space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-white truncate">
+                                {b.brand} {b.model}
+                              </span>
+                              <span className="text-zinc-400 font-mono shrink-0 tabular-nums">
+                                {b.date} · {b.time}
+                              </span>
+                            </div>
+                            <div className="text-zinc-300 truncate">{b.serviceType.split('-')[0]}</div>
+                            <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                              <span className="inline-flex items-center gap-1 text-zinc-400 min-w-0">
+                                <MapPin className="w-3 h-3 text-[#FFC107] shrink-0" />
+                                <span className="truncate">{b.location}</span>
+                              </span>
+                              {b.mechanicName ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowAssignModal(b)}
+                                  className="inline-flex items-center gap-1 text-purple-300 font-semibold shrink-0 cursor-pointer"
+                                >
+                                  <UserCheck className="w-3 h-3" />
+                                  <span>{b.mechanicName}</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowAssignModal(b)}
+                                  className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#FFC107]/15 text-[#FFC107] border border-[#FFC107]/35 shrink-0 cursor-pointer"
+                                >
+                                  + Assign
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-5 gap-1.5">
+                            <a
+                              href={`tel:${b.phone.replace(/[^0-9+]/g, '')}`}
+                              className="min-h-[42px] py-2 rounded-lg bg-[#0B0B0D] border border-white/10 text-zinc-200 flex items-center justify-center"
+                              title="Call Customer"
+                            >
+                              <Phone className="w-4 h-4 text-[#FFC107]" />
+                            </a>
+                            <a
+                              href={buildCustomerWhatsAppUrl(b)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="min-h-[42px] py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center"
+                              title="WhatsApp Customer"
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </a>
+                            <a
+                              href={buildMechanicWhatsAppUrl(
+                                b,
+                                mechanics,
+                                businessSettings.whatsappNumber
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="min-h-[42px] py-2 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center"
+                              title="WhatsApp mechanic send"
+                            >
+                              <Wrench className="w-4 h-4" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleGenerateInvoice(b)}
+                              className="min-h-[42px] py-2 rounded-lg bg-[#0B0B0D] border border-white/10 text-zinc-200 flex items-center justify-center cursor-pointer"
+                              title="Invoice"
+                            >
+                              <Receipt className="w-4 h-4 text-emerald-400" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedBooking(b)}
+                              className="min-h-[42px] py-2 rounded-lg bg-[#FFC107] text-black flex items-center justify-center font-bold text-[11px] cursor-pointer"
+                              title="Inspect Booking"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-[#0B0B0D] text-zinc-400 uppercase text-[10px] tracking-wider border-b border-white/10">
@@ -3473,7 +3685,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <select
                     value={mechanicZoneFilter}
                     onChange={(e) => setMechanicZoneFilter(e.target.value)}
-                    className="bg-[#141417] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFC107]"
+                    className="min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFC107]"
                   >
                     <option value="all">All Bengaluru Zones</option>
                     {BENGALURU_ZONES.map((z) => (
@@ -3488,7 +3700,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       setEditingMechanic(null);
                       setShowMechanicModal(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs cursor-pointer"
+                    className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Mechanic</span>
@@ -3502,7 +3714,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   return (
                     <div
                       key={m.id}
-                      className="bg-[#141417] p-5 rounded-xl border border-white/10 space-y-4 flex flex-col justify-between"
+                      className="bg-[#141417] p-4 sm:p-5 rounded-xl border border-white/10 space-y-4 flex flex-col justify-between"
                     >
                       <div className="space-y-4">
                         <div className="flex items-start justify-between gap-2">
@@ -3522,7 +3734,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                             onChange={(e) =>
                               handleMechanicStatusChange(m.id, e.target.value as Mechanic['status'])
                             }
-                            className={`text-[11px] font-bold rounded-lg px-2 py-1 border bg-[#0B0B0D] focus:outline-none cursor-pointer ${
+                            className={`min-h-[38px] sm:min-h-0 text-[11px] font-bold rounded-lg px-2 py-1 border bg-[#0B0B0D] focus:outline-none cursor-pointer ${
                               m.status === 'available'
                                 ? 'text-emerald-400 border-emerald-500/35'
                                 : m.status === 'on_job'
@@ -3564,34 +3776,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       </div>
 
                       <div className="pt-3 border-t border-white/10 space-y-2.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
                             <a
                               href={`tel:${m.phone.replace(/[^0-9+]/g, '')}`}
-                              className="inline-flex items-center gap-1 text-zinc-300 hover:text-[#FFC107] font-mono tabular-nums"
+                              className="inline-flex items-center gap-1 text-zinc-300 hover:text-[#FFC107] font-mono tabular-nums truncate"
                             >
-                              <Phone className="w-3.5 h-3.5 text-[#FFC107]" />
-                              <span>{m.phone}</span>
+                              <Phone className="w-3.5 h-3.5 text-[#FFC107] shrink-0" />
+                              <span className="truncate">{m.phone}</span>
                             </a>
                             <a
                               href={`https://wa.me/${normalizePhone(m.phone)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1 rounded bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-black transition-colors"
+                              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-black transition-colors shrink-0"
                               title="WhatsApp Mechanic"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
                             </a>
                           </div>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               onClick={() => {
                                 setEditingMechanic(m);
                                 setShowMechanicModal(true);
                               }}
-                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white cursor-pointer"
+                              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white cursor-pointer"
                               title="Edit mechanic"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -3600,7 +3812,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                               <button
                                 type="button"
                                 onClick={() => handleDeleteMechanic(m.id)}
-                                className="px-2 py-1 rounded bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                                className="min-h-[38px] sm:min-h-0 px-2.5 py-1 rounded bg-red-500 text-white text-[10px] font-bold cursor-pointer"
                               >
                                 Confirm
                               </button>
@@ -3608,7 +3820,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteMechId(m.id)}
-                                className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-500 hover:text-red-400 cursor-pointer"
+                                className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-500 hover:text-red-400 cursor-pointer"
                                 title="Remove mechanic"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -3652,7 +3864,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
 
               <div className="bg-[#141417] rounded-xl border border-white/10 overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Customer Cards (< md) */}
+                <div className="md:hidden divide-y divide-white/10">
+                  {dynamicCustomers.map((c) => (
+                    <div key={c.id} className="p-4 space-y-2.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-mono text-[10px] text-[#FFC107] font-bold tabular-nums">
+                            {c.id}
+                          </span>
+                          <div className="font-bold text-white text-sm truncate">{c.name}</div>
+                          <a
+                            href={`tel:${c.phone.replace(/[^0-9+]/g, '')}`}
+                            className="text-[11px] font-mono text-zinc-400 hover:text-[#FFC107] tabular-nums"
+                          >
+                            {c.phone}
+                          </a>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-mono font-black text-emerald-400 text-sm tabular-nums">
+                            ₹{c.totalSpent.toLocaleString('en-IN')}
+                          </div>
+                          <div className="text-[10px] text-zinc-400 tabular-nums">
+                            {c.totalBookings} booking{c.totalBookings === 1 ? '' : 's'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-300 bg-[#0B0B0D] px-2.5 py-2 rounded-lg border border-white/8">
+                        <span className="font-semibold text-white">{c.vehicle}</span>
+                        <span className="text-zinc-500">·</span>
+                        <span className="inline-flex items-center gap-1 text-zinc-400">
+                          <MapPin className="w-3 h-3 text-[#FFC107]" />
+                          <span>{c.location}</span>
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery(c.phone);
+                            setFilterStatus('all');
+                            setActiveTab('all_bookings');
+                          }}
+                          className="py-2 rounded-lg bg-white/5 hover:bg-[#FFC107] hover:text-black text-zinc-200 font-semibold text-xs transition-colors cursor-pointer"
+                        >
+                          Booking History
+                        </button>
+                        <a
+                          href={`https://wa.me/${normalizePhone(c.phone)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-2 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-black font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-[#0B0B0D] text-zinc-400 text-[10px] uppercase border-b border-white/10">
                       <tr>
@@ -3795,7 +4067,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               )}
 
               <div className="bg-[#141417] rounded-xl border border-white/10 overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Invoice Cards (< md) */}
+                <div className="md:hidden divide-y divide-white/10">
+                  {visibleInvoices.map((inv) => (
+                    <div key={inv.invoiceNumber} className="p-4 space-y-2.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-[#FFC107] tabular-nums">
+                              {inv.invoiceNumber}
+                            </span>
+                            <span className="font-mono text-[10px] text-zinc-500 tabular-nums">
+                              {inv.bookingId}
+                            </span>
+                          </div>
+                          <div className="font-bold text-white text-sm truncate mt-0.5">
+                            {inv.customerName}
+                          </div>
+                          <div className="text-[11px] text-zinc-400 truncate">
+                            {inv.vehicle} · {inv.date}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-mono font-black text-white text-sm tabular-nums">
+                            ₹{inv.total.toLocaleString('en-IN')}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleInvoicePaid(inv)}
+                            className={`mt-1 px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                              inv.paymentStatus === 'Paid'
+                                ? 'bg-emerald-500/15 text-emerald-400'
+                                : 'bg-amber-400/15 text-amber-300'
+                            }`}
+                          >
+                            {inv.paymentStatus}
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowInvoiceModal(inv)}
+                        className="w-full py-2 rounded-lg bg-[#0B0B0D] hover:bg-[#FFC107] hover:text-black border border-white/10 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Open Invoice &amp; Print</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-[#0B0B0D] text-zinc-400 text-[10px] uppercase border-b border-white/10">
                       <tr>
@@ -4048,7 +4370,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
 
               {/* Audio Notification Settings */}
-              <div className="bg-[#141417] p-6 rounded-2xl border border-white/10 space-y-5 text-xs">
+              <div className="bg-[#141417] p-4 sm:p-6 rounded-2xl border border-white/10 space-y-5 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between pb-4 border-b border-white/10 gap-3">
                   <div className="space-y-1">
                     <h3 className="text-base font-bold text-white tracking-tight">
@@ -4427,7 +4749,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               </div>
 
               {/* Browser Notifications Settings (Cross-Tab Alerts) */}
-              <div className="bg-[#141417] p-6 rounded-xl border border-white/10 space-y-4 text-xs">
+              <div className="bg-[#141417] p-4 sm:p-6 rounded-xl border border-white/10 space-y-4 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                   <div>
                     <div className="flex items-center gap-2">
@@ -4534,7 +4856,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
               {/* Editable Business Configuration */}
               <form
                 onSubmit={handleSaveBusinessSettings}
-                className="bg-[#141417] p-6 rounded-xl border border-white/10 space-y-4 text-xs"
+                className="bg-[#141417] p-4 sm:p-6 rounded-xl border border-white/10 space-y-4 text-xs"
               >
                 <h3 className="text-sm font-black text-white pb-2 border-b border-white/10">
                   Business & Invoice Details
@@ -4549,7 +4871,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       onChange={(e) =>
                         setBusinessSettings({ ...businessSettings, helpline: e.target.value })
                       }
-                      className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
+                      className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
                     />
                   </div>
                   <div>
@@ -4562,7 +4884,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       onChange={(e) =>
                         setBusinessSettings({ ...businessSettings, whatsappNumber: e.target.value })
                       }
-                      className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
+                      className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
                     />
                   </div>
                   <div>
@@ -4573,7 +4895,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       onChange={(e) =>
                         setBusinessSettings({ ...businessSettings, workingHours: e.target.value })
                       }
-                      className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+                      className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
                     />
                   </div>
                   <div>
@@ -4584,7 +4906,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       onChange={(e) =>
                         setBusinessSettings({ ...businessSettings, gstin: e.target.value })
                       }
-                      className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
+                      className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
                     />
                   </div>
                 </div>
@@ -4597,15 +4919,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     onChange={(e) =>
                       setBusinessSettings({ ...businessSettings, coverageArea: e.target.value })
                     }
-                    className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
                   />
                 </div>
 
-                <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={handleExportJSONBackup}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-zinc-300 font-semibold cursor-pointer"
+                    className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-zinc-300 font-semibold cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-[#FFC107]" />
                     <span>Download Full Backup (.json)</span>
@@ -4613,7 +4935,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black cursor-pointer"
+                    className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>Save Configuration</span>
@@ -4623,6 +4945,81 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
             </div>
           )}
         </main>
+
+        {/* Mobile Sticky Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile admin navigation"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#141417]/95 backdrop-blur-md border-t border-white/10 px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-1 shadow-[0_-8px_24px_rgba(0,0,0,0.28)]"
+        >
+          <button
+            type="button"
+            onClick={() => handleSelectNav('dashboard')}
+            className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+              activeTab === 'dashboard'
+                ? 'bg-[#FFC107] text-black font-bold'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4 shrink-0" />
+            <span className="truncate">Overview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectNav('all_bookings')}
+            className={`relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+              activeTab === 'all_bookings' || activeTab === 'new_bookings'
+                ? 'bg-[#FFC107] text-black font-bold'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <CalendarCheck className="w-4 h-4 shrink-0" />
+            <span className="truncate">Bookings</span>
+            {stats.newBookings > 0 && activeTab !== 'all_bookings' && activeTab !== 'new_bookings' && (
+              <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-red-500" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectNav('notifications')}
+            className={`relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+              activeTab === 'notifications'
+                ? 'bg-[#FFC107] text-black font-bold'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Bell className="w-4 h-4 shrink-0" />
+            <span className="truncate">Alerts</span>
+            {unreadAlertsCount > 0 && (
+              <span className="absolute top-1 right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center font-mono tabular-nums">
+                {unreadAlertsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectNav('mechanics')}
+            className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+              activeTab === 'mechanics'
+                ? 'bg-[#FFC107] text-black font-bold'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <UserCheck className="w-4 h-4 shrink-0" />
+            <span className="truncate">Fleet</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <Menu className="w-4 h-4 shrink-0" />
+            <span className="truncate">More</span>
+          </button>
+        </nav>
       </div>
 
       {/* ================================================================== */}

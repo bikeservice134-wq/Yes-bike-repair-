@@ -138,10 +138,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-[#141417] border border-white/15 rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl text-white">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-[#141417] border border-white/15 rounded-t-3xl sm:rounded-2xl w-full max-w-3xl max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto shadow-2xl text-white animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-[#141417] border-b border-white/10 px-5 sm:px-6 py-4 flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10 bg-[#141417] border-b border-white/10 px-4 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4">
+          <div className="sm:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mb-2.5" />
+          <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-lg sm:text-xl font-black text-[#FFC107] font-mono tabular-nums">
@@ -174,7 +176,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setIsEditing(!isEditing)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`min-h-[38px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                 isEditing
                   ? 'bg-[#FFC107] text-black border-[#FFC107]'
                   : 'bg-white/5 text-zinc-300 border-white/10 hover:text-white'
@@ -187,43 +189,44 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close booking details"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
+          </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-5">
           {/* Quick Dispatch Actions Bar */}
-          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-white/10">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pb-4 border-b border-white/10">
             <a
               href={`tel:${booking.phone.replace(/[^0-9+]/g, '')}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs text-white font-semibold transition-colors"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs text-white font-semibold transition-colors"
             >
-              <Phone className="w-3.5 h-3.5 text-[#FFC107]" />
-              <span>Call Customer</span>
+              <Phone className="w-3.5 h-3.5 text-[#FFC107] shrink-0" />
+              <span className="truncate">Call Customer</span>
             </a>
 
             <a
               href={customerWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/30 text-xs text-emerald-300 font-semibold transition-colors"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/30 text-xs text-emerald-300 font-semibold transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Customer</span>
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">WhatsApp Client</span>
             </a>
 
             <a
               href={mechanicWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] hover:text-black border border-[#22C55E]/35 text-xs text-[#22C55E] font-bold transition-colors"
+              className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] hover:text-black border border-[#22C55E]/35 text-xs text-[#22C55E] font-bold transition-colors"
               title="WhatsApp mechanic send"
             >
-              <Wrench className="w-3.5 h-3.5" />
-              <span>WhatsApp mechanic send</span>
+              <Wrench className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">WhatsApp mechanic send</span>
             </a>
 
             {booking.googleMapsUrl && (
@@ -231,9 +234,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 href={booking.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-500/15 hover:bg-blue-500 hover:text-white border border-blue-500/30 text-xs text-blue-300 font-semibold transition-colors"
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-blue-500/15 hover:bg-blue-500 hover:text-white border border-blue-500/30 text-xs text-blue-300 font-semibold transition-colors"
               >
-                <MapPin className="w-3.5 h-3.5" />
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span>Maps</span>
               </a>
             )}
@@ -241,18 +244,18 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onGenerateInvoice(booking)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-[#FFC107] hover:text-black border border-amber-400/30 text-xs text-amber-300 font-semibold transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-[#FFC107] hover:text-black border border-amber-400/30 text-xs text-amber-300 font-semibold transition-colors cursor-pointer"
             >
-              <Receipt className="w-3.5 h-3.5" />
+              <Receipt className="w-3.5 h-3.5 shrink-0" />
               <span>Invoice</span>
             </button>
 
             <button
               type="button"
               onClick={() => onGenerateJobCard(booking)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500 hover:text-white border border-purple-500/30 text-xs text-purple-300 font-semibold transition-colors cursor-pointer"
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500 hover:text-white border border-purple-500/30 text-xs text-purple-300 font-semibold transition-colors cursor-pointer"
             >
-              <FileCheck2 className="w-3.5 h-3.5" />
+              <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
               <span>Job Card</span>
             </button>
           </div>
@@ -282,7 +285,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     const matched = packages.find((p) => formatPackageLabel(p) === val);
                     if (matched) setEditAmount(matched.price);
                   }}
-                  className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+                  className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-[#FFC107]"
                 >
                   {!packages.some((p) => formatPackageLabel(p) === editServiceType) && editServiceType && (
                     <option value={editServiceType}>{editServiceType}</option>
@@ -304,7 +307,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     type="date"
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono"
                   />
                 </div>
                 <div>
@@ -313,7 +316,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     type="text"
                     value={editTime}
                     onChange={(e) => setEditTime(e.target.value)}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
                   />
                 </div>
                 <div>
@@ -321,7 +324,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                   <select
                     value={editMethod}
                     onChange={(e) => setEditMethod(e.target.value as Booking['paymentMethod'])}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
                   >
                     <option value="UPI / GPay">UPI / GPay</option>
                     <option value="Cash">Cash</option>
@@ -336,7 +339,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     min={0}
                     value={editAmount}
                     onChange={(e) => setEditAmount(Number(e.target.value))}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono tabular-nums"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono tabular-nums"
                   />
                 </div>
                 <div>
@@ -347,7 +350,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     max={editAmount}
                     value={editAdvance}
                     onChange={(e) => setEditAdvance(Number(e.target.value))}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono tabular-nums"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono tabular-nums"
                   />
                 </div>
                 <div className="flex items-end">
@@ -363,7 +366,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     type="text"
                     value={editComplaint}
                     onChange={(e) => setEditComplaint(e.target.value)}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
                   />
                 </div>
                 <div>
@@ -372,7 +375,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                     type="text"
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
-                    className="w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
+                    className="w-full min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-2.5 py-2 text-white"
                   />
                 </div>
               </div>
@@ -380,7 +383,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveEdits}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] text-black font-black text-xs hover:bg-amber-300 cursor-pointer"
+                  className="min-h-[42px] sm:min-h-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] text-black font-black text-xs hover:bg-amber-300 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Save Changes</span>
@@ -536,14 +539,14 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 placeholder="Optional note for next status change..."
                 value={customNote}
                 onChange={(e) => setCustomNote(e.target.value)}
-                className="flex-1 bg-[#141417] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
+                className="flex-1 min-h-[42px] sm:min-h-0 bg-[#141417] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFC107]"
               />
               <button
                 type="button"
                 onClick={() =>
                   onUpdateStatus(booking.id, 'cancelled', customNote.trim() || 'Cancelled by admin')
                 }
-                className="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold transition-colors cursor-pointer"
+                className="min-h-[42px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold transition-colors cursor-pointer"
               >
                 Cancel Booking
               </button>
@@ -578,9 +581,9 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             )}
 
             {/* Inline Delete Confirmation */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+            <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
               {confirmDelete ? (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-red-400 font-semibold">Permanently delete {booking.id}?</span>
                   <button
                     type="button"
@@ -614,7 +617,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer ml-auto"
               >
                 Close
               </button>

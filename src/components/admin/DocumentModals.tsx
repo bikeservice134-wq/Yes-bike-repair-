@@ -50,11 +50,12 @@ export const AssignMechanicModal: React.FC<AssignMechanicModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#141417] border border-white/15 rounded-2xl w-full max-w-lg p-6 text-white space-y-4 shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-[#141417] border border-white/15 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92dvh] flex flex-col p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 text-white space-y-4 shadow-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+        <div className="sm:hidden w-10 h-1 rounded-full bg-white/20 mx-auto -mt-1 mb-0.5 shrink-0" />
         <div className="flex items-start justify-between border-b border-white/10 pb-3">
           <div>
-            <h3 className="font-black text-white text-base">
+            <h3 className="font-black text-white text-sm sm:text-base">
               Assign Mechanic · <span className="text-[#FFC107] font-mono">{booking.id}</span>
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -64,13 +65,14 @@ export const AssignMechanicModal: React.FC<AssignMechanicModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer"
+            aria-label="Close modal"
+            className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+        <div className="space-y-2 flex-1 min-h-0 max-h-96 overflow-y-auto pr-1">
           {sortedMechanics.map((m) => {
             const isZoneMatch = m.assignedArea
               .toLowerCase()
@@ -86,7 +88,7 @@ export const AssignMechanicModal: React.FC<AssignMechanicModalProps> = ({
             return (
               <div
                 key={m.id}
-                className={`p-3.5 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
+                className={`p-3 sm:p-3.5 rounded-xl border transition-colors flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-2.5 sm:gap-3 ${
                   isAssigned
                     ? 'bg-[#FFC107]/10 border-[#FFC107]/50'
                     : m.status === 'available'
@@ -119,14 +121,14 @@ export const AssignMechanicModal: React.FC<AssignMechanicModalProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     title="WhatsApp mechanic send"
-                    className="p-2 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] text-[#22C55E] hover:text-black border border-[#22C55E]/30 transition-colors"
+                    className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-2 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] text-[#22C55E] hover:text-black border border-[#22C55E]/30 transition-colors"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <MessageCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </a>
                   <button
                     type="button"
                     onClick={() => onAssign(booking.id, m.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                       isAssigned
                         ? 'bg-emerald-500/20 text-emerald-300'
                         : m.status === 'available'
@@ -218,11 +220,12 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
       <form
         onSubmit={handleSubmit}
-        className="bg-[#141417] border border-white/15 rounded-2xl w-full max-w-md p-6 text-white space-y-4 shadow-2xl"
+        className="bg-[#141417] border border-white/15 rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 text-white space-y-4 shadow-2xl animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
       >
+        <div className="sm:hidden w-10 h-1 rounded-full bg-white/20 mx-auto -mt-1 mb-0.5" />
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <h3 className="font-black text-white text-base flex items-center gap-2">
             <Wrench className="w-4 h-4 text-[#FFC107]" />
@@ -231,7 +234,8 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer"
+            aria-label="Close modal"
+            className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -246,7 +250,7 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
               placeholder="e.g. Ramesh Kumar"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+              className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
             />
           </div>
 
@@ -258,17 +262,17 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
               placeholder="e.g. 9845012345"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
+              className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white font-mono focus:outline-none focus:border-[#FFC107]"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-zinc-400 font-semibold mb-1">Assigned Zone</label>
               <select
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+                className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
               >
                 {BENGALURU_ZONES.map((z) => (
                   <option key={z} value={z}>
@@ -283,7 +287,7 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
               <select
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+                className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
               >
                 <option value="2 Years">2 Years</option>
                 <option value="4 Years">4 Years</option>
@@ -299,7 +303,7 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as Mechanic['status'])}
-              className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+              className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
             >
               <option value="available">Available</option>
               <option value="on_job">On Active Job</option>
@@ -315,7 +319,7 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
               type="text"
               value={specialtiesText}
               onChange={(e) => setSpecialtiesText(e.target.value)}
-              className="w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
+              className="min-h-[42px] sm:min-h-0 w-full bg-[#0B0B0D] border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#FFC107]"
             />
           </div>
         </div>
@@ -324,13 +328,13 @@ export const MechanicFormModal: React.FC<MechanicFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-300 cursor-pointer"
+            className="min-h-[42px] sm:min-h-0 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-300 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs transition-colors cursor-pointer"
+            className="min-h-[42px] sm:min-h-0 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black font-black text-xs transition-colors cursor-pointer"
           >
             {editingMechanic ? 'Save Changes' : 'Add Mechanic'}
           </button>
@@ -363,26 +367,29 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white text-zinc-950 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
-        <div className="flex items-start justify-between border-b border-zinc-200 pb-4">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white text-zinc-950 rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl space-y-5 sm:space-y-6 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 mx-auto -mt-1 mb-0.5" />
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
-            <div className="text-xl font-black text-zinc-950 tracking-tight">YES BIKE SERVICE</div>
+            <div className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">YES BIKE SERVICE</div>
             <p className="text-xs text-zinc-600 mt-0.5">
               Quality Bike Care at Your Doorstep · Bengaluru
             </p>
-            <p className="text-xs text-zinc-500 font-mono mt-0.5">
+            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-0.5 break-all">
               {businessSettings.helpline} · GSTIN: {businessSettings.gstin}
             </p>
           </div>
-          <div className="text-right">
+          <div className="sm:text-right flex sm:block items-center justify-between">
             <span className="inline-block px-3 py-1 rounded bg-zinc-950 text-[#FFC107] font-black text-xs font-mono">
               TAX INVOICE
             </span>
-            <div className="font-mono text-xs font-bold text-zinc-800 mt-1.5 tabular-nums">
-              {invoice.invoiceNumber}
+            <div>
+              <div className="font-mono text-xs font-bold text-zinc-800 sm:mt-1.5 tabular-nums">
+                {invoice.invoiceNumber}
+              </div>
+              <div className="text-xs text-zinc-500 font-mono tabular-nums">{invoice.date}</div>
             </div>
-            <div className="text-xs text-zinc-500 font-mono tabular-nums">{invoice.date}</div>
           </div>
         </div>
 
@@ -411,82 +418,82 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           </div>
         </div>
 
-        <table className="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr className="border-b-2 border-zinc-900 text-zinc-900 uppercase text-[10px]">
-              <th className="py-2">Description</th>
-              <th className="py-2 text-center">Qty</th>
-              <th className="py-2 text-right">Unit Price</th>
-              <th className="py-2 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-200">
-            {invoice.items.map((it, idx) => (
-              <tr key={idx}>
-                <td className="py-2.5 font-medium text-zinc-800">{it.description}</td>
-                <td className="py-2.5 text-center font-mono tabular-nums">{it.quantity}</td>
-                <td className="py-2.5 text-right font-mono tabular-nums">
-                  ₹{it.unitPrice.toLocaleString('en-IN')}
+        <div className="overflow-x-auto -mx-1 px-1">
+          <table className="w-full min-w-[420px] text-xs text-left border-collapse">
+            <thead>
+              <tr className="border-b-2 border-zinc-900 text-zinc-900 uppercase text-[10px]">
+                <th className="py-2">Description</th>
+                <th className="py-2 text-center">Qty</th>
+                <th className="py-2 text-right">Unit Price</th>
+                <th className="py-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200">
+              {invoice.items.map((it, idx) => (
+                <tr key={idx}>
+                  <td className="py-2.5 font-medium text-zinc-800">{it.description}</td>
+                  <td className="py-2.5 text-center font-mono tabular-nums">{it.quantity}</td>
+                  <td className="py-2.5 text-right font-mono tabular-nums">
+                    ₹{it.unitPrice.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-2.5 text-right font-mono font-bold tabular-nums">
+                    ₹{it.total.toLocaleString('en-IN')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-zinc-900 font-black text-sm">
+                <td colSpan={3} className="py-3 text-right pr-3">
+                  Grand Total
                 </td>
-                <td className="py-2.5 text-right font-mono font-bold tabular-nums">
-                  ₹{it.total.toLocaleString('en-IN')}
+                <td className="py-3 text-right font-mono tabular-nums text-[#FFC107] bg-zinc-950 px-3 rounded">
+                  ₹{invoice.total.toLocaleString('en-IN')}
                 </td>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr className="border-t-2 border-zinc-900 font-black text-sm">
-              <td colSpan={3} className="py-3 text-right pr-3">
-                Grand Total
-              </td>
-              <td className="py-3 text-right font-mono tabular-nums text-[#FFC107] bg-zinc-950 px-3 rounded">
-                ₹{invoice.total.toLocaleString('en-IN')}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+            </tfoot>
+          </table>
+        </div>
 
         <div className="text-[11px] text-zinc-500 border-t border-zinc-200 pt-3 space-y-1">
           <p>• 30-Day Doorstep Service Guarantee included on all workmanship.</p>
           <p>• Computer-generated digital tax invoice; no physical signature required.</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <Printer className="w-4 h-4 text-[#FFC107]" />
-              <span>Print</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onTogglePaid(invoice)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                invoice.paymentStatus === 'Paid'
-                  ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{invoice.paymentStatus === 'Paid' ? 'Mark Unpaid' : 'Mark as Paid'}</span>
-            </button>
-            <a
-              href={waReceiptUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Send on WhatsApp</span>
-            </a>
-          </div>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <Printer className="w-4 h-4 text-[#FFC107]" />
+            <span>Print</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onTogglePaid(invoice)}
+            className={`min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              invoice.paymentStatus === 'Paid'
+                ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{invoice.paymentStatus === 'Paid' ? 'Mark Unpaid' : 'Mark as Paid'}</span>
+          </button>
+          <a
+            href={waReceiptUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Send on WhatsApp</span>
+          </a>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-xs font-bold text-zinc-900 cursor-pointer"
+            className="col-span-2 sm:col-span-1 sm:ml-auto min-h-[42px] sm:min-h-0 px-4 py-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-xs font-bold text-zinc-900 cursor-pointer"
           >
             Close
           </button>
@@ -560,18 +567,19 @@ export const JobCardModal: React.FC<JobCardModalProps> = ({
   const checkedCount = draft.checklist.filter((c) => c.checked).length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white text-zinc-950 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
-        <div className="flex items-start justify-between border-b border-zinc-200 pb-4">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white text-zinc-950 rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[92vh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl space-y-5 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 mx-auto -mt-1 mb-0.5" />
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-zinc-200 pb-4">
           <div>
-            <div className="text-lg sm:text-xl font-black text-zinc-950">
+            <div className="text-base sm:text-xl font-black text-zinc-950">
               YES BIKE SERVICE — 12-POINT JOB CARD
             </div>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Click any item to toggle completion or click the status tag to cycle inspection condition.
+              Tap any item to toggle completion or status tag to cycle inspection condition.
             </p>
           </div>
-          <div className="text-right font-mono text-xs tabular-nums">
+          <div className="sm:text-right font-mono text-xs tabular-nums flex sm:block items-center justify-between">
             <span className="font-bold text-zinc-950">{draft.jobCardNumber}</span>
             <div className="text-zinc-500">{draft.date}</div>
           </div>
@@ -594,7 +602,7 @@ export const JobCardModal: React.FC<JobCardModalProps> = ({
                   setDraft({ ...draft, odometerReading: e.target.value });
                   setSavedFlag(false);
                 }}
-                className="flex-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs font-mono text-zinc-900"
+                className="flex-1 min-h-[38px] sm:min-h-0 bg-white border border-zinc-300 rounded px-2 py-1 text-xs font-mono text-zinc-900"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -606,7 +614,7 @@ export const JobCardModal: React.FC<JobCardModalProps> = ({
                   setDraft({ ...draft, fuelLevel: e.target.value });
                   setSavedFlag(false);
                 }}
-                className="flex-1 bg-white border border-zinc-300 rounded px-2 py-1 text-xs text-zinc-900"
+                className="flex-1 min-h-[38px] sm:min-h-0 bg-white border border-zinc-300 rounded px-2 py-1 text-xs text-zinc-900"
               />
             </div>
             <label className="inline-flex items-center gap-2 pt-1 cursor-pointer font-semibold text-zinc-800">
@@ -695,29 +703,27 @@ export const JobCardModal: React.FC<JobCardModalProps> = ({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-400 text-black text-xs font-black transition-colors cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>{savedFlag ? 'Saved' : 'Save Changes'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <Printer className="w-4 h-4 text-[#FFC107]" />
-              <span>Print</span>
-            </button>
-          </div>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200">
+          <button
+            type="button"
+            onClick={handleSave}
+            className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-[#FFC107] hover:bg-amber-400 text-black text-xs font-black transition-colors cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{savedFlag ? 'Saved' : 'Save Changes'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <Printer className="w-4 h-4 text-[#FFC107]" />
+            <span>Print</span>
+          </button>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-xs font-bold text-zinc-900 cursor-pointer"
+            className="col-span-2 sm:col-span-1 sm:ml-auto min-h-[42px] sm:min-h-0 px-4 py-2 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-xs font-bold text-zinc-900 cursor-pointer"
           >
             Close
           </button>
