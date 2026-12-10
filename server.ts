@@ -17,8 +17,34 @@ if (!fs.existsSync(DATA_DIR)) {
 
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 if (!fs.existsSync(BOOKINGS_FILE)) {
-  fs.writeFileSync(BOOKINGS_FILE, JSON.stringify([], null, 2), 'utf-8');
+  fs.writeFileSync(BOOKINGS_FILE, '[]', 'utf-8');
 }
+
+// Fast in-memory bookings cache with serialized async disk flush for <1ms API latency
+let cachedBookingsList: any[] | null = null;
+let diskWriteChain: Promise<void> = Promise.resolve();
+
+const readBookingsStore = (): any[] => {
+  if (cachedBookingsList) return cachedBookingsList;
+  try {
+    const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw || '[]');
+    cachedBookingsList = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    cachedBookingsList = [];
+  }
+  return cachedBookingsList;
+};
+
+const writeBookingsStore = (nextList: any[]) => {
+  cachedBookingsList = nextList;
+  const serialized = JSON.stringify(nextList);
+  diskWriteChain = diskWriteChain
+    .then(() => fs.promises.writeFile(BOOKINGS_FILE, serialized, 'utf-8'))
+    .catch((err) => {
+      console.warn('[Server Disk DB Notice] Failed to flush bookings:', err);
+    });
+};
 
 async function startServer() {
   const app = express();
@@ -90,8 +116,7 @@ async function startServer() {
   // Persistent Server API: Get all saved bookings
   app.get('/api/bookings', (_req, res) => {
     try {
-      const data = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      return res.json(JSON.parse(data || '[]'));
+      return res.json(readBookingsStore());
     } catch (err: any) {
       return res.status(500).json({ error: 'Failed to read bookings', details: err.message });
     }
@@ -104,12 +129,10 @@ async function startServer() {
       if (!newBooking || !newBooking.id) {
         return res.status(400).json({ error: 'Valid booking object with id is required' });
       }
-      const data = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      const list = JSON.parse(data || '[]');
+      const list = readBookingsStore();
       const isBrandNew = !list.some((b: any) => b.id === newBooking.id);
-      const filtered = list.filter((b: any) => b.id !== newBooking.id);
-      const updated = [newBooking, ...filtered];
-      fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(updated, null, 2), 'utf-8');
+      const updated = [newBooking, ...list.filter((b: any) => b.id !== newBooking.id)];
+      writeBookingsStore(updated);
       if (isBrandNew) {
         broadcastNewBooking(newBooking);
       }
@@ -229,9 +252,7 @@ async function startServer() {
 
   const isBookingEmailAlreadySent = (bookingId: string): boolean => {
     try {
-      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      const list = JSON.parse(raw || '[]');
-      const existing = list.find((b: any) => b.id === bookingId);
+      const existing = readBookingsStore().find((b: any) => b.id === bookingId);
       return existing?.emailStatus === 'sent';
     } catch {
       return false;
@@ -246,8 +267,7 @@ async function startServer() {
     meta: { emailProvider?: string; emailError?: string; emailSentAt?: string } = {}
   ) => {
     try {
-      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      const list = JSON.parse(raw || '[]');
+      const list = readBookingsStore();
       const idx = list.findIndex((b: any) => b.id === bookingId);
       if (idx >= 0) {
         // Never downgrade a booking whose email was already confirmed delivered
@@ -258,8 +278,9 @@ async function startServer() {
         if (emailStatus === 'sent' || emailStatus === 'dispatched_client') {
           delete next.emailError;
         }
-        list[idx] = next;
-        fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(list, null, 2), 'utf-8');
+        const updated = list.slice();
+        updated[idx] = next;
+        writeBookingsStore(updated);
       }
     } catch {
       // Non-fatal disk status update error
@@ -572,26 +593,27 @@ async function startServer() {
         void dispatchEmailInBackground(record, siteOrigin, clientEmailDispatched);
       }
 
-      // Save booking permanently to server database file
+      // Save booking permanently to server store (instant RAM update + async disk flush)
       try {
-        const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-        const list = JSON.parse(raw || '[]');
+        const list = readBookingsStore();
         const existingIdx = list.findIndex((b: any) => b.id === bookingId);
+        let updated: any[];
         if (existingIdx >= 0) {
           isNewServerBooking = false;
           const prev = list[existingIdx];
-          list[existingIdx] = {
+          updated = list.slice();
+          updated[existingIdx] = {
             ...prev,
             ...record,
             // Preserve already-verified sent status if PATCH arrived first
             ...(prev.emailStatus === 'sent' ? { emailStatus: 'sent', emailProvider: prev.emailProvider, emailSentAt: prev.emailSentAt } : {}),
           };
         } else {
-          list.unshift(record);
+          updated = [record, ...list];
         }
-        fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(list, null, 2), 'utf-8');
+        writeBookingsStore(updated);
       } catch (fileErr) {
-        console.warn('[Server Disk DB Notice] Failed to save booking to disk:', fileErr);
+        console.warn('[Server Disk DB Notice] Failed to save booking:', fileErr);
       }
 
       // Immediately push real-time SSE alert to any open Admin Panel tabs (including background tabs)
@@ -632,9 +654,7 @@ async function startServer() {
     try {
       const bookingId = cleanField(req.params?.id, 40);
       if (!bookingId) return res.status(400).json({ error: 'Booking ID is required' });
-      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      const list = JSON.parse(raw || '[]');
-      const existing = list.find((b: any) => b.id === bookingId);
+      const existing = readBookingsStore().find((b: any) => b.id === bookingId);
       if (!existing) return res.status(404).json({ error: 'Booking not found' });
 
       const siteOrigin = cleanField(req.headers.origin, 200) || cleanField(process.env.APP_URL, 200) || 'https://yesbikeservice.in';
@@ -686,8 +706,7 @@ async function startServer() {
     if (isFlushingQueue) return;
     isFlushingQueue = true;
     try {
-      const raw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-      const list: any[] = JSON.parse(raw || '[]');
+      const list: any[] = readBookingsStore();
       const now = Date.now();
       const maxAgeMs = 48 * 60 * 60 * 1000;
       const pending = list.filter((b) => {
@@ -721,12 +740,15 @@ async function startServer() {
         );
 
         try {
-          const latestRaw = fs.readFileSync(BOOKINGS_FILE, 'utf-8');
-          const latestList: any[] = JSON.parse(latestRaw || '[]');
+          const latestList = readBookingsStore();
           const idx = latestList.findIndex((item) => item.id === b.id);
           if (idx >= 0 && latestList[idx].emailStatus !== 'sent') {
-            latestList[idx].emailRetryCount = Number(latestList[idx].emailRetryCount || 0) + 1;
-            fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(latestList, null, 2), 'utf-8');
+            const updated = latestList.slice();
+            updated[idx] = {
+              ...updated[idx],
+              emailRetryCount: Number(updated[idx].emailRetryCount || 0) + 1,
+            };
+            writeBookingsStore(updated);
           }
         } catch {
           // Ignore non-fatal counter update error

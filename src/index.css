@@ -162,6 +162,11 @@ footer {
   contain-intrinsic-size: auto 640px;
 }
 
+#booking-form,
+#quick-booking {
+  contain: layout style;
+}
+
 #pricing {
   content-visibility: auto;
   contain-intrinsic-size: auto 1600px;
@@ -246,26 +251,26 @@ footer {
 }
 
 .hero-anim-tagline {
-  animation: hero-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  animation: hero-rise 0.16s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
 .hero-anim-title {
-  animation: hero-lcp-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  animation: hero-lcp-rise 0.18s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
 .hero-anim-city {
-  animation: hero-city-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+  animation: hero-city-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
 }
 
 .hero-anim-underline {
   transform-origin: left center;
-  animation: hero-underline-draw 0.34s cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
+  animation: hero-underline-draw 0.22s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
 }
 
 .hero-anim-banner {
   animation:
-    hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 70ms both,
-    banner-breathe 3.2s ease-in-out 0.45s infinite;
+    hero-rise 0.18s cubic-bezier(0.22, 1, 0.36, 1) 35ms both,
+    banner-breathe 3.2s ease-in-out 0.35s infinite;
 }
 
 .animate-bolt-spark {
@@ -273,7 +278,7 @@ footer {
 }
 
 .hero-anim-subtitle {
-  animation: hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+  animation: hero-rise 0.18s cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -352,10 +357,10 @@ footer {
   }
 }
 
-.qs-card-0 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
-.qs-card-1 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 115ms both; }
-.qs-card-2 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
-.qs-card-3 { animation: qs-card-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) 185ms both; }
+.qs-card-0 { animation: qs-card-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1) 30ms both; }
+.qs-card-1 { animation: qs-card-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1) 55ms both; }
+.qs-card-2 { animation: qs-card-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
+.qs-card-3 { animation: qs-card-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1) 105ms both; }
 
 .qs-selected-glow {
   animation: qs-amber-pulse 2.6s ease-in-out infinite;
@@ -420,7 +425,7 @@ footer {
 }
 
 .bk-card-enter {
-  animation: hero-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
+  animation: hero-rise 0.18s cubic-bezier(0.22, 1, 0.36, 1) 10ms both;
 }
 
 .bk-logo-pulse {
@@ -428,17 +433,17 @@ footer {
 }
 
 .bk-title-enter {
-  animation: bk-slide-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) 55ms both;
+  animation: bk-slide-right 0.16s cubic-bezier(0.22, 1, 0.36, 1) 25ms both;
 }
 
 .bk-sub-enter {
-  animation: bk-slide-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  animation: bk-slide-right 0.16s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
 }
 
 .bk-avail-badge {
   animation:
-    qs-card-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
-    bk-emerald-pulse 2.4s ease-in-out 0.5s infinite;
+    qs-card-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) 60ms both,
+    bk-emerald-pulse 2.4s ease-in-out 0.35s infinite;
 }
 
 .bk-divider-sweep {

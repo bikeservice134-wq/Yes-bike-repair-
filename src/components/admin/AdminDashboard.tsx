@@ -90,6 +90,7 @@ import {
   ExtendedNotificationPermission,
   BOOKING_RINGTONE_FILE,
   URGENT_RINGTONE_FILE,
+  BABY_RINGTONE_FILE,
   detectBookingPriority
 } from '../../services/soundService';
 import {
@@ -2124,6 +2125,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <div className="grid grid-cols-2 gap-1.5">
                     {[
                       { id: 'chime_sequence', name: '3+Voice+2 ★', full: true },
+                      { id: 'baby_ringtone', name: '🎵 Baby Ringtone', full: true },
                       { id: 'two_tone', name: 'Ding-Dong ×2', full: false },
                       { id: 'doorstep', name: 'Classic Bell', full: false },
                       { id: 'arpeggio', name: 'Arpeggio', full: false },
@@ -2183,7 +2185,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                     >
                       Urgent
                     </button>
-                    {ringingIds.length > 0 && (
+                    {(ringingIds.length > 0 || soundConfig.tone === 'baby_ringtone') && (
                       <button
                         type="button"
                         onClick={() => acknowledgeBookingAlert()}
@@ -4382,6 +4384,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       <span>{BOOKING_RINGTONE_FILE}</span>
                       <span>·</span>
                       <span className="text-red-400">{URGENT_RINGTONE_FILE}</span>
+                      <span>·</span>
+                      <span className="text-emerald-400">{BABY_RINGTONE_FILE}</span>
                     </div>
                     <p className="text-xs text-zinc-400 pt-0.5 leading-relaxed">
                       Recommended sequence:{' '}
@@ -4421,6 +4425,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                       id: 'chime_sequence',
                       name: '3 Quick Chimes → Voice → 2 Confirm (Recommended)',
                       desc: 'Three quick chimes, automatic voice announcement, then two confirmation chimes',
+                      full: true
+                    },
+                    {
+                      id: 'baby_ringtone',
+                      name: '🎵 Baby Ringtone (Justin)',
+                      desc: `Plays ${BABY_RINGTONE_FILE} · Custom MP3 booking ringtone`,
                       full: true
                     },
                     {

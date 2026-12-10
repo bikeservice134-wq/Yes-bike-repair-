@@ -20,10 +20,13 @@ import {
   Shuffle,
   ChevronDown,
   ChevronUp,
+  Music,
+  Square,
   X
 } from 'lucide-react';
 import { Booking, Mechanic } from '../../types/admin';
 import {
+  BABY_RINGTONE_FILE,
   BOOKING_CHIME_PROFILES,
   SequencePreviewPhase,
   SoundConfig,
@@ -546,6 +549,55 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                       <span>Play</span>
                     </span>
                   </button>
+                </div>
+
+                {/* Custom MP3 Ringtone: Baby Ringtone */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Custom Ringtone MP3
+                  </div>
+                  <div
+                    className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2.5 transition-all ${
+                      effectiveConfig.tone === 'baby_ringtone'
+                        ? 'bg-[#FFC107]/12 border-[#FFC107]'
+                        : 'bg-[#0B0B0D] border-white/10'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Music className="w-4 h-4 text-[#FFC107] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-bold text-white truncate">
+                          Baby Ringtone (Justin)
+                        </div>
+                        <div className="text-[10.5px] font-mono text-zinc-400 truncate">
+                          {BABY_RINGTONE_FILE}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void soundService.unlockAudio();
+                          onUpdateSoundConfig?.({ enabled: true, tone: 'baby_ringtone' });
+                          soundService.playNewBookingSound('baby_ringtone', false, 'normal');
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFC107] hover:bg-amber-300 text-black text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        <Play className="w-3 h-3 fill-black" />
+                        <span>{effectiveConfig.tone === 'baby_ringtone' ? 'Active · Play' : 'Set & Play'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => soundService.stopRepeatingAlert()}
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#141417] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                        title="Stop ringtone playback"
+                      >
+                        <Square className="w-3 h-3 fill-current" />
+                        <span>Stop</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 

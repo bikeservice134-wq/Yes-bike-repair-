@@ -9,7 +9,13 @@
  * - Persists lastNotifiedBookingId + rolling notified ID history to prevent duplicate alerts.
  */
 
-export type AlertSoundTone = 'chime_sequence' | 'two_tone' | 'doorstep' | 'arpeggio' | 'dispatch';
+export type AlertSoundTone =
+  | 'baby_ringtone'
+  | 'chime_sequence'
+  | 'two_tone'
+  | 'doorstep'
+  | 'arpeggio'
+  | 'dispatch';
 export type VoiceAlertScript = 'recommended' | 'sequence' | 'short' | 'full';
 export type VoiceAlertGender = 'female' | 'male' | 'auto';
 export type SequencePreviewPhase = 'idle' | 'intro' | 'voice' | 'confirm';
@@ -110,6 +116,8 @@ export const BOOKING_RINGTONE_FILE = 'new-booking-alert.mp3';
 export const BOOKING_RINGTONE_URL = '/new-booking-alert.mp3';
 export const URGENT_RINGTONE_FILE = 'urgent-booking-alert.mp3';
 export const URGENT_RINGTONE_URL = '/urgent-booking-alert.mp3';
+export const BABY_RINGTONE_FILE = 'baby_ringtone_justin_38190f3e.mp3';
+export const BABY_RINGTONE_URL = '/assets/aistudio/baby_ringtone_justin_38190f3e.mp3';
 
 const URGENT_KEYWORDS_REGEX =
   /\b(urgent|emergency|breakdown|jump\s*start|puncture|flat\s*tyre|flat\s*tire|tow|towing|stuck|roadside|recovery|battery\s*dead|won'?t\s*start|not\s*starting|asap|immediate)\b/i;
@@ -191,6 +199,7 @@ class SoundService {
   private compressor: DynamicsCompressorNode | null = null;
   private ringtoneAudio: HTMLAudioElement | null = null;
   private urgentRingtoneAudio: HTMLAudioElement | null = null;
+  private babyRingtoneAudio: HTMLAudioElement | null = null;
   private ringtoneUnlocked = false;
   private voiceTimer: number | null = null;
   private confirmTimer: number | null = null;
@@ -326,6 +335,7 @@ class SoundService {
 
   private loadConfig() {
     const validTone = (val: unknown): AlertSoundTone =>
+      val === 'baby_ringtone' ||
       val === 'chime_sequence' ||
       val === 'two_tone' ||
       val === 'doorstep' ||
@@ -811,6 +821,58 @@ class SoundService {
     });
   }
 
+  private getBabyRingtoneAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+    if (!this.babyRingtoneAudio) {
+      const audio = new Audio(BABY_RINGTONE_URL);
+      audio.preload = 'auto';
+      audio.loop = false;
+      this.babyRingtoneAudio = audio;
+    }
+    return this.babyRingtoneAudio;
+  }
+
+  private playBabyRingtone(
+    volume: number,
+    onEnded?: () => void,
+    onFallback?: () => void
+  ) {
+    const audio = this.getBabyRingtoneAudio();
+    if (!audio) {
+      onFallback?.();
+      return;
+    }
+    try {
+      for (const other of [this.ringtoneAudio, this.urgentRingtoneAudio]) {
+        if (other && !other.paused) {
+          other.pause();
+          other.currentTime = 0;
+        }
+      }
+      audio.muted = false;
+      audio.volume = Math.max(0.1, Math.min(1, volume));
+      audio.currentTime = 0;
+      audio.onended = () => {
+        audio.onended = null;
+        onEnded?.();
+      };
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            this.ringtoneUnlocked = true;
+            this.setAudioUnlocked(true);
+          })
+          .catch(() => {
+            audio.onended = null;
+            onFallback?.();
+          });
+      }
+    } catch {
+      onFallback?.();
+    }
+  }
+
   private getRingtoneAudio(priority: BookingAlertPriority = 'normal'): HTMLAudioElement | null {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
     if (priority === 'urgent') {
@@ -842,11 +904,16 @@ class SoundService {
       return;
     }
     try {
-      // Pause the other channel so normal & urgent ringtones never overlap
-      const other = priority === 'urgent' ? this.ringtoneAudio : this.urgentRingtoneAudio;
-      if (other && !other.paused) {
-        other.pause();
-        other.currentTime = 0;
+      // Pause other channels so normal, urgent & baby ringtones never overlap
+      const otherChannels = [
+        priority === 'urgent' ? this.ringtoneAudio : this.urgentRingtoneAudio,
+        this.babyRingtoneAudio
+      ];
+      for (const other of otherChannels) {
+        if (other && !other.paused) {
+          other.pause();
+          other.currentTime = 0;
+        }
       }
       audio.muted = false;
       audio.volume = Math.max(0.1, Math.min(1, volume));
@@ -891,11 +958,15 @@ class SoundService {
       // ignore Web Audio unlock errors
     }
 
-    // Also unlock both HTMLAudioElements during the same user gesture
+    // Also unlock HTMLAudioElements during the same user gesture
     try {
       if (!this.ringtoneUnlocked) {
-        for (const prio of ['normal', 'urgent'] as const) {
-          const audio = this.getRingtoneAudio(prio);
+        const audios: Array<HTMLAudioElement | null> = [
+          this.getRingtoneAudio('normal'),
+          this.getRingtoneAudio('urgent'),
+          this.getBabyRingtoneAudio()
+        ];
+        for (const audio of audios) {
           if (!audio) continue;
           audio.muted = true;
           const p = audio.play();
@@ -1250,6 +1321,24 @@ class SoundService {
         }
       };
 
+      if (selectedTone !== 'baby_ringtone' && this.babyRingtoneAudio && !this.babyRingtoneAudio.paused) {
+        this.babyRingtoneAudio.pause();
+        this.babyRingtoneAudio.currentTime = 0;
+        this.babyRingtoneAudio.onended = null;
+      }
+
+      if (selectedTone === 'baby_ringtone') {
+        if (!this.userInteracted && !toneOverride && !this.ringtoneUnlocked) {
+          this.pendingUnlockReplay = true;
+        }
+        this.clearVoiceAndConfirmTimers();
+        this.playBabyRingtone(masterVol, () => onCycleComplete?.(), () => {
+          playSynthChime();
+          onCycleComplete?.();
+        });
+        return;
+      }
+
       if (selectedTone === 'two_tone' || (priority === 'urgent' && !isSequenceTone)) {
         if (!this.userInteracted && !toneOverride && !this.ringtoneUnlocked) {
           this.pendingUnlockReplay = true;
@@ -1366,15 +1455,18 @@ class SoundService {
 
     const latestBookingId = this.getLatestActiveBookingId();
     const variantIdx = this.getOrAssignBookingVariant(latestBookingId);
-    const speakThisCycle = this.config.voiceAnnounce;
+    const isBabyRingtone = this.config.tone === 'baby_ringtone';
+    const speakThisCycle = !isBabyRingtone && this.config.voiceAnnounce;
     const isFullScript = this.config.voiceScript === 'full';
 
-    // Safety fallback timer in case SpeechSynthesis onend never fires (e.g. background tab throttling)
-    const safetyDelayMs = !speakThisCycle
-      ? REPEAT_INTERVAL_NO_VOICE_MS
-      : isFullScript
-        ? REPEAT_SAFETY_FULL_MS
-        : REPEAT_SAFETY_SHORT_MS;
+    // Safety fallback timer in case SpeechSynthesis/Audio onend never fires (e.g. background tab throttling)
+    const safetyDelayMs = isBabyRingtone
+      ? 31500
+      : !speakThisCycle
+        ? REPEAT_INTERVAL_NO_VOICE_MS
+        : isFullScript
+          ? REPEAT_SAFETY_FULL_MS
+          : REPEAT_SAFETY_SHORT_MS;
     this.scheduleNextRepeat(sessionId, safetyDelayMs);
 
     this.playNewBookingSound(
@@ -1384,11 +1476,13 @@ class SoundService {
       () => {
         if (sessionId !== this.repeatSessionId) return;
         if (!this.config.enabled || this.activeRingingIds.size === 0) return;
-        const pauseMs = !speakThisCycle
-          ? REPEAT_INTERVAL_NO_VOICE_MS
-          : isFullScript
-            ? REPEAT_PAUSE_FULL_VOICE_MS
-            : REPEAT_PAUSE_SHORT_VOICE_MS;
+        const pauseMs = isBabyRingtone
+          ? 1800
+          : !speakThisCycle
+            ? REPEAT_INTERVAL_NO_VOICE_MS
+            : isFullScript
+              ? REPEAT_PAUSE_FULL_VOICE_MS
+              : REPEAT_PAUSE_SHORT_VOICE_MS;
         this.scheduleNextRepeat(sessionId, pauseMs);
       },
       variantIdx
@@ -1459,9 +1553,10 @@ class SoundService {
         this.repeatBgTimerId = null;
       }
       this.clearVoiceAndConfirmTimers();
-      for (const audio of [this.ringtoneAudio, this.urgentRingtoneAudio]) {
+      for (const audio of [this.ringtoneAudio, this.urgentRingtoneAudio, this.babyRingtoneAudio]) {
         try {
           if (audio) {
+            audio.onended = null;
             audio.pause();
             audio.currentTime = 0;
           }

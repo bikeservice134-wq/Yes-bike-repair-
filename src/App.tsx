@@ -5,15 +5,15 @@ import {
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
-const engineOilIcon = '/assets/aistudio/IMG_449364e6-4742-4a05-9463-0b01c9e7fdd8_2c1673f4.webp';
-const jumpStartIcon = '/assets/aistudio/file_00000000281c821186526cae44ca553a_694f9c56.png';
-const punctureRepairIcon = '/assets/aistudio/cartoon-style-tire-illustration-orange-rim-blue-spokes-automotive-designs-401108411_5899f361.jpg';
+import engineOilIcon from './assets/images/engine_oil_opt.webp';
+import jumpStartIcon from './assets/images/jump_start_opt.webp';
+import punctureRepairIcon from './assets/images/puncture_repair_opt.webp';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
 
-// Reusable FadeIn Component
+// Reusable FadeIn Component (snappy transition & generous rootMargin for fast scrolling)
 export const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode, delay?: number }) => {
   const [isVisible, setIsVisible] = useState(false);
   const domRef = React.useRef<HTMLDivElement>(null);
@@ -23,21 +23,19 @@ export const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode, del
       return;
     }
     const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      });
-    }, { rootMargin: '80px 0px' });
+      if (entries.some(entry => entry.isIntersecting)) {
+        setIsVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '160px 0px' });
     if (domRef.current) observer.observe(domRef.current);
     return () => observer.disconnect();
   }, []);
   return (
     <div 
       ref={domRef} 
-      className={`transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`} 
-      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-250 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`} 
+      style={delay ? { transitionDelay: `${Math.min(delay, 120)}ms` } : undefined}
     >
       {children}
     </div>
@@ -165,46 +163,66 @@ const BENGALURU_LOCALITY_COORDS: Array<{ name: string; lat: number; lng: number 
   { name: "Basavanagudi", lat: 12.9406, lng: 77.5738 }
 ];
 
-// India Standard Time (IST - Asia/Kolkata) Helpers
-export const getTodayIST = (): string => {
+// India Standard Time (IST - Asia/Kolkata) Helpers (cached formatters avoid re-creating Intl instances on every render)
+const istDateFormatter = (() => {
   try {
     return new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Kolkata',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
-    }).format(new Date());
+    });
   } catch {
-    return new Date().toISOString().split('T')[0];
+    return null;
   }
-};
+})();
 
-export const getCurrentISTTime = (): string => {
+const istTime12Formatter = (() => {
   try {
-    const timeStr = new Intl.DateTimeFormat('en-IN', {
+    return new Intl.DateTimeFormat('en-IN', {
       timeZone: 'Asia/Kolkata',
       hour: '2-digit',
       minute: '2-digit',
       hour12: true
-    }).format(new Date());
-    return `${timeStr} IST`;
+    });
   } catch {
-    return `${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} IST`;
+    return null;
   }
-};
+})();
 
-export const getCurrentTimeHHMM = (): string => {
+const istTime24Formatter = (() => {
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Kolkata',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
-    }).format(new Date());
+    });
   } catch {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return null;
   }
+})();
+
+export const getTodayIST = (): string => {
+  try {
+    if (istDateFormatter) return istDateFormatter.format(new Date());
+  } catch {}
+  return new Date().toISOString().split('T')[0];
+};
+
+export const getCurrentISTTime = (): string => {
+  try {
+    if (istTime12Formatter) return `${istTime12Formatter.format(new Date())} IST`;
+  } catch {}
+  return `${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} IST`;
+};
+
+export const getCurrentTimeHHMM = (): string => {
+  try {
+    if (istTime24Formatter) return istTime24Formatter.format(new Date());
+  } catch {}
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
 export const formatTime12Hour = (hhmm: string): string => {
@@ -308,6 +326,17 @@ const loadServiceDetails = async (): Promise<ServiceDetailsMap> => {
   const mod = await import('./data/serviceDetails');
   cachedServiceDetails = mod.SERVICE_DETAILS_DATA;
   return cachedServiceDetails;
+};
+
+let persistenceModulePromise: Promise<typeof import('./services/persistenceService')> | null = null;
+const prefetchPersistence = () => {
+  if (!persistenceModulePromise) {
+    persistenceModulePromise = import('./services/persistenceService').catch((err) => {
+      persistenceModulePromise = null;
+      throw err;
+    });
+  }
+  return persistenceModulePromise;
 };
 
 const Toast = ({ message, onClose }: { message: string, onClose: () => void }) => {
@@ -504,23 +533,35 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const [gpsDetected, setGpsDetected] = useState(false);
+  const lastGpsAreaRef = React.useRef<{ area: string; ts: number } | null>(null);
+  const gpsResetTimerRef = React.useRef<number | null>(null);
 
   const handleGpsAutoDetect = () => {
     if (isDetectingLocation) return;
-    setIsDetectingLocation(true);
-    setGpsDetected(false);
 
-    const applyArea = (areaName: string) => {
+    const applyArea = (areaName: string, cacheResult = true) => {
       const clean = areaName.replace(/,\s*(Bengaluru|Bangalore).*$/i, '').trim() || activeLocation || 'Indiranagar';
       setLocationSearch(`${clean}, Bengaluru`);
       setActiveLocation(clean);
       setIsDetectingLocation(false);
       setGpsDetected(true);
-      window.setTimeout(() => setGpsDetected(false), 2200);
+      if (cacheResult) {
+        lastGpsAreaRef.current = { area: clean, ts: Date.now() };
+      }
+      if (gpsResetTimerRef.current) window.clearTimeout(gpsResetTimerRef.current);
+      gpsResetTimerRef.current = window.setTimeout(() => setGpsDetected(false), 1800);
     };
 
+    // Instant 0ms return if GPS was already resolved in the last 2 minutes
+    if (lastGpsAreaRef.current && Date.now() - lastGpsAreaRef.current.ts < 120000) {
+      applyArea(lastGpsAreaRef.current.area, false);
+      return;
+    }
+
+    setIsDetectingLocation(true);
+    setGpsDetected(false);
+
     const getNearestBengaluruHub = (lat: number, lng: number): string | null => {
-      // Only match hubs if coordinates are reasonably inside Bengaluru metro area
       if (lat < 12.65 || lat > 13.30 || lng < 77.30 || lng > 77.90) return null;
       let nearest = BENGALURU_LOCALITY_COORDS[0];
       let minDist = Number.POSITIVE_INFINITY;
@@ -545,9 +586,16 @@ export default function App() {
       async (position) => {
         const { latitude, longitude } = position.coords;
         const nearestHub = getNearestBengaluruHub(latitude, longitude);
+
+        // Instant zero-wait fill from local Bengaluru hub coordinates
+        if (nearestHub) {
+          applyArea(nearestHub);
+        }
+
+        // Silent background reverse-geocode refinement (never blocks the UI when nearestHub matched)
         try {
           const controller = new AbortController();
-          const timer = window.setTimeout(() => controller.abort(), 2800);
+          const timer = window.setTimeout(() => controller.abort(), 1800);
           const res = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16`,
             { signal: controller.signal, headers: { 'Accept-Language': 'en' } }
@@ -569,14 +617,17 @@ export default function App() {
             }
           }
         } catch {
-          // Fall back silently to nearest Bengaluru hub coordinates
+          // Nearest Bengaluru hub already applied cleanly
         }
-        applyArea(nearestHub || activeLocation || 'Indiranagar');
+
+        if (!nearestHub) {
+          applyArea(activeLocation || 'Indiranagar');
+        }
       },
       () => {
-        applyArea(activeLocation || 'Indiranagar');
+        applyArea(activeLocation || 'Indiranagar', false);
       },
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 2200, maximumAge: 300000 }
     );
   };
 
@@ -957,74 +1008,76 @@ Sit back and relax. We've got your bike covered!`;
       runBrowserFormSubmitFallback();
     }
 
-    // 3. Automatically copy confirmation text to clipboard
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(message).catch(() => {});
-      }
-    } catch {
-      // Ignore clipboard errors
-    }
-
-    // 4. Automatically save booking into Admin Dashboard store
-    try {
-      const savedBookings = localStorage.getItem('yesbike_admin_bookings');
-      const list = savedBookings ? JSON.parse(savedBookings) : [];
-      const priceMatch = details.service.replace(/,/g, '').match(/₹\s*(\d+)/);
-      const serviceAmount = priceMatch ? parseInt(priceMatch[1], 10) : 699;
-      const newBookingRecord = {
-        id: details.bookingId,
-        customerName: details.fullName,
-        phone: formattedPhone,
-        location: details.location,
-        addressDetails: `${details.location}, Bengaluru`,
-        googleMapsUrl: `https://maps.google.com/?q=${encodeURIComponent(details.location + ' Bengaluru')}`,
-        vehicleType: (details.vehicle === 'Scooter' ? 'Scooter' : 'Bike'),
-        brand: details.brand,
-        model: details.model,
-        serviceType: details.service,
-        date: details.date,
-        time: details.time,
-        amount: serviceAmount,
-        advancePaid: 0,
-        remainingBalance: serviceAmount,
-        paymentMethod: 'UPI / GPay',
-        paymentStatus: 'Unpaid',
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        isNew: true,
-        history: [
-          {
-            timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-            status: 'pending',
-            note: 'Customer submitted doorstep booking',
-            updatedBy: 'Storefront Portal'
-          }
-        ]
-      };
-      const updatedList = [newBookingRecord, ...list.filter((b: any) => b.id !== details.bookingId)];
-      localStorage.setItem('yesbike_admin_bookings', JSON.stringify(updatedList));
-      window.dispatchEvent(new Event('storage'));
-      window.dispatchEvent(new CustomEvent('yesbike_new_booking', { detail: newBookingRecord }));
+    // 3. Copy confirmation text & persist booking asynchronously so submit button & WhatsApp open with zero lag
+    queueMicrotask(() => {
       try {
-        if (typeof BroadcastChannel !== 'undefined') {
-          const ch = new BroadcastChannel('yesbike_bookings');
-          ch.postMessage({ type: 'booking:created', booking: newBookingRecord });
-          ch.close();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(message).catch(() => {});
         }
       } catch {
-        // Ignore BroadcastChannel errors
+        // Ignore clipboard errors
       }
 
-      // Persist permanently into Firestore database (dynamically loaded to keep initial JS slim)
-      import('./services/persistenceService')
-        .then(({ saveBookingPermanently }) => saveBookingPermanently(newBookingRecord as any))
-        .catch((err) => {
-          console.warn('[Firestore] Booking persist notice:', err);
-        });
-    } catch {
-      // Ignore storage errors
-    }
+      try {
+        const savedBookings = localStorage.getItem('yesbike_admin_bookings');
+        const list = savedBookings ? JSON.parse(savedBookings) : [];
+        const priceMatch = details.service.replace(/,/g, '').match(/₹\s*(\d+)/);
+        const serviceAmount = priceMatch ? parseInt(priceMatch[1], 10) : 699;
+        const nowIso = new Date().toISOString();
+        const newBookingRecord = {
+          id: details.bookingId,
+          customerName: details.fullName,
+          phone: formattedPhone,
+          location: details.location,
+          addressDetails: `${details.location}, Bengaluru`,
+          googleMapsUrl: `https://maps.google.com/?q=${encodeURIComponent(details.location + ' Bengaluru')}`,
+          vehicleType: (details.vehicle === 'Scooter' ? 'Scooter' : 'Bike'),
+          brand: details.brand,
+          model: details.model,
+          serviceType: details.service,
+          date: details.date,
+          time: details.time,
+          amount: serviceAmount,
+          advancePaid: 0,
+          remainingBalance: serviceAmount,
+          paymentMethod: 'UPI / GPay',
+          paymentStatus: 'Unpaid',
+          status: 'pending',
+          createdAt: nowIso,
+          isNew: true,
+          history: [
+            {
+              timestamp: nowIso.replace('T', ' ').substring(0, 16),
+              status: 'pending',
+              note: 'Customer submitted doorstep booking',
+              updatedBy: 'Storefront Portal'
+            }
+          ]
+        };
+        const updatedList = [newBookingRecord, ...list.filter((b: any) => b.id !== details.bookingId)];
+        localStorage.setItem('yesbike_admin_bookings', JSON.stringify(updatedList));
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new CustomEvent('yesbike_new_booking', { detail: newBookingRecord }));
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const ch = new BroadcastChannel('yesbike_bookings');
+            ch.postMessage({ type: 'booking:created', booking: newBookingRecord });
+            ch.close();
+          }
+        } catch {
+          // Ignore BroadcastChannel errors
+        }
+
+        // Persist permanently into Firestore database (uses pre-warmed dynamic module)
+        prefetchPersistence()
+          .then(({ saveBookingPermanently }) => saveBookingPermanently(newBookingRecord as any))
+          .catch((err) => {
+            console.warn('[Firestore] Booking persist notice:', err);
+          });
+      } catch {
+        // Ignore storage errors
+      }
+    });
   };
 
   const getHeroBookingData = () => {
@@ -1119,7 +1172,6 @@ Sit back and relax. We've got your bike covered!`;
     const bookingData = getHeroBookingData();
 
     setIsSubmitting(true);
-    fireLeadConversion();
 
     // Queue background email & persist booking BEFORE switching to WhatsApp so mobile browsers never drop it
     dispatchBookingAutomatically(bookingData.message, {
@@ -1142,7 +1194,7 @@ Sit back and relax. We've got your bike covered!`;
     } catch {}
 
     setHeroSuccess(true);
-    setTimeout(() => setIsSubmitting(false), 500);
+    setTimeout(() => setIsSubmitting(false), 220);
   };
 
   const handleBookService = (e: React.FormEvent<HTMLFormElement>) => {
@@ -1167,7 +1219,6 @@ Sit back and relax. We've got your bike covered!`;
     }
 
     setIsSubmitting(true);
-    fireLeadConversion();
 
     const bookingData = getHeroBookingData();
 
@@ -1192,7 +1243,7 @@ Sit back and relax. We've got your bike covered!`;
     } catch {}
 
     setHeroSuccess(true);
-    setTimeout(() => setIsSubmitting(false), 500);
+    setTimeout(() => setIsSubmitting(false), 220);
   };
   
   useEffect(() => {
@@ -1710,7 +1761,7 @@ Sit back and relax. We've got your bike covered!`;
                       </div>
                     </div>
 
-                        <form className="space-y-1.5 relative z-10" onSubmit={handleBookService}>
+                        <form className="space-y-1.5 relative z-10" onFocusCapture={() => { void prefetchPersistence(); }} onSubmit={handleBookService}>
                           {/* Vehicle Type Switch */}
                           <div className="flex p-0.5 bg-gray-100 dark:bg-zinc-800/90 rounded-lg border border-gray-200/80 dark:border-zinc-700/60">
                             <button
@@ -3717,7 +3768,7 @@ Sit back and relax. We've got your bike covered!`;
               </div>
             </div>
 
-            <form className="space-y-1.5 relative z-10" onSubmit={handleBookService}>
+            <form className="space-y-1.5 relative z-10" onFocusCapture={() => { void prefetchPersistence(); }} onSubmit={handleBookService}>
               {/* Vehicle Type Switch + Quick Area Chips */}
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex p-0.5 bg-gray-100 dark:bg-zinc-800/90 rounded-lg border border-gray-200/80 dark:border-zinc-700/60 w-full sm:w-40">
@@ -4550,7 +4601,7 @@ Sit back and relax. We've got your bike covered!`;
 
               setHeroSuccess(true);
               setIsPackageModalOpen(false);
-            }} className="p-2.5 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 space-y-1.5 overflow-y-auto">
+            }} onFocusCapture={() => { void prefetchPersistence(); }} className="p-2.5 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 space-y-1.5 overflow-y-auto">
               
               <div className="flex bg-gray-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-gray-200 dark:border-zinc-800">
                 <label className="flex-1 text-center cursor-pointer">
