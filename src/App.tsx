@@ -140,6 +140,31 @@ const POPULAR_BENGALURU_AREAS = [
   "BTM Layout"
 ];
 
+const BENGALURU_LOCALITY_COORDS: Array<{ name: string; lat: number; lng: number }> = [
+  { name: "Indiranagar", lat: 12.9784, lng: 77.6408 },
+  { name: "Koramangala", lat: 12.9352, lng: 77.6245 },
+  { name: "HSR Layout", lat: 12.9121, lng: 77.6446 },
+  { name: "Whitefield", lat: 12.9698, lng: 77.7500 },
+  { name: "Jayanagar", lat: 12.9308, lng: 77.5838 },
+  { name: "Electronic City", lat: 12.8452, lng: 77.6602 },
+  { name: "Marathahalli", lat: 12.9592, lng: 77.6974 },
+  { name: "BTM Layout", lat: 12.9166, lng: 77.6101 },
+  { name: "JP Nagar", lat: 12.9063, lng: 77.5857 },
+  { name: "Bellandur", lat: 12.9279, lng: 77.6762 },
+  { name: "Sarjapur Road", lat: 12.9089, lng: 77.6972 },
+  { name: "Hebbal", lat: 13.0354, lng: 77.5988 },
+  { name: "Yelahanka", lat: 13.1007, lng: 77.5963 },
+  { name: "Malleshwaram", lat: 13.0055, lng: 77.5692 },
+  { name: "Rajajinagar", lat: 12.9982, lng: 77.5530 },
+  { name: "Banashankari", lat: 12.9255, lng: 77.5468 },
+  { name: "MG Road", lat: 12.9756, lng: 77.6066 },
+  { name: "Frazer Town", lat: 12.9981, lng: 77.6130 },
+  { name: "KR Puram", lat: 13.0075, lng: 77.6959 },
+  { name: "Bannerghatta Road", lat: 12.8886, lng: 77.5973 },
+  { name: "Kalyan Nagar", lat: 13.0280, lng: 77.6409 },
+  { name: "Basavanagudi", lat: 12.9406, lng: 77.5738 }
+];
+
 // India Standard Time (IST - Asia/Kolkata) Helpers
 export const getTodayIST = (): string => {
   try {
@@ -478,6 +503,82 @@ export default function App() {
   const [modalWatchTime, setModalWatchTime] = useState(() => getCurrentTimeHHMM());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [gpsDetected, setGpsDetected] = useState(false);
+
+  const handleGpsAutoDetect = () => {
+    if (isDetectingLocation) return;
+    setIsDetectingLocation(true);
+    setGpsDetected(false);
+
+    const applyArea = (areaName: string) => {
+      const clean = areaName.replace(/,\s*(Bengaluru|Bangalore).*$/i, '').trim() || activeLocation || 'Indiranagar';
+      setLocationSearch(`${clean}, Bengaluru`);
+      setActiveLocation(clean);
+      setIsDetectingLocation(false);
+      setGpsDetected(true);
+      window.setTimeout(() => setGpsDetected(false), 2200);
+    };
+
+    const getNearestBengaluruHub = (lat: number, lng: number): string | null => {
+      // Only match hubs if coordinates are reasonably inside Bengaluru metro area
+      if (lat < 12.65 || lat > 13.30 || lng < 77.30 || lng > 77.90) return null;
+      let nearest = BENGALURU_LOCALITY_COORDS[0];
+      let minDist = Number.POSITIVE_INFINITY;
+      for (const hub of BENGALURU_LOCALITY_COORDS) {
+        const dLat = lat - hub.lat;
+        const dLng = lng - hub.lng;
+        const dist = dLat * dLat + dLng * dLng;
+        if (dist < minDist) {
+          minDist = dist;
+          nearest = hub;
+        }
+      }
+      return nearest.name;
+    };
+
+    if (!navigator.geolocation) {
+      applyArea(activeLocation || 'Indiranagar');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const nearestHub = getNearestBengaluruHub(latitude, longitude);
+        try {
+          const controller = new AbortController();
+          const timer = window.setTimeout(() => controller.abort(), 2800);
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16`,
+            { signal: controller.signal, headers: { 'Accept-Language': 'en' } }
+          );
+          window.clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data?.address || {};
+            const locality =
+              addr.suburb ||
+              addr.neighbourhood ||
+              addr.city_district ||
+              addr.town ||
+              addr.village ||
+              addr.road;
+            if (locality && typeof locality === 'string' && !/bengaluru|bangalore/i.test(locality)) {
+              applyArea(locality);
+              return;
+            }
+          }
+        } catch {
+          // Fall back silently to nearest Bengaluru hub coordinates
+        }
+        applyArea(nearestHub || activeLocation || 'Indiranagar');
+      },
+      () => {
+        applyArea(activeLocation || 'Indiranagar');
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+    );
+  };
 
   // SEO Deep-Linking & Dynamic Title for Bengaluru Local Search Intent (?area=, ?brand=, ?service=, ?q=)
   useEffect(() => {
@@ -1575,28 +1676,28 @@ Sit back and relax. We've got your bike covered!`;
 
                   {/* Right Column: Small Compact Sticky Booking Form Card */}
                   <div className="md:col-span-5 w-full flex justify-center md:justify-end mt-1 sm:mt-2 md:-mt-8 lg:-mt-12 xl:-mt-14">
-                    <div id="booking-form" className="w-full max-w-[310px] sm:max-w-[324px] lg:max-w-[336px] md:sticky md:top-13 lg:top-15 relative z-20 text-left">
+                    <div id="booking-form" className="w-full max-w-[300px] sm:max-w-[316px] lg:max-w-[328px] md:sticky md:top-13 lg:top-15 relative z-20 text-left">
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 via-amber-500/10 to-yellow-600/10 blur-xl rounded-2xl pointer-events-none opacity-40"></div>
 
                   <div className="bk-card-enter bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-xl sm:rounded-2xl p-2.5 sm:p-3 shadow-xl border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
                     {/* Small Compact Card Header */}
-                    <div className="relative flex flex-wrap items-center justify-between gap-1.5 pb-1 mb-1.5 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
+                    <div className="relative flex items-center justify-between gap-1.5 pb-1.5 mb-1.5 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
                       <span
                         aria-hidden="true"
                         className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
                       ></span>
-                      <div className="flex items-center gap-1.5 flex-1 min-w-[170px]">
-                        <YesBikeLogo priority={true} size={22} className="bk-logo-pulse w-5.5 h-5.5 shrink-0" />
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <YesBikeLogo priority={true} size={20} className="bk-logo-pulse w-5 h-5 shrink-0" />
                         <div className="min-w-0">
-                          <h2 className="bk-title-enter text-[10px] sm:text-[10.5px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                          <h2 className="bk-title-enter text-[9.5px] sm:text-[10px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                             Quick Book in Seconds. We Come to You.
                           </h2>
-                          <p className="bk-sub-enter text-[8px] sm:text-[8.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                          <p className="bk-sub-enter text-[7.5px] sm:text-[8px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
                             Trusted Bike &amp; Scooter Service Across Bengaluru.
                           </p>
                         </div>
                       </div>
-                      <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[7.5px] sm:text-[8px] font-bold shrink-0 whitespace-nowrap leading-none">
+                      <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[7px] sm:text-[7.5px] font-bold shrink-0 whitespace-nowrap leading-none">
                         <span
                           aria-hidden="true"
                           className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 dark:via-emerald-300/20 to-transparent animate-badge-shimmer pointer-events-none"
@@ -1647,18 +1748,26 @@ Sit back and relax. We've got your bike covered!`;
                                 name="name" 
                                 aria-label="Your Name"
                                 required 
+                                autoCapitalize="words"
                                 value={heroName} 
                                 onChange={(e) => setHeroName(e.target.value)} 
                                 placeholder="Your Name" 
                                 autoComplete="name" 
-                                className="w-full h-9 sm:h-8 pl-6.5 pr-2 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all" 
+                                className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                                  heroName.trim().length >= 2 ? 'pr-6 ring-emerald-500/40' : 'pr-2'
+                                }`}
                               />
+                              {heroName.trim().length >= 2 && (
+                                <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                                </div>
+                              )}
                             </div>
                             
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none">
-                                <span className="flex items-center gap-0.5 text-[9px] font-bold text-gray-600 dark:text-zinc-300 pr-1 border-r border-gray-200 dark:border-zinc-700">
-                                  <span className="text-[9px]" role="img" aria-label="India">🇮🇳</span>
+                                <span className="flex items-center gap-0.5 text-[10px] font-bold text-gray-700 dark:text-zinc-200 pr-1.5 border-r border-gray-200 dark:border-zinc-700">
+                                  <span className="text-[10px]" role="img" aria-label="India">🇮🇳</span>
                                   <span>+91</span>
                                 </span>
                               </div>
@@ -1673,10 +1782,10 @@ Sit back and relax. We've got your bike covered!`;
                                 maxLength={10}
                                 value={heroPhone}
                                 onChange={(e) => setHeroPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                placeholder="Phone" 
-                                className={`w-full h-9 sm:h-8 pl-[42px] py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400 tracking-wide transition-all ${
-                                  heroPhone.length === 10 ? 'pr-6 ring-emerald-500/50' : 'pr-2'
-                                }`}
+                                placeholder="10-digit no." 
+                                className={`input-compact-sm w-full h-8.5 sm:h-8 pl-[50px] py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold tabular-nums placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                                  heroPhone.length > 0 ? 'pr-6' : 'pr-2'
+                                } ${heroPhone.length === 10 ? 'ring-emerald-500/50' : ''}`}
                               />
                               {heroPhone.length === 10 && (
                                 <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
@@ -1685,7 +1794,7 @@ Sit back and relax. We've got your bike covered!`;
                               )}
                               {heroPhone.length > 0 && heroPhone.length < 10 && (
                                 <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                                  <span className="text-[8.5px] font-bold text-amber-500">
+                                  <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                                     {10 - heroPhone.length}
                                   </span>
                                 </div>
@@ -1701,16 +1810,16 @@ Sit back and relax. We've got your bike covered!`;
                               </div>
                               <select 
                                 name="brand" 
-                                aria-label="Select Brand"
+                                aria-label="Select Your Brand"
                                 required 
                                 value={heroBrand} 
                                 onChange={(e) => {
                                   setHeroBrand(e.target.value);
                                   setHeroModel("");
                                 }} 
-                                className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs leading-tight font-medium appearance-none cursor-pointer truncate transition-all"
+                                className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer truncate transition-all"
                               >
-                                <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Brand</option>
+                                <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Select Your Brand</option>
                                 {Object.keys(MODELS_BY_BRAND).map(brand => (
                                   <option key={brand} value={brand} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">{brand}</option>
                                 ))}
@@ -1726,14 +1835,14 @@ Sit back and relax. We've got your bike covered!`;
                               </div>
                               <select 
                                 name="model" 
-                                aria-label="Select Model"
+                                aria-label="Select Your Model"
                                 required 
                                 value={heroModel} 
                                 onChange={(e) => setHeroModel(e.target.value)} 
-                                className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all" 
+                                className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all" 
                                 disabled={!heroBrand}
                               >
-                                <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Model</option>
+                                <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Select Your Model</option>
                                 {heroBrand && MODELS_BY_BRAND[heroBrand]?.map(model => (
                                   <option key={model} value={model} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">{model}</option>
                                 ))}
@@ -1753,39 +1862,55 @@ Sit back and relax. We've got your bike covered!`;
                               <input 
                                 type="text" 
                                 name="location" 
+                                list="bengaluru-areas-list"
                                 aria-label="Enter Your Location in Bengaluru"
                                 required 
                                 placeholder="Location in Bengaluru" 
-                                className="w-full h-9 sm:h-8 pl-6.5 pr-[58px] py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all" 
+                                className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                                  locationSearch ? 'pr-[76px]' : 'pr-[60px]'
+                                }`}
                                 value={locationSearch} 
                                 onChange={(e) => setLocationSearch(e.target.value)} 
                               />
+                              <datalist id="bengaluru-areas-list">
+                                {BENGALURU_LOCALITY_COORDS.map((loc) => (
+                                  <option key={loc.name} value={`${loc.name}, Bengaluru`} />
+                                ))}
+                              </datalist>
+                              {locationSearch && (
+                                <button
+                                  type="button"
+                                  aria-label="Clear location"
+                                  onClick={() => setLocationSearch('')}
+                                  className="absolute right-[54px] top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                                  title="Clear location"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              )}
                               <button
                                 type="button"
+                                disabled={isDetectingLocation}
                                 aria-label="Auto-fill current location using GPS"
-                                onClick={() => {
-                                  setIsDetectingLocation(true);
-                                  if (navigator.geolocation) {
-                                    navigator.geolocation.getCurrentPosition(
-                                      () => {
-                                        setIsDetectingLocation(false);
-                                        setLocationSearch(`${activeLocation}, Bengaluru`);
-                                      },
-                                      () => {
-                                        setIsDetectingLocation(false);
-                                        setLocationSearch(`${activeLocation}, Bengaluru`);
-                                      }
-                                    );
-                                  } else {
-                                    setIsDetectingLocation(false);
-                                    setLocationSearch(`${activeLocation}, Bengaluru`);
-                                  }
-                                }}
-                                className="absolute right-1 top-1 bottom-1 px-2 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[9px] font-bold flex items-center gap-0.5 cursor-pointer transition-colors border border-amber-500/30"
-                                title="Auto-fill locality"
+                                onClick={handleGpsAutoDetect}
+                                className={`absolute right-1 top-1 bottom-1 px-2 rounded text-[9.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-all border ${
+                                  gpsDetected
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                                } disabled:opacity-70`}
+                                title="Detect my current Bengaluru location"
                               >
-                                <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                                <span>GPS</span>
+                                {gpsDetected ? (
+                                  <>
+                                    <Check className="w-2.5 h-2.5" />
+                                    <span>Set</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                                    <span>{isDetectingLocation ? '...' : 'GPS'}</span>
+                                  </>
+                                )}
                               </button>
                             </div>
 
@@ -1795,9 +1920,12 @@ Sit back and relax. We've got your bike covered!`;
                                 <button
                                   key={area}
                                   type="button"
-                                  onClick={() => setLocationSearch(`${area}, Bengaluru`)}
+                                  onClick={() => {
+                                    setLocationSearch(`${area}, Bengaluru`);
+                                    setActiveLocation(area);
+                                  }}
                                   className={`px-1.5 py-0.5 rounded text-[9px] border transition-all shrink-0 cursor-pointer ${
-                                    locationSearch.includes(area)
+                                    locationSearch.toLowerCase().includes(area.toLowerCase())
                                       ? 'bg-amber-500 text-zinc-950 border-amber-500 font-bold shadow-2xs'
                                       : 'bg-gray-100 dark:bg-zinc-800/90 text-gray-700 dark:text-zinc-300 border-gray-200/80 dark:border-zinc-700/80 hover:border-amber-400'
                                   }`}
@@ -1820,7 +1948,7 @@ Sit back and relax. We've got your bike covered!`;
                                 required 
                                 value={heroService} 
                                 onChange={(e) => setHeroService(e.target.value)} 
-                                className="w-full h-9 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-medium appearance-none cursor-pointer truncate transition-all"
+                                className="select-compact-sm w-full h-8.5 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-medium appearance-none cursor-pointer truncate transition-all"
                               >
                                 {QUICK_SERVICE_OPTIONS.map(opt => (
                                   <option key={opt.id} value={opt.id} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">
@@ -1864,7 +1992,7 @@ Sit back and relax. We've got your bike covered!`;
                                 min={getTodayIST()}
                                 value={bookingDate}
                                 onChange={(e) => setBookingDate(e.target.value)}
-                                className="w-full h-9 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-semibold cursor-pointer transition-all" 
+                                className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-semibold cursor-pointer transition-all" 
                                 title="Calendar (Select Service Date)"
                               />
                             </div>
@@ -1881,7 +2009,7 @@ Sit back and relax. We've got your bike covered!`;
                                 required 
                                 value={bookingTime}
                                 onChange={(e) => setBookingTime(e.target.value)}
-                                className="w-full h-9 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-semibold cursor-pointer transition-all" 
+                                className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-xs font-semibold cursor-pointer transition-all" 
                                 title="Time (Select Service Time)"
                               />
                             </div>
@@ -1891,7 +2019,7 @@ Sit back and relax. We've got your bike covered!`;
                           <button 
                             type="button"
                             onClick={handleHeroSubmitClick}
-                            className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-[11px] sm:text-xs uppercase tracking-wider h-9 sm:h-8.5 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-0.5 active:scale-[0.98]"
+                            className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-[11px] uppercase tracking-wider h-9 sm:h-8.5 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-0.5 active:scale-[0.98]"
                           >
                             {isSubmitting ? (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
@@ -3560,23 +3688,23 @@ Sit back and relax. We've got your bike covered!`;
         <div className="max-w-md mx-auto px-3 relative z-10">
           <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-xl p-2.5 sm:p-3 shadow-md border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
             {/* Small Header */}
-            <div className="relative flex flex-wrap items-center justify-between gap-1.5 pb-1.5 mb-1.5 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
+            <div className="relative flex items-center justify-between gap-1.5 pb-1.5 mb-1.5 border-b border-gray-100 dark:border-zinc-800 overflow-hidden">
               <span
                 aria-hidden="true"
                 className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
               ></span>
-              <div className="flex items-center gap-1.5 flex-1 min-w-[180px]">
-                <YesBikeLogo size={22} className="bk-logo-pulse w-5.5 h-5.5 shrink-0" />
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <YesBikeLogo size={20} className="bk-logo-pulse w-5 h-5 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="bk-title-enter text-[10.5px] sm:text-[11px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                  <h2 className="bk-title-enter text-[9.5px] sm:text-[10.5px] font-black text-gray-900 dark:text-white tracking-tight leading-tight">
                     Quick Book in Seconds. We Come to You.
                   </h2>
-                  <p className="bk-sub-enter text-[8px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                  <p className="bk-sub-enter text-[7.5px] sm:text-[8.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
                     Trusted Bike &amp; Scooter Service Across Bengaluru.
                   </p>
                 </div>
               </div>
-              <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[7.5px] sm:text-[8px] font-bold shrink-0 whitespace-nowrap leading-none">
+              <div className="bk-avail-badge relative overflow-hidden inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[7px] sm:text-[8px] font-bold shrink-0 whitespace-nowrap leading-none">
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/45 dark:via-emerald-300/20 to-transparent animate-badge-shimmer pointer-events-none"
@@ -3646,18 +3774,27 @@ Sit back and relax. We've got your bike covered!`;
                     name="name"
                     aria-label="Your Name"
                     required
+                    autoCapitalize="words"
                     value={heroName}
                     onChange={(e) => setHeroName(e.target.value)}
                     placeholder="Your Name"
                     autoComplete="name"
-                    className="w-full h-9 sm:h-8 pl-6.5 pr-2 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-[11px] font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all"
+                    className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                      heroName.trim().length >= 2 ? 'pr-6 ring-emerald-500/40' : 'pr-2'
+                    }`}
                   />
+                  {heroName.trim().length >= 2 && (
+                    <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="relative group min-w-0">
                   <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none">
-                    <span className="flex items-center text-[9px] font-bold text-gray-600 dark:text-zinc-300 pr-1 border-r border-gray-200 dark:border-zinc-700">
-                      +91
+                    <span className="flex items-center gap-0.5 text-[10px] font-bold text-gray-700 dark:text-zinc-200 pr-1.5 border-r border-gray-200 dark:border-zinc-700">
+                      <span className="text-[10px]" role="img" aria-label="India">🇮🇳</span>
+                      <span>+91</span>
                     </span>
                   </div>
                   <input
@@ -3671,14 +3808,21 @@ Sit back and relax. We've got your bike covered!`;
                     maxLength={10}
                     value={heroPhone}
                     onChange={(e) => setHeroPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                    placeholder="Phone"
-                    className={`w-full h-9 sm:h-8 pl-[36px] py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-[11px] font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400 tracking-wide transition-all ${
-                      heroPhone.length === 10 ? 'pr-6 ring-emerald-500/50' : 'pr-2'
-                    }`}
+                    placeholder="10-digit no."
+                    className={`input-compact-sm w-full h-8.5 sm:h-8 pl-[50px] py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold tabular-nums placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                      heroPhone.length > 0 ? 'pr-6' : 'pr-2'
+                    } ${heroPhone.length === 10 ? 'ring-emerald-500/50' : ''}`}
                   />
                   {heroPhone.length === 10 && (
                     <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
                       <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                    </div>
+                  )}
+                  {heroPhone.length > 0 && heroPhone.length < 10 && (
+                    <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                      <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                        {10 - heroPhone.length}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -3692,16 +3836,16 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                   <select
                     name="brand"
-                    aria-label="Select Brand"
+                    aria-label="Select Your Brand"
                     required
                     value={heroBrand}
                     onChange={(e) => {
                       setHeroBrand(e.target.value);
                       setHeroModel("");
                     }}
-                    className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer truncate transition-all"
+                    className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer truncate transition-all"
                   >
-                    <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Brand</option>
+                    <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Select Your Brand</option>
                     {Object.keys(MODELS_BY_BRAND).map(brand => (
                       <option key={brand} value={brand} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">{brand}</option>
                     ))}
@@ -3717,14 +3861,14 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                   <select
                     name="model"
-                    aria-label="Select Model"
+                    aria-label="Select Your Model"
                     required
                     value={heroModel}
                     onChange={(e) => setHeroModel(e.target.value)}
-                    className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all"
+                    className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all"
                     disabled={!heroBrand}
                   >
-                    <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Model</option>
+                    <option value="" disabled className="bg-white text-gray-900 dark:bg-zinc-900 dark:text-white">Select Your Model</option>
                     {heroBrand && MODELS_BY_BRAND[heroBrand]?.map(model => (
                       <option key={model} value={model} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">{model}</option>
                     ))}
@@ -3743,39 +3887,50 @@ Sit back and relax. We've got your bike covered!`;
                 <input
                   type="text"
                   name="location"
+                  list="bengaluru-areas-list"
                   aria-label="Enter Your Location in Bengaluru"
                   required
                   placeholder="Location in Bengaluru"
-                  className="w-full h-9 sm:h-8 pl-6.5 pr-14 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all"
+                  className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 transition-all ${
+                    locationSearch ? 'pr-[76px]' : 'pr-[60px]'
+                  }`}
                   value={locationSearch}
                   onChange={(e) => setLocationSearch(e.target.value)}
                 />
+                {locationSearch && (
+                  <button
+                    type="button"
+                    aria-label="Clear location"
+                    onClick={() => setLocationSearch('')}
+                    className="absolute right-[54px] top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                    title="Clear location"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
                 <button
                   type="button"
+                  disabled={isDetectingLocation}
                   aria-label="Auto-fill current location using GPS"
-                  onClick={() => {
-                    setIsDetectingLocation(true);
-                    if (navigator.geolocation) {
-                      navigator.geolocation.getCurrentPosition(
-                        () => {
-                          setIsDetectingLocation(false);
-                          setLocationSearch(`${activeLocation}, Bengaluru`);
-                        },
-                        () => {
-                          setIsDetectingLocation(false);
-                          setLocationSearch(`${activeLocation}, Bengaluru`);
-                        }
-                      );
-                    } else {
-                      setIsDetectingLocation(false);
-                      setLocationSearch(`${activeLocation}, Bengaluru`);
-                    }
-                  }}
-                  className="absolute right-1 top-1 bottom-1 px-2 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[9px] font-bold flex items-center gap-0.5 cursor-pointer transition-colors border border-amber-500/30"
-                  title="Auto-fill locality"
+                  onClick={handleGpsAutoDetect}
+                  className={`absolute right-1 top-1 bottom-1 px-2 rounded text-[9.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-all border ${
+                    gpsDetected
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                      : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                  } disabled:opacity-70`}
+                  title="Detect my current Bengaluru location"
                 >
-                  <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                  <span>GPS</span>
+                  {gpsDetected ? (
+                    <>
+                      <Check className="w-2.5 h-2.5" />
+                      <span>Set</span>
+                    </>
+                  ) : (
+                    <>
+                      <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                      <span>{isDetectingLocation ? '...' : 'GPS'}</span>
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -3791,7 +3946,7 @@ Sit back and relax. We've got your bike covered!`;
                     required
                     value={heroService}
                     onChange={(e) => setHeroService(e.target.value)}
-                    className="w-full h-9 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-medium appearance-none cursor-pointer truncate transition-all"
+                    className="select-compact-sm w-full h-8.5 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-medium appearance-none cursor-pointer truncate transition-all"
                   >
                     {QUICK_SERVICE_OPTIONS.map(opt => (
                       <option key={opt.id} value={opt.id} className="text-gray-900 bg-white dark:text-white dark:bg-zinc-900">
@@ -3817,7 +3972,7 @@ Sit back and relax. We've got your bike covered!`;
                     min={getTodayIST()}
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full h-9 sm:h-8 pl-5.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-[10px] font-semibold cursor-pointer transition-all"
+                    className="w-full h-8.5 sm:h-8 pl-5.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-[10px] font-semibold cursor-pointer transition-all"
                   />
                 </div>
 
@@ -3832,7 +3987,7 @@ Sit back and relax. We've got your bike covered!`;
                     required
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full h-9 sm:h-8 pl-5.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-[10px] font-semibold cursor-pointer transition-all"
+                    className="w-full h-8.5 sm:h-8 pl-5.5 pr-1 py-1 rounded-md border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] sm:text-[10px] font-semibold cursor-pointer transition-all"
                   />
                 </div>
               </div>
@@ -4395,18 +4550,18 @@ Sit back and relax. We've got your bike covered!`;
 
               setHeroSuccess(true);
               setIsPackageModalOpen(false);
-            }} className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5 space-y-2 overflow-y-auto">
+            }} className="p-2.5 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 space-y-1.5 overflow-y-auto">
               
               <div className="flex bg-gray-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-gray-200 dark:border-zinc-800">
                 <label className="flex-1 text-center cursor-pointer">
                   <input type="radio" name="vehicleType" value="Bike" defaultChecked className="peer sr-only" />
-                  <div className="h-8 sm:h-7.5 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
+                  <div className="h-7.5 sm:h-7 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
                     🏍️ Bike
                   </div>
                 </label>
                 <label className="flex-1 text-center cursor-pointer">
                   <input type="radio" name="vehicleType" value="Scooter" className="peer sr-only" />
-                  <div className="h-8 sm:h-7.5 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
+                  <div className="h-7.5 sm:h-7 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
                     🛵 Scooter
                   </div>
                 </label>
@@ -4421,16 +4576,16 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
                     <select 
                       name="brand" 
-                      aria-label="Select Brand"
+                      aria-label="Select Your Brand"
                       required 
                       value={modalBrand} 
                       onChange={(e) => {
                         setModalBrand(e.target.value);
                         setModalModel("");
                       }} 
-                      className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs leading-tight font-medium appearance-none cursor-pointer truncate"
+                      className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] leading-tight font-medium appearance-none cursor-pointer truncate"
                     >
-                      <option value="" disabled>Brand</option>
+                      <option value="" disabled>Select Your Brand</option>
                       {Object.keys(MODELS_BY_BRAND).map(brand => (
                         <option key={brand} value={brand}>{brand}</option>
                       ))}
@@ -4446,14 +4601,14 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
                     <select 
                       name="model" 
-                      aria-label="Select Model"
+                      aria-label="Select Your Model"
                       required 
                       value={modalModel} 
                       onChange={(e) => setModalModel(e.target.value)} 
-                      className="w-full h-9 sm:h-8 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate" 
+                      className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate" 
                       disabled={!modalBrand}
                     >
-                      <option value="" disabled>Model</option>
+                      <option value="" disabled>Select Your Model</option>
                       {modalBrand && MODELS_BY_BRAND[modalBrand]?.map(model => (
                         <option key={model} value={model}>{model}</option>
                       ))}
@@ -4475,15 +4630,25 @@ Sit back and relax. We've got your bike covered!`;
                       name="fullName" 
                       aria-label="Your Name"
                       required 
+                      autoCapitalize="words"
                       autoComplete="name"
+                      value={heroName}
+                      onChange={(e) => setHeroName(e.target.value)}
                       placeholder="Your Name" 
-                      className="w-full h-9 sm:h-8 pl-6.5 pr-2 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400" 
+                      className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
+                        heroName.trim().length >= 2 ? 'pr-6 border-emerald-500/40' : 'pr-2'
+                      }`}
                     />
+                    {heroName.trim().length >= 2 && (
+                      <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                      </div>
+                    )}
                   </div>
                   <div className="relative group">
                     <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none">
-                      <span className="flex items-center gap-0.5 text-[9px] font-bold text-gray-700 dark:text-zinc-300 pr-1 border-r border-gray-300 dark:border-zinc-700">
-                        <span className="text-[9px]" role="img" aria-label="India">🇮🇳</span>
+                      <span className="flex items-center gap-0.5 text-[10px] font-bold text-gray-700 dark:text-zinc-200 pr-1.5 border-r border-gray-300 dark:border-zinc-700">
+                        <span className="text-[10px]" role="img" aria-label="India">🇮🇳</span>
                         <span>+91</span>
                       </span>
                     </div>
@@ -4496,25 +4661,81 @@ Sit back and relax. We've got your bike covered!`;
                       autoComplete="tel"
                       pattern="[0-9]{10}" 
                       maxLength={10}
-                      placeholder="Phone" 
-                      className="w-full h-9 sm:h-8 pl-[42px] pr-2 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-zinc-800 transition-all text-xs font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400 tracking-wide" 
+                      value={heroPhone}
+                      onChange={(e) => setHeroPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="10-digit no." 
+                      className={`input-compact-sm w-full h-8.5 sm:h-8 pl-[50px] py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-zinc-800 transition-all text-xs font-semibold tabular-nums placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
+                        heroPhone.length > 0 ? 'pr-6' : 'pr-2'
+                      } ${heroPhone.length === 10 ? 'border-emerald-500/50' : ''}`}
                     />
+                    {heroPhone.length === 10 && (
+                      <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                      </div>
+                    )}
+                    {heroPhone.length > 0 && heroPhone.length < 10 && (
+                      <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
+                        <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                          {10 - heroPhone.length}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
                 
                 {/* Location / Address */}
                 <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-gray-500 dark:text-zinc-400 group-focus-within:text-amber-500 transition-colors">
+                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 transition-colors">
                     <MapPin className="h-3.5 w-3.5" />
                   </div>
                   <input 
                     type="text" 
                     name="location" 
+                    list="bengaluru-areas-list"
                     aria-label="Enter Your Location in Bengaluru"
                     required 
+                    value={locationSearch}
+                    onChange={(e) => setLocationSearch(e.target.value)}
                     placeholder="Location in Bengaluru" 
-                    className="w-full h-9 sm:h-8 pl-6.5 pr-2.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400" 
+                    className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
+                      locationSearch ? 'pr-[76px]' : 'pr-[60px]'
+                    }`}
                   />
+                  {locationSearch && (
+                    <button
+                      type="button"
+                      aria-label="Clear location"
+                      onClick={() => setLocationSearch('')}
+                      className="absolute right-[54px] top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                      title="Clear location"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isDetectingLocation}
+                    aria-label="Auto-fill current location using GPS"
+                    onClick={handleGpsAutoDetect}
+                    className={`absolute right-1 top-1 bottom-1 px-2 rounded text-[9.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-all border ${
+                      gpsDetected
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                        : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                    } disabled:opacity-70`}
+                    title="Detect my current Bengaluru location"
+                  >
+                    {gpsDetected ? (
+                      <>
+                        <Check className="w-2.5 h-2.5" />
+                        <span>Set</span>
+                      </>
+                    ) : (
+                      <>
+                        <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                        <span>{isDetectingLocation ? '...' : 'GPS'}</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 {/* Service Dropdown */}
@@ -4527,7 +4748,7 @@ Sit back and relax. We've got your bike covered!`;
                     aria-label="Select Service Package"
                     required 
                     defaultValue={selectedPackage ? (QUICK_SERVICE_OPTIONS.find(o => o.name === selectedPackage.name)?.id || `${selectedPackage.name} - ${selectedPackage.price}`) : ""} 
-                    className="w-full h-9 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold appearance-none cursor-pointer truncate"
+                    className="select-compact-sm w-full h-8.5 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold appearance-none cursor-pointer truncate"
                   >
                     <option value="" disabled>Select Service Type</option>
                     {QUICK_SERVICE_OPTIONS.map((opt) => (
@@ -4554,7 +4775,7 @@ Sit back and relax. We've got your bike covered!`;
                       min={getTodayIST()}
                       value={bookingDate}
                       onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full h-9 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
+                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
                       title="Calendar (Select Service Date)"
                     />
                   </div>
@@ -4571,7 +4792,7 @@ Sit back and relax. We've got your bike covered!`;
                       required 
                       value={bookingTime}
                       onChange={(e) => setBookingTime(e.target.value)}
-                      className="w-full h-9 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
+                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
                       title="Time (Select Service Time)"
                     />
                   </div>
@@ -4580,7 +4801,7 @@ Sit back and relax. We've got your bike covered!`;
               
               <button 
                 type="submit" 
-                className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-[11px] sm:text-xs uppercase tracking-wider h-9.5 sm:h-9 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-between gap-2 cursor-pointer mt-1 active:scale-[0.98]"
+                className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-[11px] uppercase tracking-wider h-9 sm:h-8.5 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-between gap-2 cursor-pointer mt-0.5 active:scale-[0.98]"
               >
                 <div className="relative z-10 flex items-center gap-1.5 min-w-0">
                   <Bike className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />

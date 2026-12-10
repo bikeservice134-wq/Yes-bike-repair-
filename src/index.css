@@ -143,8 +143,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /* Prevent unwanted horizontal viewport shift and iOS Safari auto-zoom on mobile */
 @media screen and (max-width: 640px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.input-compact-sm),
+  select:not(.select-compact-sm),
   textarea {
     font-size: 16px;
     line-height: 1.25;
