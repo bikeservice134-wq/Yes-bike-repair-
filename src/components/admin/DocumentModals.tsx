@@ -363,7 +363,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   if (!invoice) return null;
 
   const waReceiptUrl = `https://wa.me/${normalizePhone(invoice.phone)}?text=${encodeURIComponent(
-    `🧾 *YES BIKE SERVICE — DIGITAL INVOICE*\n\nInvoice #: ${invoice.invoiceNumber}\nBooking Ref: ${invoice.bookingId}\nCustomer: ${invoice.customerName}\nVehicle: ${invoice.vehicle}\nService: ${invoice.serviceName}\nTotal Amount: ₹${invoice.total}\nStatus: *${invoice.paymentStatus}* (${invoice.paymentMethod})\n\nThank you for choosing YES BIKE SERVICE!\nQuality Bike Care at Your Doorstep!`
+    `🧾 *YES BIKE SERVICE — DIGITAL INVOICE*\n\nInvoice #: ${invoice.invoiceNumber}\nBooking Ref: ${invoice.bookingId}\nCustomer: ${invoice.customerName}\nVehicle: ${invoice.vehicle}\nService: ${invoice.serviceName}\nTotal Amount: ₹${invoice.total}\nStatus: *${invoice.paymentStatus}* (${invoice.paymentMethod})\n\nThank you for choosing YES BIKE SERVICE!\nExpert Bike & Scooter Care, Right at Your Doorstep.`
   )}`;
 
   return (
@@ -374,7 +374,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           <div>
             <div className="text-lg sm:text-xl font-black text-zinc-950 tracking-tight">YES BIKE SERVICE</div>
             <p className="text-xs text-zinc-600 mt-0.5">
-              Quality Bike Care at Your Doorstep · Bengaluru
+              Expert Bike &amp; Scooter Care, Right at Your Doorstep · Bengaluru
             </p>
             <p className="text-[11px] sm:text-xs text-zinc-500 font-mono mt-0.5 break-all">
               {businessSettings.helpline} · GSTIN: {businessSettings.gstin}

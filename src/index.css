@@ -303,10 +303,17 @@ footer {
   .bk-title-enter,
   .bk-sub-enter,
   .bk-avail-badge,
-  .bk-divider-sweep {
+  .bk-divider-sweep,
+  .confirm-modal-enter,
+  .confirm-ring-pop,
+  .confirm-halo-ripple,
+  .confirm-circle-pop,
+  .confirm-check-draw,
+  .confirm-content-rise {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }
 
@@ -448,6 +455,114 @@ footer {
 
 .bk-divider-sweep {
   animation: bk-line-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Booking Confirmation Checkmark & Modal Animations */
+@keyframes confirm-modal-spring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes confirm-ring-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes confirm-circle-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes confirm-check-stroke {
+  0% {
+    stroke-dashoffset: 32;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes confirm-halo-wave {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-content-fade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.confirm-modal-enter {
+  animation: confirm-modal-spring 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.confirm-ring-pop {
+  animation: confirm-ring-spring 0.38s cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.confirm-halo-ripple {
+  animation: confirm-halo-wave 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s infinite;
+}
+
+.confirm-circle-pop {
+  animation: confirm-circle-spring 0.36s cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.confirm-check-draw {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: confirm-check-stroke 0.38s cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
+}
+
+.confirm-content-rise {
+  animation: confirm-content-fade 0.26s cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
 }
 
 /* ============================================================================

@@ -319,6 +319,19 @@ const QUICK_SERVICE_OPTIONS = [
   { id: "Puncture Repair - ₹599", name: "Puncture Repair", price: "₹599", note: "Doorstep tyre puncture fix at your location", badge: "Express" },
 ];
 
+const findMatchingQuickServiceId = (name?: string | null): string => {
+  if (!name) return QUICK_SERVICE_OPTIONS[0].id;
+  const lower = name.toLowerCase();
+  const exact = QUICK_SERVICE_OPTIONS.find(
+    (opt) => opt.id.toLowerCase() === lower || opt.name.toLowerCase() === lower
+  );
+  if (exact) return exact.id;
+  const partial = QUICK_SERVICE_OPTIONS.find(
+    (opt) => lower.includes(opt.name.toLowerCase()) || opt.name.toLowerCase().includes(lower)
+  );
+  return partial ? partial.id : QUICK_SERVICE_OPTIONS[0].id;
+};
+
 type ServiceDetailsMap = Record<string, { title: string; steps: string[] }>;
 let cachedServiceDetails: ServiceDetailsMap | null = null;
 const loadServiceDetails = async (): Promise<ServiceDetailsMap> => {
@@ -365,6 +378,7 @@ export default function App() {
   const [packageSuccess, setPackageSuccess] = useState(false);
   const [heroVehicle, setHeroVehicle] = useState("Bike");
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [activePricingCategory, setActivePricingCategory] = useState<'all' | 'general' | 'rescue' | 'royal-enfield'>('all');
   const [currentView, setCurrentView] = useState<"home" | "privacy" | "terms" | "admin">("home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
@@ -435,6 +449,7 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsPackageModalOpen(false);
+        setIsConfirmationModalOpen(false);
         setShowTechDetails(false);
         setIsTechnicalDetailsOpen(false);
         setIsTimePickerOpen(false);
@@ -545,6 +560,7 @@ export default function App() {
     time: string;
     whatsappUrl: string;
   } | null>(null);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const heroFormRef = React.useRef<HTMLFormElement | null>(null);
   const quickFormRef = React.useRef<HTMLFormElement | null>(null);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
@@ -737,7 +753,7 @@ Thank you for choosing YES BIKE SERVICE. Your booking has been received! ✅
 🙏 Thank you for trusting us!
 
 🏍️ YES BIKE SERVICE | BENGALURU
-Quality Bike Care at Your Doorstep!
+Expert Bike & Scooter Care, Right at Your Doorstep.
 Sit back and relax. We've got your bike covered!`;
   };
 
@@ -856,7 +872,19 @@ Sit back and relax. We've got your bike covered!`;
 
   const [modalBrand, setModalBrand] = useState("");
   const [modalModel, setModalModel] = useState("");
+  const [modalVehicle, setModalVehicle] = useState<'Bike' | 'Scooter'>('Bike');
+  const [modalService, setModalService] = useState<string>(QUICK_SERVICE_OPTIONS[0].id);
   const [activeLocation, setActiveLocation] = useState('Indiranagar');
+
+  useEffect(() => {
+    if (isPackageModalOpen) {
+      setModalService(findMatchingQuickServiceId(selectedPackage?.name));
+      setModalFormError(null);
+      if (selectedPackage?.name.includes('Royal Enfield')) {
+        setModalVehicle('Bike');
+      }
+    }
+  }, [isPackageModalOpen, selectedPackage]);
 
   const dispatchBookingAutomatically = (
     message: string,
@@ -1174,8 +1202,36 @@ Sit back and relax. We've got your bike covered!`;
     ];
   }, [heroVehicle]);
 
+  const orderedModalVehicleBrands = React.useMemo(() => {
+    const allBrands = Object.keys(MODELS_BY_BRAND);
+    if (modalVehicle !== 'Scooter') return allBrands;
+    const scooterPriority = ['Honda', 'TVS', 'Suzuki', 'Yamaha', 'Hero', 'Aprilia', 'Vespa', 'Mahindra', 'Piaggio', 'Other'];
+    const prioritySet = new Set(scooterPriority);
+    return [
+      ...scooterPriority.filter((b) => allBrands.includes(b)),
+      ...allBrands.filter((b) => !prioritySet.has(b)),
+    ];
+  }, [modalVehicle]);
+
   const selectedHeroServiceOption =
     QUICK_SERVICE_OPTIONS.find((opt) => opt.id === heroService) || QUICK_SERVICE_OPTIONS[0];
+
+  const selectedModalServiceOption =
+    QUICK_SERVICE_OPTIONS.find((opt) => opt.id === modalService) || QUICK_SERVICE_OPTIONS[0];
+
+  const heroCompletionCount =
+    (heroName.trim().length >= 2 ? 1 : 0) +
+    (heroPhone.length === 10 ? 1 : 0) +
+    (heroBrand && (heroModel || (MODELS_BY_BRAND[heroBrand]?.length || 0) === 0) ? 1 : 0) +
+    (locationSearch.trim().length >= 2 ? 1 : 0);
+  const heroCompletionPercent = heroCompletionCount * 25;
+
+  const modalCompletionCount =
+    (heroName.trim().length >= 2 ? 1 : 0) +
+    (heroPhone.length === 10 ? 1 : 0) +
+    (modalBrand && (modalModel || (MODELS_BY_BRAND[modalBrand]?.length || 0) === 0) ? 1 : 0) +
+    (locationSearch.trim().length >= 2 ? 1 : 0);
+  const modalCompletionPercent = modalCompletionCount * 25;
 
   const submitBookingForm = (formEl?: HTMLFormElement | null) => {
     const scope: ParentNode = formEl || document;
@@ -1254,6 +1310,7 @@ Sit back and relax. We've got your bike covered!`;
       time: bookingData.time,
       whatsappUrl,
     });
+    setIsConfirmationModalOpen(true);
     setHeroSuccess(true);
     setTimeout(() => setIsSubmitting(false), 220);
   };
@@ -1358,7 +1415,7 @@ Sit back and relax. We've got your bike covered!`;
       
       {/* HEADER */}
       <header className="fixed top-0 w-full z-50 bg-white/95 dark:bg-zinc-950/95 border-b border-gray-200/80 dark:border-zinc-800/80 backdrop-blur-xl shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Brand Logo Lockup */}
           <button 
             type="button"
@@ -1369,8 +1426,8 @@ Sit back and relax. We've got your bike covered!`;
             }} 
             className="group flex items-center gap-1.5 sm:gap-2.5 text-left cursor-pointer min-w-0 focus:outline-none"
           >
-            <YesBikeLogo priority={true} className="w-8 h-8 sm:w-11 sm:h-11 group-hover:scale-105 transition-transform duration-200 shrink-0" />
-            <span className="text-[13.5px] min-[375px]:text-[15px] sm:text-lg lg:text-xl font-black tracking-tight leading-none truncate">
+            <YesBikeLogo priority={true} className="w-7 h-7 sm:w-10 sm:h-10 group-hover:scale-105 transition-transform duration-200 shrink-0" />
+            <span className="text-[12px] min-[375px]:text-[13.5px] sm:text-lg lg:text-xl font-black tracking-tight leading-none truncate">
               <span className="text-amber-500 dark:text-amber-400">Yes</span>{' '}
               <span className="text-gray-900 dark:text-white">Bike Service</span>
             </span>
@@ -1380,7 +1437,7 @@ Sit back and relax. We've got your bike covered!`;
           <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
             {[
               { label: 'Home', href: '#home' },
-              { label: 'Service Packages', href: '#pricing', highlight: true },
+              { label: 'Our Service Packages', href: '#pricing', highlight: true },
               { label: 'Brands', href: '#brands' },
               { label: 'How It Works', href: '#how-it-works' },
               { label: 'Reviews', href: '#reviews' },
@@ -1404,7 +1461,7 @@ Sit back and relax. We've got your bike covered!`;
           </nav>
           
           {/* Right Actions & Header Service Packages CTA */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Desktop Direct Call Hotline */}
             <a
               href="tel:+917090400617"
@@ -1429,26 +1486,25 @@ Sit back and relax. We've got your bike covered!`;
                   }, 100);
                 }
               }}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-black text-[10px] sm:text-[11.5px] lg:text-xs tracking-tight shadow-xs hover:shadow-md border border-amber-300/80 transition-all active:scale-95 min-h-[30px] sm:min-h-[32px] whitespace-nowrap cursor-pointer"
-              aria-label="Service Packages"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-black text-[9.5px] min-[390px]:text-[10.5px] sm:text-[11.5px] lg:text-xs tracking-tight shadow-xs hover:shadow-md border border-amber-300/80 transition-all active:scale-95 min-h-[30px] sm:min-h-[32px] whitespace-nowrap cursor-pointer shrink-0"
+              aria-label="Our Service Packages"
             >
-              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-zinc-950 shrink-0" />
-              <span className="hidden min-[400px]:inline">Service Packages</span>
-              <span className="min-[400px]:hidden">Packages</span>
+              <Wrench className="w-2.5 h-2.5 min-[390px]:w-3 min-[390px]:h-3 sm:w-3.5 sm:h-3.5 text-zinc-950 shrink-0" />
+              <span>Our Service Packages</span>
             </button>
 
             <button 
               onClick={() => setIsDark(!isDark)} 
-              className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-gray-100/80 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 hover:border-amber-400 transition-colors cursor-pointer flex items-center justify-center text-gray-700 dark:text-zinc-300 shrink-0" 
+              className="w-8 h-8 rounded-full bg-gray-100/80 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 hover:border-amber-400 transition-colors cursor-pointer flex items-center justify-center text-gray-700 dark:text-zinc-300 shrink-0" 
               aria-label="Toggle theme"
             >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-gray-700" />}
+              {isDark ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-700" />}
             </button>
 
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden w-9 h-9 rounded-lg bg-gray-100 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-amber-500 hover:text-black dark:hover:text-black transition-colors cursor-pointer flex items-center justify-center shrink-0 min-h-[38px] min-w-[38px]"
+              className="md:hidden w-8 h-8 rounded-lg bg-gray-100 dark:bg-zinc-900 border border-gray-200/70 dark:border-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-amber-500 hover:text-black dark:hover:text-black transition-colors cursor-pointer flex items-center justify-center shrink-0"
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
             >
@@ -1477,7 +1533,7 @@ Sit back and relax. We've got your bike covered!`;
               <nav className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-sm font-bold">
                 {[
                   { label: 'Home', href: '#home' },
-                  { label: 'Service Packages', href: '#pricing' },
+                  { label: 'Our Service Packages', href: '#pricing' },
                   { label: 'Bike Brands', href: '#brands' },
                   { label: 'How It Works', href: '#how-it-works' },
                   { label: 'Reviews', href: '#reviews' },
@@ -1516,7 +1572,7 @@ Sit back and relax. We've got your bike covered!`;
                   className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-xs sm:text-sm font-black shadow-md border border-amber-300/80 min-h-[46px] cursor-pointer"
                 >
                   <Wrench className="w-4 h-4 text-zinc-950" />
-                  <span>Service Packages</span>
+                  <span>Our Service Packages</span>
                   <ArrowRight className="w-4 h-4 text-zinc-950" />
                 </button>
                 <a
@@ -1551,18 +1607,17 @@ Sit back and relax. We've got your bike covered!`;
                 <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left mb-2 sm:mb-2.5 md:mb-0">
                   <div>
                   {/* Tagline / Brand Header - Positioned comfortably below navbar */}
-                  <div className="hero-anim-tagline relative overflow-hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-yellow-500/10 dark:from-amber-500/15 dark:via-zinc-900 dark:to-amber-500/10 border border-amber-400/35 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 mt-2 sm:mt-2.5 mb-2.5 shadow-xs shadow-amber-500/5 max-w-full backdrop-blur-md transition-all duration-300 hover:border-amber-400/70 hover:-translate-y-0.5">
-                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 dark:via-amber-300/15 to-transparent animate-badge-shimmer pointer-events-none"></span>
-                      <span className="relative flex h-2 w-2 shrink-0">
+                  <div className="hero-anim-tagline relative overflow-hidden inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/10 via-amber-400/15 to-yellow-500/10 dark:from-amber-500/15 dark:via-zinc-900 dark:to-amber-500/10 border border-amber-400/35 dark:border-amber-500/30 text-amber-950 dark:text-amber-200 mt-1.5 sm:mt-2 mb-2 shadow-2xs max-w-full backdrop-blur-md transition-all duration-300 hover:border-amber-400/70">
+                      <span className="relative flex h-1.5 w-1.5 shrink-0">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                       </span>
-                      <span className="relative font-black text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-950 dark:text-amber-300">
+                      <span className="relative font-black text-[7.5px] min-[390px]:text-[8px] sm:text-[9px] uppercase tracking-wide text-amber-950 dark:text-amber-300 shrink-0 whitespace-nowrap">
                         YES BIKE SERVICE
                       </span>
-                      <span className="relative text-amber-400 dark:text-amber-500/60 font-bold text-xs leading-none select-none">•</span>
-                      <span className="relative text-[9.5px] sm:text-[10.5px] font-semibold text-gray-700 dark:text-zinc-300 tracking-tight truncate">
-                        Quality Bike Care at Your Doorstep.
+                      <span className="relative text-amber-400 dark:text-amber-500/60 font-bold text-[9px] leading-none select-none shrink-0">•</span>
+                      <span className="relative text-[7.5px] min-[390px]:text-[8px] sm:text-[9.5px] font-semibold text-gray-700 dark:text-zinc-300 tracking-tight truncate">
+                        Expert Bike &amp; Scooter Care, Right at Your Doorstep.
                       </span>
                     </div>
 
@@ -1753,20 +1808,30 @@ Sit back and relax. We've got your bike covered!`;
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-400/15 via-amber-500/8 to-transparent blur-xl rounded-2xl pointer-events-none opacity-45"></div>
 
                   <div className="bk-card-enter bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 shadow-xl border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
+                    {/* Top Completion Momentum Bar */}
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-gray-100 dark:bg-zinc-800" aria-hidden="true">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          heroCompletionPercent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
+                        }`}
+                        style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
+                      />
+                    </div>
+
                     {/* Card Header */}
-                    <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-gray-100 dark:border-zinc-800">
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <YesBikeLogo priority={true} size={22} className="w-5.5 h-5.5 shrink-0" />
+                    <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 pt-0.5 border-b border-gray-100 dark:border-zinc-800">
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                        <YesBikeLogo priority={true} size={18} className="w-4.5 h-4.5 shrink-0" />
                         <div className="min-w-0">
-                          <h2 className="text-xs font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight truncate">
+                          <h2 className="text-[10.5px] sm:text-[11px] font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
                             Quick Doorstep Booking
                           </h2>
-                          <p className="text-[10px] text-gray-500 dark:text-zinc-400 font-medium leading-tight truncate">
+                          <p className="text-[8.5px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
                             Doorstep care across Bengaluru
                           </p>
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-1 ml-auto px-2 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[9.5px] font-bold shrink-0 whitespace-nowrap leading-none">
+                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[8.5px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
                         <span className="inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shrink-0" aria-hidden="true"></span>
                         <span>Mechanic Available Today</span>
                       </div>
@@ -1774,14 +1839,24 @@ Sit back and relax. We've got your bike covered!`;
 
                     {lastConfirmedBooking ? (
                       <div className="space-y-2.5 py-1">
-                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <div className="p-2.5 rounded-xl bg-[#0B8722]/10 dark:bg-emerald-500/10 border border-[#0B8722]/25 dark:border-emerald-500/25 flex items-start gap-2.5">
+                          <span className="relative w-8 h-8 rounded-full bg-[#0B8722] ring-4 ring-[#0B8722]/20 flex items-center justify-center shrink-0 mt-0.5 confirm-ring-pop" aria-hidden="true">
+                            <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center confirm-circle-pop">
+                              <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-[#0B8722]" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M5 13l4 4L19 7" className="confirm-check-draw" />
+                              </svg>
+                            </span>
+                          </span>
                           <div className="min-w-0">
                             <p className="text-xs font-extrabold text-gray-900 dark:text-white leading-tight">
-                              Booking Request Received
+                              Booking Request Received! 🎉
                             </p>
                             <p className="text-[10.5px] text-gray-600 dark:text-zinc-300 mt-0.5 leading-snug">
-                              Ref <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{lastConfirmedBooking.bookingId}</span> · Mechanic dispatch team will call in ~10 mins.
+                              Booking Reference ID:{' '}
+                              <span className="font-mono font-bold tabular-nums text-[#0B8722] dark:text-emerald-300">{lastConfirmedBooking.bookingId}</span>
+                            </p>
+                            <p className="text-[10px] text-gray-500 dark:text-zinc-400 mt-0.5 leading-snug">
+                              Our dispatch team will call you within 10 minutes to confirm your booking.
                             </p>
                           </div>
                         </div>
@@ -1809,23 +1884,35 @@ Sit back and relax. We've got your bike covered!`;
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-1.5">
+                        <div className="space-y-1.5">
                           <a
                             href={lastConfirmedBooking.whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                            className="w-full h-9 px-3 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                           >
-                            <span>WhatsApp Copy</span>
-                            <ArrowRight className="w-3 h-3 shrink-0" />
+                            <span>Contact Your Mechanic on WhatsApp</span>
+                            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                           </a>
-                          <button
-                            type="button"
-                            onClick={() => setLastConfirmedBooking(null)}
-                            className="h-9 px-2.5 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-900 dark:text-white font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            Book Another
-                          </button>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setIsConfirmationModalOpen(true)}
+                              className="h-8 px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              View Confirmation
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLastConfirmedBooking(null);
+                                setIsConfirmationModalOpen(false);
+                              }}
+                              className="h-8 px-2.5 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-900 dark:text-white font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              Book Another
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (
@@ -1990,7 +2077,7 @@ Sit back and relax. We've got your bike covered!`;
                           </div>
                           
                           {/* Location Input with Auto-Fill */}
-                          <div className="space-y-1.5">
+                          <div className="space-y-1">
                             <div className="relative group">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-gray-400 dark:text-zinc-400 group-focus-within:text-amber-500 transition-colors">
                                 <MapPin className="h-3.5 w-3.5 text-amber-500" />
@@ -2125,7 +2212,6 @@ Sit back and relax. We've got your bike covered!`;
 
                           {/* Calendar & Time Inputs */}
                           <div className="grid grid-cols-2 gap-1.5">
-                            {/* Calendar Date Input */}
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-600 dark:text-amber-400 group-focus-within:text-amber-500 transition-colors">
                                 <Calendar className="h-3 w-3 shrink-0" />
@@ -2142,8 +2228,6 @@ Sit back and relax. We've got your bike covered!`;
                                 title="Select Service Date"
                               />
                             </div>
-
-                            {/* Time Input */}
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 group-focus-within:text-amber-500 transition-colors">
                                 <Clock className="h-3 w-3 shrink-0" />
@@ -2171,12 +2255,23 @@ Sit back and relax. We've got your bike covered!`;
                             </div>
                           )}
 
+                          {/* Value & Risk-Reversal Summary Row */}
+                          <div className="pt-1.5 border-t border-gray-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-[10.5px]">
+                            <div className="truncate">
+                              <span className="font-bold text-emerald-700 dark:text-emerald-400">Doorstep Visit: FREE</span>
+                              <span className="text-gray-500 dark:text-zinc-400"> · Pay after service</span>
+                            </div>
+                            <span className="font-extrabold text-gray-900 dark:text-white tabular-nums shrink-0">
+                              Total: {selectedHeroServiceOption.price}
+                            </span>
+                          </div>
+
                           {/* Submit Action Button */}
                           <button 
                             type="submit"
                             onClick={handleHeroSubmitClick}
                             disabled={isSubmitting}
-                            className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-xs tracking-tight h-10 py-2 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-0.5 active:scale-[0.98] disabled:opacity-80 whitespace-nowrap"
+                            className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-xs tracking-tight h-10 py-2 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-80 whitespace-nowrap"
                           >
                             {isSubmitting ? (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
@@ -2186,13 +2281,13 @@ Sit back and relax. We've got your bike covered!`;
                             ) : (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
                                 <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                                <span className="tabular-nums">Book Doorstep Service · {selectedHeroServiceOption.price}</span>
+                                <span>Submit Booking Request</span>
                                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
                               </div>
                             )}
                           </button>
-                          <p className="text-[10.5px] text-center text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                            ~30 min arrival · Pay after service · Zero advance
+                          <p className="text-[10px] text-center text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                            4.8★ (5k+ Reviews) · 30-Day Warranty · Zero Prepayment
                           </p>
                         </form>
                     )}
@@ -2565,19 +2660,51 @@ Sit back and relax. We've got your bike covered!`;
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-amber-500/5 blur-[120px] rounded-full pointer-events-none"></div>
 
         <div className="max-w-[92rem] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-            <div className="inline-flex items-center justify-center gap-2 bg-amber-500/10 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 px-3.5 py-1.5 rounded-full font-extrabold text-xs tracking-wider uppercase mb-4 border border-amber-500/25 shadow-xs">
-              <span>Transparent Pricing</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-gray-900 dark:text-white mb-4">
-              Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 dark:from-amber-400 dark:via-yellow-300 dark:to-amber-400">Popular Service Packages</span>
+          <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">
+              Transparent Doorstep Pricing · Zero Advance · Pay After Service
+            </p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-gray-900 dark:text-white mb-3 text-balance">
+              Bike &amp; Scooter{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 dark:from-amber-400 dark:via-yellow-300 dark:to-amber-400">
+                Service Packages
+              </span>
             </h2>
-            <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-medium leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-medium leading-relaxed">
               Choose the right service package for your bike or scooter and get expert care at your doorstep.
             </p>
+
+            {/* Interactive Package Category Filter */}
+            <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 shadow-xs">
+              {(
+                [
+                  { id: 'all', label: 'All Packages (6)' },
+                  { id: 'general', label: 'General Service' },
+                  { id: 'rescue', label: 'Breakdown & Rescue' },
+                  { id: 'royal-enfield', label: 'Royal Enfield' },
+                ] as const
+              ).map((tab) => {
+                const isActive = activePricingCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActivePricingCategory(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-amber-500 text-zinc-950 font-extrabold shadow-xs'
+                        : 'text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* CATEGORY 1: PERIODIC MAINTENANCE (₹699 & ₹1,349) */}
+          {(activePricingCategory === 'all' || activePricingCategory === 'general') && (
           <div className="mb-14 sm:mb-18">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
                 {/* Pkg 1: Basic General Service */}
@@ -2903,8 +3030,10 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               </div>
             </div>
+          )}
 
           {/* CATEGORY 2: BREAKDOWN & RESCUE (₹449 & ₹599) */}
+          {(activePricingCategory === 'all' || activePricingCategory === 'rescue') && (
           <div className="mb-14 sm:mb-18">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8 pb-3 border-t border-gray-200/80 dark:border-zinc-800 pt-8 sm:pt-10">
                   <div className="flex items-center gap-2.5">
@@ -3191,8 +3320,10 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               </div>
             </div>
+          )}
 
           {/* CATEGORY 3: ROYAL ENFIELD SPECIALIZED PACKAGES (₹2,399/- & ₹3,999) */}
+          {(activePricingCategory === 'all' || activePricingCategory === 'royal-enfield') && (
           <div className="pt-2">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8 pb-3 border-t border-gray-200/80 dark:border-zinc-800 pt-8 sm:pt-10">
                 <div>
@@ -3527,6 +3658,7 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               </div>
             </div>
+          )}
         </div>
       </section>
 
@@ -3842,20 +3974,30 @@ Sit back and relax. We've got your bike covered!`;
       <section id="quick-booking" className="py-5 sm:py-6 relative bg-gray-50 dark:bg-zinc-950 overflow-hidden border-t border-gray-200/80 dark:border-white/5">
         <div className="max-w-lg mx-auto px-3 relative z-10">
           <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-3 sm:p-4 shadow-md border border-gray-200/90 dark:border-zinc-800 relative overflow-hidden">
+            {/* Top Completion Momentum Bar */}
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gray-100 dark:bg-zinc-800" aria-hidden="true">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  heroCompletionPercent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+                style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
+              />
+            </div>
+
             {/* Compact Header */}
-            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-gray-100 dark:border-zinc-800">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <YesBikeLogo size={22} className="w-5.5 h-5.5 shrink-0" />
+            <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 pt-0.5 border-b border-gray-100 dark:border-zinc-800">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <YesBikeLogo size={18} className="w-4.5 h-4.5 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-sm font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight truncate">
+                  <h2 className="text-[10.5px] sm:text-xs font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
                     Quick Doorstep Booking
                   </h2>
-                  <p className="text-[10px] sm:text-[11px] text-gray-500 dark:text-zinc-400 font-medium leading-tight truncate">
-                    Trusted Bike &amp; Scooter Service Across Bengaluru
+                  <p className="text-[8.5px] sm:text-[9.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                    Doorstep care across Bengaluru
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 ml-auto px-2 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[9.5px] sm:text-[10px] font-bold shrink-0 whitespace-nowrap leading-none">
+              <div className="inline-flex items-center gap-1 ml-auto px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[8.5px] sm:text-[9.5px] font-bold shrink-0 whitespace-nowrap leading-none">
                 <span className="inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shrink-0" aria-hidden="true"></span>
                 <span>Mechanic Available Today</span>
               </div>
@@ -3863,31 +4005,51 @@ Sit back and relax. We've got your bike covered!`;
 
             {lastConfirmedBooking ? (
               <div className="space-y-2.5 py-1">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#0B8722]/10 dark:bg-emerald-500/10 border border-[#0B8722]/25 dark:border-emerald-500/25 flex items-start gap-2.5">
+                  <span className="relative w-9 h-9 rounded-full bg-[#0B8722] ring-4 ring-[#0B8722]/20 flex items-center justify-center shrink-0 mt-0.5 confirm-ring-pop" aria-hidden="true">
+                    <span className="w-5.5 h-5.5 rounded-full bg-white flex items-center justify-center confirm-circle-pop">
+                      <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-[#0B8722]" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 13l4 4L19 7" className="confirm-check-draw" />
+                      </svg>
+                    </span>
+                  </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-gray-900 dark:text-white leading-tight">
-                      Booking Request Received ({lastConfirmedBooking.bookingId})
+                    <p className="text-xs sm:text-sm font-extrabold text-gray-900 dark:text-white leading-tight">
+                      Booking Request Received! 🎉
+                    </p>
+                    <p className="text-[11px] text-gray-700 dark:text-zinc-200 mt-0.5 font-semibold">
+                      Booking Reference ID:{' '}
+                      <span className="font-mono font-black tabular-nums text-[#0B8722] dark:text-emerald-300">{lastConfirmedBooking.bookingId}</span>
                     </p>
                     <p className="text-[11px] text-gray-600 dark:text-zinc-300 mt-0.5 leading-snug">
-                      {lastConfirmedBooking.vehicleModel} · {lastConfirmedBooking.service} ({lastConfirmedBooking.price}) at {lastConfirmedBooking.location}.
+                      {lastConfirmedBooking.vehicleModel} · {lastConfirmedBooking.service} ({lastConfirmedBooking.price}) at {lastConfirmedBooking.location}. Our dispatch team will call you within 10 minutes.
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   <a
                     href={lastConfirmedBooking.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                    className="h-9 px-2.5 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                   >
-                    <span>WhatsApp Copy</span>
+                    <span>WhatsApp</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </a>
                   <button
                     type="button"
-                    onClick={() => setLastConfirmedBooking(null)}
-                    className="h-9 px-3 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-900 dark:text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                    onClick={() => setIsConfirmationModalOpen(true)}
+                    className="h-9 px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    View Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLastConfirmedBooking(null);
+                      setIsConfirmationModalOpen(false);
+                    }}
+                    className="h-9 px-2.5 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-900 dark:text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Book Another
                   </button>
@@ -4018,7 +4180,7 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               </div>
 
-              {/* Row 1B: Select Brand & Select Model */}
+              {/* Select Brand & Select Model */}
               <div className="grid grid-cols-2 gap-1.5">
                 <div className="relative group min-w-0">
                   <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-gray-500 dark:text-zinc-400 group-focus-within:text-amber-500 transition-colors">
@@ -4138,9 +4300,9 @@ Sit back and relax. We've got your bike covered!`;
                 </button>
               </div>
 
-              {/* Row 2: Service, Date & Time */}
-              <div className="grid grid-cols-2 sm:grid-cols-12 gap-1.5">
-                <div className="col-span-2 sm:col-span-6 relative group min-w-0">
+              {/* Service Selector + 1-Tap Arrival Slot */}
+              <div className="space-y-1.5">
+                <div className="relative group min-w-0">
                   <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500">
                     <Wrench className="h-3.5 w-3.5" />
                   </div>
@@ -4164,35 +4326,36 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                 </div>
 
-                <div className="col-span-1 sm:col-span-3 relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-600 dark:text-amber-400">
-                    <Calendar className="h-3 w-3 shrink-0" />
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="relative group min-w-0">
+                    <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-600 dark:text-amber-400">
+                      <Calendar className="h-3 w-3 shrink-0" />
+                    </div>
+                    <input
+                      type="date"
+                      name="date"
+                      aria-label="Preferred Service Date"
+                      required
+                      min={getTodayIST()}
+                      value={bookingDate}
+                      onChange={(e) => setBookingDate(e.target.value)}
+                      className="w-full h-9 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
+                    />
                   </div>
-                  <input
-                    type="date"
-                    name="date"
-                    aria-label="Preferred Service Date"
-                    required
-                    min={getTodayIST()}
-                    value={bookingDate}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full h-9 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
-                  />
-                </div>
-
-                <div className="col-span-1 sm:col-span-3 relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-500">
-                    <Clock className="h-3 w-3 shrink-0" />
+                  <div className="relative group min-w-0">
+                    <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-500">
+                      <Clock className="h-3 w-3 shrink-0" />
+                    </div>
+                    <input
+                      type="time"
+                      name="time"
+                      aria-label="Preferred Service Time"
+                      required
+                      value={bookingTime}
+                      onChange={(e) => setBookingTime(e.target.value)}
+                      className="w-full h-9 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
+                    />
                   </div>
-                  <input
-                    type="time"
-                    name="time"
-                    aria-label="Preferred Service Time"
-                    required
-                    value={bookingTime}
-                    onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full h-9 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-gray-200/90 dark:ring-zinc-700/80 bg-gray-50 dark:bg-zinc-800/80 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
-                  />
                 </div>
               </div>
 
@@ -4205,20 +4368,22 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               )}
 
-              {/* Compact Footer Bar: Checklist Link + Outcome Submit CTA */}
-              <div className="pt-0.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              {/* Compact Footer Bar: Checklist + Value Anchor + Outcome Submit CTA */}
+              <div className="pt-1 border-t border-gray-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center justify-between sm:justify-start gap-2 text-[10.5px] text-gray-500 dark:text-zinc-400 font-medium">
                   <button
                     type="button"
                     onClick={() => {
                       void openServiceDetails(heroService, 'General Service');
                     }}
-                    className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 transition-colors cursor-pointer py-0.5 sm:py-0 whitespace-nowrap"
+                    className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 transition-colors cursor-pointer py-0.5 sm:py-0 whitespace-nowrap"
                   >
                     <ClipboardList className="w-3 h-3" />
                     <span>Checklist</span>
                   </button>
-                  <span>· Pay after service</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    Free Visit · {selectedHeroServiceOption.price}
+                  </span>
                 </div>
 
                 <button
@@ -4234,7 +4399,7 @@ Sit back and relax. We've got your bike covered!`;
                   ) : (
                     <div className="flex items-center justify-center gap-1.5">
                       <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                      <span className="tabular-nums">Book Service · {selectedHeroServiceOption.price}</span>
+                      <span>Submit Booking Request</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
                     </div>
                   )}
@@ -4242,6 +4407,47 @@ Sit back and relax. We've got your bike covered!`;
               </div>
             </form>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* THANK YOU & WHATSAPP CLOSING SECTION */}
+      <section className="py-10 sm:py-14 bg-white dark:bg-zinc-950 border-t border-gray-200/80 dark:border-zinc-800/80 relative overflow-hidden">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center relative z-10">
+          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-b from-amber-500/[0.06] via-white to-emerald-500/[0.05] dark:from-amber-500/[0.08] dark:via-zinc-900 dark:to-emerald-500/[0.06] border border-gray-200/90 dark:border-zinc-800 px-5 py-7 sm:px-10 sm:py-10 shadow-sm">
+            <h2 className="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+              Thank You for Choosing{' '}
+              <span className="text-amber-600 dark:text-amber-400">YES BIKE SERVICE!</span>
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-gray-600 dark:text-zinc-300 max-w-2xl mx-auto leading-relaxed">
+              Your convenience is our priority. Get fast, reliable two-wheeler service from trusted mechanics right at your doorstep.
+            </p>
+            <p className="mt-3 text-xs sm:text-sm font-extrabold text-gray-900 dark:text-amber-300 tracking-wide">
+              Fast Booking. Expert Mechanics. Hassle-Free Doorstep Service.
+            </p>
+
+            <div className="mt-5 pt-5 border-t border-gray-200/80 dark:border-zinc-800 flex flex-col items-center gap-3.5">
+              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-zinc-400">
+                Share your experience or booking details with us on WhatsApp.
+              </p>
+              <a
+                href={
+                  lastConfirmedBooking
+                    ? lastConfirmedBooking.whatsappUrl
+                    : 'https://wa.me/917090400617?text=Hi%20Yes%20Bike%20Service%2C%20I%20would%20like%20to%20share%20my%20booking%20details%20or%20experience.'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => fireLeadConversion()}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0B8722] hover:bg-[#09731c] text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all active:scale-[0.98] whitespace-nowrap group"
+              >
+                <svg aria-hidden="true" className="w-4.5 h-4.5 fill-current shrink-0" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                </svg>
+                <span>WhatsApp Us</span>
+                <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -4579,7 +4785,16 @@ Sit back and relax. We've got your bike covered!`;
           aria-label="Book Service Package"
           className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="bg-white dark:bg-zinc-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200 border border-gray-200/80 dark:border-zinc-800 flex flex-col max-h-[92dvh] sm:max-h-[90vh]">
+          <div className="bg-white dark:bg-zinc-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200 border border-gray-200/80 dark:border-zinc-800 flex flex-col max-h-[92dvh] sm:max-h-[90vh] relative">
+            {/* Top Completion Momentum Bar */}
+            <div className="h-[3px] w-full bg-gray-100 dark:bg-zinc-800 shrink-0" aria-hidden="true">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  modalCompletionPercent === 100 ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+                style={{ width: `${modalCompletionPercent}%` }}
+              />
+            </div>
             <div className="sm:hidden w-12 h-1.5 bg-gray-300 dark:bg-zinc-700 rounded-full mx-auto mt-2.5 mb-0.5 shrink-0" />
             {selectedPackage?.name.includes('Royal Enfield') ? (
               <div className="p-3.5 sm:p-4.5 bg-gradient-to-b from-amber-500/12 via-amber-500/5 to-transparent border-b border-gray-100 dark:border-zinc-800">
@@ -4591,10 +4806,10 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30">
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30">
                           {selectedPackage.name.includes('650 cc') ? '648cc Parallel-Twin' : '350cc–500cc Singles'}
                         </span>
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 tabular-nums">
                           {selectedPackage.name.includes('650 cc') ? 'Save ₹1,000 (20% OFF)' : 'Save ₹600 (20% OFF)'}
                         </span>
                       </div>
@@ -4607,7 +4822,10 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                   <button 
                     type="button"
-                    onClick={() => setIsPackageModalOpen(false)} 
+                    onClick={() => {
+                      setModalFormError(null);
+                      setIsPackageModalOpen(false);
+                    }} 
                     className="text-gray-500 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-white transition-colors bg-gray-100 dark:bg-zinc-800 p-2 rounded-full cursor-pointer shrink-0 min-w-[38px] min-h-[38px] flex items-center justify-center"
                     aria-label="Close modal"
                   >
@@ -4618,10 +4836,10 @@ Sit back and relax. We've got your bike covered!`;
                 {/* Price Display & Service Details Action */}
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white/90 dark:bg-zinc-950/70 p-2.5 rounded-xl border border-amber-500/25 shadow-2xs">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+                    <span className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight tabular-nums">
                       {selectedPackage.name.includes('650 cc') ? '₹3,999' : '₹2,399/-'}
                     </span>
-                    <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-zinc-400 line-through">
+                    <span className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-zinc-400 line-through tabular-nums">
                       {selectedPackage.name.includes('650 cc') ? '₹4,999' : '₹2,999'}
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/20">
@@ -4649,12 +4867,12 @@ Sit back and relax. We've got your bike covered!`;
                 {/* Specialist Reassurance Banner */}
                 <div className="mt-2.5 p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
                     <span className="text-gray-900 dark:text-zinc-100 font-extrabold text-[11px] sm:text-xs leading-tight">
-                      Doorstep Royal Enfield Specialist Mechanic • Genuine Engine Oil &amp; OEM Filter Included
+                      Doorstep Royal Enfield Specialist · Genuine Oil &amp; OEM Filter Included
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider shrink-0 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/20">
+                  <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 shrink-0 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/20">
                     Zero Advance
                   </span>
                 </div>
@@ -4665,34 +4883,32 @@ Sit back and relax. We've got your bike covered!`;
                   <YesBikeLogo className="w-9 h-9 sm:w-10 sm:h-10 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <h3 className="text-base sm:text-lg font-black tracking-tight text-gray-900 dark:text-white mb-0.5">Book Service Package</h3>
-                    {selectedPackage && (
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 mt-1">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-500/10 dark:bg-amber-400/10 rounded-md border border-amber-500/20 text-xs max-w-full">
-                          <span className="font-extrabold text-gray-900 dark:text-white truncate">
-                            {selectedPackage.name.includes("Jump Start") ? "⚡ Jump Start Service" : selectedPackage.name}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mt-1">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-500/10 dark:bg-amber-400/10 rounded-md border border-amber-500/20 text-xs max-w-full">
+                        <span className="font-extrabold text-gray-900 dark:text-white truncate">
+                          {selectedModalServiceOption.name.includes("Jump Start") ? "⚡ Jump Start Service" : selectedModalServiceOption.name}
+                        </span>
+                        {selectedModalServiceOption.name.includes("Jump Start") ? (
+                          <span className="flex items-center gap-1 shrink-0 tabular-nums">
+                            <span className="line-through text-gray-500 dark:text-zinc-400 font-semibold text-[10px]">₹600</span>
+                            <span className="font-black text-amber-700 dark:text-amber-400">{selectedModalServiceOption.price}</span>
                           </span>
-                          {selectedPackage.name.includes("Jump Start") ? (
-                            <span className="flex items-center gap-1 shrink-0">
-                              <span className="line-through text-gray-500 dark:text-zinc-400 font-semibold text-[10px]">₹600</span>
-                              <span className="font-black text-amber-700 dark:text-amber-400">{selectedPackage.price}</span>
-                            </span>
-                          ) : (
-                            <span className="font-black text-amber-700 dark:text-amber-400 shrink-0">{selectedPackage.price}</span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void openServiceDetails(selectedPackage.name, 'General Service');
-                          }}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer py-1 group shrink-0"
-                          title="View Service Details"
-                        >
-                          <ClipboardList className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
-                          <span>Service Details</span>
-                        </button>
+                        ) : (
+                          <span className="font-black text-amber-700 dark:text-amber-400 shrink-0 tabular-nums">{selectedModalServiceOption.price}</span>
+                        )}
                       </div>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void openServiceDetails(selectedModalServiceOption.name, 'General Service');
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer py-1 group shrink-0"
+                        title="View Service Details"
+                      >
+                        <ClipboardList className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
+                        <span>Service Details</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <button 
@@ -4715,7 +4931,7 @@ Sit back and relax. We've got your bike covered!`;
               const fullName = (formData.get('fullName') as string)?.trim() || '';
               const cleanPhone = normalizeIndianPhoneDigits((formData.get('phone') as string) || '');
               const location = (formData.get('location') as string)?.trim() || '';
-              const vehicleType = (formData.get('vehicleType') as string) || 'Bike';
+              const vehicleType = modalVehicle;
               const date = (formData.get('date') as string)?.trim() || getTodayIST();
               const time = (formData.get('time') as string)?.trim() || getCurrentTimeHHMM();
               const brand = (formData.get('brand') as string) || modalBrand || '';
@@ -4743,8 +4959,8 @@ Sit back and relax. We've got your bike covered!`;
               }
               setModalFormError(null);
               
-              const pkgName = selectedPackage ? selectedPackage.name : 'Selected Service';
-              const pkgPrice = selectedPackage ? selectedPackage.price : '₹699';
+              const pkgName = selectedModalServiceOption.name;
+              const pkgPrice = selectedModalServiceOption.price;
               const bookingId = `ID-${Math.floor(10000 + Math.random() * 90000)}`;
               const formattedTime = formatTime12Hour(time);
               const formattedPhone = `+91 ${cleanPhone}`;
@@ -4797,23 +5013,41 @@ Sit back and relax. We've got your bike covered!`;
                 time: formattedTime,
                 whatsappUrl,
               });
+              setIsConfirmationModalOpen(true);
               setHeroSuccess(true);
               setIsPackageModalOpen(false);
             }} onFocusCapture={() => { void prefetchPersistence(); }} noValidate className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5 space-y-2 overflow-y-auto">
               
+              {/* Vehicle Type Switch */}
               <div className="flex bg-gray-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-gray-200 dark:border-zinc-800">
-                <label className="flex-1 text-center cursor-pointer">
-                  <input type="radio" name="vehicleType" value="Bike" defaultChecked className="peer sr-only" />
-                  <div className="h-7.5 sm:h-7 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
-                    🏍️ Bike
-                  </div>
-                </label>
-                <label className="flex-1 text-center cursor-pointer">
-                  <input type="radio" name="vehicleType" value="Scooter" className="peer sr-only" />
-                  <div className="h-7.5 sm:h-7 py-1 flex items-center justify-center text-[11px] font-bold rounded-md transition-all text-gray-600 dark:text-zinc-400 peer-checked:bg-white peer-checked:dark:bg-zinc-800 peer-checked:text-gray-900 peer-checked:dark:text-white peer-checked:shadow-xs">
-                    🛵 Scooter
-                  </div>
-                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalVehicle('Bike');
+                    if (modalFormError) setModalFormError(null);
+                  }}
+                  className={`flex-1 h-7.5 sm:h-7 py-1 flex items-center justify-center gap-1.5 text-[11px] font-bold rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                    modalVehicle === 'Bike'
+                      ? 'bg-amber-500 text-zinc-950 font-extrabold shadow-xs'
+                      : 'text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span aria-hidden="true">🏍️</span> <span>Bike</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalVehicle('Scooter');
+                    if (modalFormError) setModalFormError(null);
+                  }}
+                  className={`flex-1 h-7.5 sm:h-7 py-1 flex items-center justify-center gap-1.5 text-[11px] font-bold rounded-md transition-all cursor-pointer whitespace-nowrap ${
+                    modalVehicle === 'Scooter'
+                      ? 'bg-amber-500 text-zinc-950 font-extrabold shadow-xs'
+                      : 'text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span aria-hidden="true">🛵</span> <span>Scooter</span>
+                </button>
               </div>
 
               <div className="space-y-1.5">
@@ -4831,11 +5065,12 @@ Sit back and relax. We've got your bike covered!`;
                       onChange={(e) => {
                         setModalBrand(e.target.value);
                         setModalModel("");
+                        if (modalFormError) setModalFormError(null);
                       }} 
                       className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] leading-tight font-medium appearance-none cursor-pointer truncate"
                     >
                       <option value="" disabled>Select Your Brand</option>
-                      {Object.keys(MODELS_BY_BRAND).map(brand => (
+                      {orderedModalVehicleBrands.map(brand => (
                         <option key={brand} value={brand}>{brand}</option>
                       ))}
                     </select>
@@ -4853,7 +5088,10 @@ Sit back and relax. We've got your bike covered!`;
                       aria-label="Select Your Model"
                       required 
                       value={modalModel} 
-                      onChange={(e) => setModalModel(e.target.value)} 
+                      onChange={(e) => {
+                        setModalModel(e.target.value);
+                        if (modalFormError) setModalFormError(null);
+                      }} 
                       className="select-compact-sm w-full h-8 sm:h-7.5 pl-6 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate" 
                       disabled={!modalBrand}
                     >
@@ -4882,7 +5120,10 @@ Sit back and relax. We've got your bike covered!`;
                       autoCapitalize="words"
                       autoComplete="name"
                       value={heroName}
-                      onChange={(e) => setHeroName(e.target.value)}
+                      onChange={(e) => {
+                        setHeroName(e.target.value);
+                        if (modalFormError) setModalFormError(null);
+                      }}
                       placeholder="Your Name" 
                       className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
                         heroName.trim().length >= 2 ? 'pr-6 border-emerald-500/40' : 'pr-2'
@@ -4932,74 +5173,103 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                 </div>
                 
-                {/* Location / Address */}
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 transition-colors">
-                    <MapPin className="h-3.5 w-3.5" />
-                  </div>
-                  <input 
-                    type="text" 
-                    name="location" 
-                    list="bengaluru-areas-list"
-                    aria-label="Enter Your Location in Bengaluru"
-                    required 
-                    value={locationSearch}
-                    onChange={(e) => setLocationSearch(e.target.value)}
-                    placeholder="Location in Bengaluru" 
-                    className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
-                      locationSearch ? 'pr-[76px]' : 'pr-[60px]'
-                    }`}
-                  />
-                  {locationSearch && (
+                {/* Location / Address + Popular Bengaluru Area Quick-Picks */}
+                <div className="space-y-1">
+                  <div className="relative group">
+                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 transition-colors">
+                      <MapPin className="h-3.5 w-3.5" />
+                    </div>
+                    <input 
+                      type="text" 
+                      name="location" 
+                      list="bengaluru-areas-list"
+                      aria-label="Enter Your Location in Bengaluru"
+                      required 
+                      value={locationSearch}
+                      onChange={(e) => {
+                        setLocationSearch(e.target.value);
+                        if (modalFormError) setModalFormError(null);
+                      }}
+                      placeholder="Location in Bengaluru" 
+                      className={`input-compact-sm w-full h-8.5 sm:h-8 pl-6.5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-xs font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-gray-500 dark:placeholder:text-zinc-400 ${
+                        locationSearch ? 'pr-[76px]' : 'pr-[60px]'
+                      }`}
+                    />
+                    {locationSearch && (
+                      <button
+                        type="button"
+                        aria-label="Clear location"
+                        onClick={() => setLocationSearch('')}
+                        className="absolute right-[54px] top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                        title="Clear location"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      aria-label="Clear location"
-                      onClick={() => setLocationSearch('')}
-                      className="absolute right-[54px] top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 cursor-pointer transition-colors"
-                      title="Clear location"
+                      disabled={isDetectingLocation}
+                      aria-label="Auto-fill current location using GPS"
+                      onClick={() => {
+                        if (modalFormError) setModalFormError(null);
+                        handleGpsAutoDetect();
+                      }}
+                      className={`absolute right-1 top-1 bottom-1 px-2 rounded text-[9.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-all border ${
+                        gpsDetected
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                      } disabled:opacity-70`}
+                      title="Detect my current Bengaluru location"
                     >
-                      <X className="w-3 h-3" />
+                      {gpsDetected ? (
+                        <>
+                          <Check className="w-2.5 h-2.5" />
+                          <span>Set</span>
+                        </>
+                      ) : (
+                        <>
+                          <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                          <span>{isDetectingLocation ? '...' : 'GPS'}</span>
+                        </>
+                      )}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={isDetectingLocation}
-                    aria-label="Auto-fill current location using GPS"
-                    onClick={handleGpsAutoDetect}
-                    className={`absolute right-1 top-1 bottom-1 px-2 rounded text-[9.5px] font-bold flex items-center gap-0.5 cursor-pointer transition-all border ${
-                      gpsDetected
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                        : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                    } disabled:opacity-70`}
-                    title="Detect my current Bengaluru location"
-                  >
-                    {gpsDetected ? (
-                      <>
-                        <Check className="w-2.5 h-2.5" />
-                        <span>Set</span>
-                      </>
-                    ) : (
-                      <>
-                        <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                        <span>{isDetectingLocation ? '...' : 'GPS'}</span>
-                      </>
-                    )}
-                  </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none">
+                    {POPULAR_BENGALURU_AREAS.slice(0, 5).map((area) => (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={() => {
+                          setLocationSearch(`${area}, Bengaluru`);
+                          setActiveLocation(area);
+                          if (modalFormError) setModalFormError(null);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] border transition-all shrink-0 cursor-pointer whitespace-nowrap ${
+                          locationSearch.toLowerCase().includes(area.toLowerCase())
+                            ? 'bg-amber-500 text-zinc-950 border-amber-500 font-bold shadow-2xs'
+                            : 'bg-gray-100 dark:bg-zinc-800/90 text-gray-700 dark:text-zinc-300 border-gray-200/80 dark:border-zinc-700/80 hover:border-amber-400 font-medium'
+                        }`}
+                      >
+                        {area}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Service Dropdown */}
+                {/* Controlled Service Dropdown */}
                 <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-gray-500 dark:text-zinc-400 group-focus-within:text-amber-500 transition-colors">
+                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 transition-colors">
                     <Wrench className="h-3 w-3" />
                   </div>
                   <select 
                     name="service" 
                     aria-label="Select Service Package"
                     required 
-                    defaultValue={selectedPackage ? (QUICK_SERVICE_OPTIONS.find(o => o.name === selectedPackage.name)?.id || `${selectedPackage.name} - ${selectedPackage.price}`) : ""} 
+                    value={modalService}
+                    onChange={(e) => setModalService(e.target.value)}
                     className="select-compact-sm w-full h-8.5 sm:h-8 pl-6.5 pr-5 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold appearance-none cursor-pointer truncate"
                   >
-                    <option value="" disabled>Select Service Type</option>
                     {QUICK_SERVICE_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>{opt.name} - {opt.price}</option>
                     ))}
@@ -5011,7 +5281,6 @@ Sit back and relax. We've got your bike covered!`;
                 
                 {/* Calendar & Time Inputs */}
                 <div className="grid grid-cols-2 gap-1.5">
-                  {/* Calendar Date Input */}
                   <div className="relative group min-w-0">
                     <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-600 dark:text-amber-400 group-focus-within:text-amber-500 transition-colors">
                       <Calendar className="h-3 w-3 shrink-0" />
@@ -5024,12 +5293,11 @@ Sit back and relax. We've got your bike covered!`;
                       min={getTodayIST()}
                       value={bookingDate}
                       onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
+                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold tabular-nums cursor-pointer" 
                       title="Calendar (Select Service Date)"
                     />
                   </div>
 
-                  {/* Time Input */}
                   <div className="relative group min-w-0">
                     <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-600 dark:text-amber-400 group-focus-within:text-amber-500 transition-colors">
                       <Clock className="h-3 w-3 shrink-0" />
@@ -5041,7 +5309,7 @@ Sit back and relax. We've got your bike covered!`;
                       required 
                       value={bookingTime}
                       onChange={(e) => setBookingTime(e.target.value)}
-                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold cursor-pointer" 
+                      className="w-full h-8.5 sm:h-8 pl-6.5 pr-1 py-1 rounded-md border border-gray-200 dark:border-zinc-800 bg-gray-50/90 dark:bg-zinc-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11px] sm:text-xs font-semibold tabular-nums cursor-pointer" 
                       title="Time (Select Service Time)"
                     />
                   </div>
@@ -5057,29 +5325,32 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               )}
 
+              {/* Value & Risk-Reversal Anchor */}
+              <div className="pt-1.5 border-t border-gray-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-[10.5px]">
+                <div className="truncate">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">Doorstep Visit: FREE</span>
+                  <span className="text-gray-500 dark:text-zinc-400"> · Pay after service</span>
+                </div>
+                <span className="font-extrabold text-gray-900 dark:text-white tabular-nums shrink-0">
+                  Total: {selectedModalServiceOption.price}
+                </span>
+              </div>
+
               <button 
                 type="submit" 
-                className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-[11px] uppercase tracking-wider h-9 sm:h-8.5 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-between gap-2 cursor-pointer mt-0.5 active:scale-[0.98]"
+                className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-extrabold text-xs tracking-tight h-10 sm:h-9.5 py-1.5 px-3 rounded-lg shadow-sm shadow-amber-500/25 transition-all flex items-center justify-between gap-2 cursor-pointer mt-0.5 active:scale-[0.98] whitespace-nowrap"
               >
                 <div className="relative z-10 flex items-center gap-1.5 min-w-0">
                   <Bike className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                  <span className="truncate">
-                    {selectedPackage?.name.includes('350cc')
-                      ? 'Book RE 350cc–500cc'
-                      : selectedPackage?.name.includes('650 cc')
-                      ? 'Book RE 650cc Twin'
-                      : selectedPackage?.name
-                      ? `Book ${selectedPackage.name}`
-                      : 'Submit booking'}
-                  </span>
+                  <span className="truncate">Submit Booking Request</span>
                 </div>
-                <div className="relative z-10 flex items-center gap-1 bg-zinc-950 text-amber-400 font-black text-[11px] px-2 py-0.5 rounded-md shrink-0 shadow-inner">
-                  <span>{selectedPackage?.price || 'Submit'}</span>
+                <div className="relative z-10 flex items-center gap-1 bg-zinc-950 text-amber-400 font-black text-[11px] px-2 py-0.5 rounded-md shrink-0 shadow-inner tabular-nums">
+                  <span>{selectedModalServiceOption.price}</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform shrink-0" />
                 </div>
               </button>
-              <p className="text-[9.5px] text-center text-gray-500 dark:text-zinc-400 font-medium mt-0.5">
-                ~30 min doorstep mechanic dispatch • Pay after service
+              <p className="text-[10px] text-center text-gray-500 dark:text-zinc-400 font-medium mt-0.5">
+                4.8★ Rated · 30-Day Warranty · Cancel Anytime
               </p>
             </form>
           </div>
@@ -5697,8 +5968,130 @@ Sit back and relax. We've got your bike covered!`;
         </main>
       )}
 
+      {/* Booking Confirmation Modal */}
+      {isConfirmationModalOpen && lastConfirmedBooking && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 bg-black/75 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirmation-title"
+          onClick={() => setIsConfirmationModalOpen(false)}
+        >
+          <div
+            className="confirm-modal-enter relative w-full max-w-[360px] sm:max-w-sm rounded-2xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 shadow-2xl overflow-hidden max-h-[90dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Compact Green Concentric Checkmark Header */}
+            <div className="relative bg-[#0B8722] px-4 py-2.5 flex flex-col items-center justify-center text-center overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setIsConfirmationModalOpen(false)}
+                aria-label="Close booking confirmation"
+                className="absolute top-2 right-2.5 z-10 w-7 h-7 rounded-full bg-black/15 hover:bg-black/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+              <div className="relative flex items-center justify-center" aria-hidden="true">
+                <span className="absolute w-12 h-12 rounded-full bg-emerald-300/35 confirm-halo-ripple pointer-events-none" />
+                <div className="w-12 h-12 rounded-full bg-emerald-400/25 flex items-center justify-center shadow-inner confirm-ring-pop">
+                  <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-md confirm-circle-pop">
+                    <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-[#0B8722]" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 13l4 4L19 7" className="confirm-check-draw" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Compact Confirmation Body */}
+            <div className="confirm-content-rise p-3.5 sm:p-4 space-y-2">
+              <div className="text-center space-y-0.5">
+                <h2 id="booking-confirmation-title" className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                  Booking Request Received! 🎉
+                </h2>
+                <p className="text-[11px] text-gray-600 dark:text-zinc-300 leading-snug">
+                  Your booking request has been successfully submitted.
+                </p>
+              </div>
+
+              <div className="rounded-lg bg-[#0B8722]/8 dark:bg-emerald-500/10 border border-[#0B8722]/25 dark:border-emerald-500/30 px-3 py-1.5 text-center">
+                <p className="text-[11px] font-semibold text-gray-600 dark:text-zinc-300">
+                  Booking Reference ID:{' '}
+                  <span className="font-mono font-black text-xs sm:text-sm tabular-nums text-[#0B8722] dark:text-emerald-300">
+                    {lastConfirmedBooking.bookingId}
+                  </span>
+                </p>
+              </div>
+
+              <div className="rounded-lg bg-gray-50 dark:bg-zinc-800/70 border border-gray-200/80 dark:border-zinc-700/70 p-2 grid grid-cols-2 gap-x-2.5 gap-y-1 text-[10.5px]">
+                <div className="min-w-0">
+                  <span className="text-gray-500 dark:text-zinc-400 block leading-none mb-0.5">Vehicle</span>
+                  <span className="font-bold text-gray-900 dark:text-white block truncate">{lastConfirmedBooking.vehicleModel}</span>
+                </div>
+                <div className="min-w-0 text-right">
+                  <span className="text-gray-500 dark:text-zinc-400 block leading-none mb-0.5">Service</span>
+                  <span className="font-bold text-amber-700 dark:text-amber-400 block tabular-nums truncate">
+                    {lastConfirmedBooking.service} · {lastConfirmedBooking.price}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <span className="text-gray-500 dark:text-zinc-400 block leading-none mb-0.5">Location</span>
+                  <span className="font-semibold text-gray-900 dark:text-white block truncate">{lastConfirmedBooking.location}</span>
+                </div>
+                <div className="min-w-0 text-right">
+                  <span className="text-gray-500 dark:text-zinc-400 block leading-none mb-0.5">Schedule</span>
+                  <span className="font-semibold text-gray-900 dark:text-white block tabular-nums truncate">
+                    {lastConfirmedBooking.date} · {lastConfirmedBooking.time}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-amber-50/80 dark:bg-amber-500/8 border border-amber-200/80 dark:border-amber-500/20 p-2 space-y-1 text-left">
+                <h3 className="text-xs font-extrabold text-gray-900 dark:text-white leading-tight">
+                  What&apos;s Next?
+                </h3>
+                <p className="text-[10.5px] text-gray-700 dark:text-zinc-200 leading-snug">
+                  Our dispatch team will call you within 10 minutes to confirm your booking, verify service details, and arrange a mechanic at your doorstep.
+                </p>
+                <p className="text-[10.5px] text-gray-700 dark:text-zinc-200 leading-snug font-medium">
+                  Sit back and relax — we&apos;re getting your bike or scooter the care it deserves!
+                </p>
+              </div>
+
+              <div className="text-center space-y-0.5">
+                <p className="text-[11px] font-extrabold text-gray-900 dark:text-white leading-tight">
+                  Thank you for choosing YES BIKE SERVICE.
+                </p>
+                <p className="text-[9.5px] font-semibold text-gray-500 dark:text-zinc-400 leading-tight">
+                  Fast Booking. Trusted Mechanics. Service at Your Doorstep.
+                </p>
+              </div>
+
+              <div className="space-y-1.5 pt-0.5">
+                <a
+                  href={lastConfirmedBooking.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-9 px-3 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <span>Contact Your Mechanic on WhatsApp</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmationModalOpen(false)}
+                  className="w-full h-8 px-3 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-900 dark:text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast Notification */}
-      {heroSuccess && (
+      {heroSuccess && !isConfirmationModalOpen && (
         <Toast
           message="Booking confirmed! Our team will call you within 10 minutes."
           onClose={() => setHeroSuccess(false)}

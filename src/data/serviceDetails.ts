@@ -2,7 +2,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Basic General Service': {
     title: 'Basic General Service (₹699)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
       'Air Filter Cleaning & Intake Inspection',
       'Battery Voltage Check & Terminal Cleaning',
@@ -21,7 +21,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Basic General Service - ₹699': {
     title: 'Basic General Service (₹699)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
       'Air Filter Cleaning & Intake Inspection',
       'Battery Voltage Check & Terminal Cleaning',
@@ -40,7 +40,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'General Service': {
     title: 'Basic General Service (₹699)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
       'Air Filter Cleaning & Intake Inspection',
       'Battery Voltage Check & Terminal Cleaning',
@@ -59,7 +59,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'General Service - ₹699': {
     title: 'Basic General Service (₹699)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
       'Air Filter Cleaning & Intake Inspection',
       'Battery Voltage Check & Terminal Cleaning',
@@ -78,7 +78,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'General Service - ₹799': {
     title: 'Basic General Service (₹699)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside in Bengaluru',
       'Air Filter Cleaning & Intake Inspection',
       'Battery Voltage Check & Terminal Cleaning',
@@ -183,7 +183,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Puncture Repair': {
     title: '🛞 Puncture Repair (₹599)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside across Bengaluru',
       '⏱️ Rapid ~30 Minutes Turnaround Time On-Site',
       '🔍 Comprehensive Bubble Leak Diagnostic & Foreign Object (Nail/Screw/Glass) Extraction',
@@ -197,7 +197,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Puncture Repair - ₹599': {
     title: '🛞 Puncture Repair (₹599)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '🏠 Doorstep Assistance at Home, Office, or Roadside across Bengaluru',
       '⏱️ Rapid ~30 Minutes Turnaround Time On-Site',
       '🔍 Comprehensive Bubble Leak Diagnostic & Foreign Object (Nail/Screw/Glass) Extraction',
@@ -211,7 +211,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Inspection & Repair': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
@@ -224,7 +224,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Inspection & Repair - ₹399': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
@@ -237,7 +237,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Bike & Scooter Inspection & Repair': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
@@ -250,7 +250,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Bike & Scooter Inspection & Repair - ₹399': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '• Professional bike and scooter inspection, accurate fault diagnosis, and expert repair recommendations at your doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
@@ -263,7 +263,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Running Repair': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
       '✓ Battery & Electrical System Check',
@@ -274,7 +274,7 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
   'Running Repair - ₹450': {
     title: 'Inspection & Repair (Starting at ₹399)',
     steps: [
-      '• YES BIKE SERVICE — Quality Bike Care at Your Doorstep',
+      '• YES BIKE SERVICE — Expert Bike & Scooter Care, Right at Your Doorstep.',
       '✓ Complete Vehicle Inspection',
       '✓ Engine & Brake Check',
       '✓ Battery & Electrical System Check',
