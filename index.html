@@ -44,15 +44,33 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
     <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17586403307"></script>
     <script>
-      window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-      gtag('js',new Date());gtag('config','G-P3S5MHQHB8');gtag('config','AW-17586403307');gtag('config','AW-18313979172');
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-P3S5MHQHB8');
+      gtag('config', 'AW-17586403307');
+      gtag('config', 'AW-18313979172');
       ['AW-17586403307/v2iuCP_DnIIdEOvv7MFB','AW-18313979172/doJMCNeauYkdEKTK5JxE','AW-18313979172/_0_OCPnK0okdEKTK5JxE','AW-17586403307/_HFpCPKBlbYdEOvv7MFB','AW-17586403307/Cz5lCL23i7cdEOvv7MFB'].forEach(function(id){gtag('event','conversion',{send_to:id,value:1.0,currency:'INR'});});
-      (function(){var l=false;function load(){if(l)return;l=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-P3S5MHQHB8';document.head.appendChild(s);}
-      window.__loadYbsGtag=load;
-      window.addEventListener('load',function(){if('requestIdleCallback' in window){window.requestIdleCallback(load,{timeout:2000});}else{setTimeout(load,250);}},{once:true});
-      ['pointerdown','keydown','scroll'].forEach(function(ev){window.addEventListener(ev,load,{once:true,passive:true});});})();
-      function gtag_report_conversion(url){if(window.__loadYbsGtag)window.__loadYbsGtag();var nav=false,cb=function(){if(!nav&&typeof url!=='undefined'){nav=true;window.location=url;}};if(typeof gtag==='function'){gtag('event','conversion',{send_to:'AW-17586403307/v2iuCP_DnIIdEOvv7MFB',value:1.0,currency:'INR',event_callback:cb});['AW-18313979172/doJMCNeauYkdEKTK5JxE','AW-18313979172/_0_OCPnK0okdEKTK5JxE','AW-17586403307/EvEbCPiDm4IdEOvv7MFB','AW-18313979172/gVmhCI-SzP8cEKTK5JxE','AW-18313979172/mupQCP_io-4cEKTK5JxE','AW-17586403307/D8AlCOPU7-scEOvv7MFB','AW-17586403307/_HFpCPKBlbYdEOvv7MFB','AW-17586403307/Cz5lCL23i7cdEOvv7MFB'].forEach(function(id){gtag('event','conversion',{send_to:id,value:1.0,currency:'INR'});});gtag('event','conversion',{send_to:'AW-17586403307/1aw0CNu6xLcdEOvv7MFB',value:1.0,currency:'INR',event_callback:cb});}return false;}
+      window.__loadYbsGtag = function(){};
+      function gtag_report_conversion(url, value, currency, transactionId){
+        var convValue = (typeof value === 'number' && isFinite(value) && value > 0) ? value : 1.0;
+        var convCurrency = currency || 'INR';
+        var nav = false;
+        var cb = function(){ if(!nav && typeof url !== 'undefined'){ nav = true; window.location = url; } };
+        if(typeof gtag === 'function'){
+          gtag('event','conversion',{send_to:'AW-17586403307/v2iuCP_DnIIdEOvv7MFB',value:convValue,currency:convCurrency,event_callback:cb});
+          ['AW-18313979172/doJMCNeauYkdEKTK5JxE','AW-18313979172/_0_OCPnK0okdEKTK5JxE','AW-17586403307/EvEbCPiDm4IdEOvv7MFB','AW-18313979172/gVmhCI-SzP8cEKTK5JxE','AW-18313979172/mupQCP_io-4cEKTK5JxE','AW-17586403307/D8AlCOPU7-scEOvv7MFB','AW-17586403307/_HFpCPKBlbYdEOvv7MFB','AW-17586403307/Cz5lCL23i7cdEOvv7MFB'].forEach(function(id){
+            gtag('event','conversion',{send_to:id,value:convValue,currency:convCurrency});
+          });
+          var finalPayload = {send_to:'AW-17586403307/1aw0CNu6xLcdEOvv7MFB',value:convValue,currency:convCurrency,event_callback:cb};
+          if(transactionId){ finalPayload.transaction_id = transactionId; }
+          gtag('event','conversion',finalPayload);
+        }
+        return false;
+      }
     </script>
   </head>
   <body>

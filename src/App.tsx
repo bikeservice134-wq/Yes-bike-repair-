@@ -476,63 +476,100 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
-  const fireLeadConversion = () => {
-    if (typeof window !== 'undefined') {
-      if ((window as any).gtag) {
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/v2iuCP_DnIIdEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-18313979172/doJMCNeauYkdEKTK5JxE',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-18313979172/_0_OCPnK0okdEKTK5JxE',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/EvEbCPiDm4IdEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-18313979172/gVmhCI-SzP8cEKTK5JxE',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-18313979172/mupQCP_io-4cEKTK5JxE',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/D8AlCOPU7-scEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/_HFpCPKBlbYdEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/Cz5lCL23i7cdEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-        (window as any).gtag('event', 'conversion', {
-          'send_to': 'AW-17586403307/1aw0CNu6xLcdEOvv7MFB',
-          'value': 1.0,
-          'currency': 'INR'
-        });
-      }
-      if ((window as any).gtag_report_conversion) {
-        (window as any).gtag_report_conversion();
-      }
+  const parseServiceValueINR = (serviceText?: string): number => {
+    if (!serviceText) return 1.0;
+    const cleaned = serviceText.replace(/,/g, '');
+    const rupeeMatch = cleaned.match(/₹\s*(\d+(?:\.\d+)?)/);
+    if (rupeeMatch) {
+      const parsed = parseFloat(rupeeMatch[1]);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    return 1.0;
+  };
+
+  const fireLeadConversion = (options?: {
+    value?: number;
+    currency?: string;
+    transactionId?: string;
+    isLeadFormSubmit?: boolean;
+  }) => {
+    if (typeof window === 'undefined') return;
+    const convValue =
+      typeof options?.value === 'number' && Number.isFinite(options.value) && options.value > 0
+        ? options.value
+        : 1.0;
+    const convCurrency = options?.currency || 'INR';
+    const gtagFn =
+      typeof window.gtag === 'function'
+        ? window.gtag
+        : (...args: unknown[]) => {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push(args);
+          };
+
+    if (options?.isLeadFormSubmit) {
+      gtagFn('event', 'conversion', {
+        send_to: 'AW-17586403307/OuGDCIvZkcsdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+        ...(options.transactionId ? { transaction_id: options.transactionId } : {}),
+      });
+    }
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/v2iuCP_DnIIdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-18313979172/doJMCNeauYkdEKTK5JxE',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-18313979172/_0_OCPnK0okdEKTK5JxE',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/EvEbCPiDm4IdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-18313979172/gVmhCI-SzP8cEKTK5JxE',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-18313979172/mupQCP_io-4cEKTK5JxE',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/D8AlCOPU7-scEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/_HFpCPKBlbYdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/Cz5lCL23i7cdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-17586403307/1aw0CNu6xLcdEOvv7MFB',
+        value: convValue,
+        currency: convCurrency,
+      });
+    }
+    if (typeof window.gtag_report_conversion === 'function') {
+      window.gtag_report_conversion(undefined, convValue, convCurrency, options?.transactionId);
     }
   };
   
@@ -902,7 +939,13 @@ Sit back and relax. We've got your bike covered!`;
     },
     preOpenedWindow?: Window | null
   ) => {
-    fireLeadConversion();
+    const conversionValue = parseServiceValueINR(details.service);
+    fireLeadConversion({
+      value: conversionValue,
+      currency: 'INR',
+      transactionId: details.bookingId,
+      isLeadFormSubmit: true,
+    });
 
     // 1. Automatically send booking details in background via AJAX
     const formattedPhone = details.phone.startsWith('+91') ? details.phone : `+91 ${details.phone}`;
