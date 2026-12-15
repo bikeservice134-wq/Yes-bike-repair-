@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { 
   Wrench, Clock, Shield, ThumbsUp, Star, CheckCircle2, ChevronDown, MapPin, 
-  PhoneCall, User, Smartphone, Settings, Tag, Bike, X, ArrowRight, ArrowUp, Mail, Sun, Moon, Calendar, Banknote, Wallet, Zap, Cog, Check, Navigation, Disc, Home, Quote, RotateCcw, Menu, Send,
+  PhoneCall, User, Smartphone, Settings, Tag, Bike, X, ArrowRight, ArrowUp, Mail, Sun, Moon, Calendar, Banknote, Wallet, Zap, Cog, Check, Navigation, Home, Quote, RotateCcw, Menu, Send,
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
@@ -1477,10 +1477,10 @@ Sit back and relax. We've got your bike covered!`;
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6">
             {[
               { label: 'Home', href: '#home' },
-              { label: 'Our Service Packages', href: '#pricing', highlight: true },
+              { label: 'Packages', href: '#pricing' },
               { label: 'Brands', href: '#brands' },
               { label: 'How It Works', href: '#how-it-works' },
               { label: 'Reviews', href: '#reviews' },
@@ -1492,11 +1492,7 @@ Sit back and relax. We've got your bike covered!`;
                 onClick={() => {
                   if (currentView !== 'home') setCurrentView('home');
                 }}
-                className={`px-2.5 lg:px-3 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
-                  item.highlight
-                    ? 'text-amber-900 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 font-black hover:bg-amber-500/25'
-                    : 'text-gray-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10 dark:hover:bg-amber-400/10'
-                }`}
+                className="relative py-1.5 text-xs font-semibold text-gray-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-amber-500 after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm"
               >
                 {item.label}
               </a>
@@ -1504,7 +1500,7 @@ Sit back and relax. We've got your bike covered!`;
           </nav>
           
           {/* Right Actions & Header Service Packages CTA */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1519,11 +1515,12 @@ Sit back and relax. We've got your bike covered!`;
                   }, 100);
                 }
               }}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-black text-[9.5px] min-[390px]:text-[10.5px] sm:text-[11.5px] lg:text-xs tracking-tight shadow-xs hover:shadow-md border border-amber-300/80 transition-all active:scale-95 min-h-[30px] sm:min-h-[32px] whitespace-nowrap cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 dark:bg-amber-400 dark:hover:bg-amber-300 text-zinc-950 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-[10.5px] min-[390px]:text-[11px] sm:text-xs tracking-tight shadow-sm hover:shadow-[0_6px_18px_rgba(245,158,11,0.35)] border border-amber-500/60 dark:border-amber-300/60 transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] min-h-[34px] sm:min-h-[36px] whitespace-nowrap cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
               aria-label="Our Service Packages"
             >
-              <Wrench className="w-2.5 h-2.5 min-[390px]:w-3 min-[390px]:h-3 sm:w-3.5 sm:h-3.5 text-zinc-950 shrink-0" />
+              <Wrench className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-zinc-950 shrink-0 transition-transform duration-150 group-hover:-rotate-12" />
               <span>Our Service Packages</span>
+              <ArrowRight className="hidden sm:inline-block w-3.5 h-3.5 text-zinc-950/80 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
 
             <button 
@@ -1566,7 +1563,7 @@ Sit back and relax. We've got your bike covered!`;
               <nav className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 text-sm font-bold">
                 {[
                   { label: 'Home', href: '#home' },
-                  { label: 'Our Service Packages', href: '#pricing' },
+                  { label: 'Packages', href: '#pricing' },
                   { label: 'Bike Brands', href: '#brands' },
                   { label: 'How It Works', href: '#how-it-works' },
                   { label: 'Reviews', href: '#reviews' },
@@ -1602,11 +1599,11 @@ Sit back and relax. We've got your bike covered!`;
                       }, 100);
                     }
                   }}
-                  className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-xs sm:text-sm font-black shadow-md border border-amber-300/80 min-h-[46px] cursor-pointer"
+                  className="group flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs sm:text-sm font-extrabold shadow-sm hover:shadow-[0_6px_18px_rgba(245,158,11,0.35)] border border-amber-500/60 transition-all duration-150 active:scale-[0.98] min-h-[46px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
-                  <Wrench className="w-4 h-4 text-zinc-950" />
+                  <Wrench className="w-4 h-4 text-zinc-950 shrink-0 transition-transform duration-150 group-hover:-rotate-12" />
                   <span>Our Service Packages</span>
-                  <ArrowRight className="w-4 h-4 text-zinc-950" />
+                  <ArrowRight className="w-4 h-4 text-zinc-950 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </button>
                 <a
                   href="tel:+917090400617"
@@ -2713,23 +2710,32 @@ Sit back and relax. We've got your bike covered!`;
               Transparent Doorstep Pricing · Zero Advance · Pay After Service
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-gray-900 dark:text-white mb-3 text-balance">
-              Bike &amp; Scooter{' '}
+              Our{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 dark:from-amber-400 dark:via-yellow-300 dark:to-amber-400">
                 Service Packages
               </span>
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-medium leading-relaxed">
-              Choose the right service package for your bike or scooter and get expert care at your doorstep.
+              Transparent doorstep care for commuter bikes, scooters, and Royal Enfield motorcycles across Bengaluru.
             </p>
 
+            {/* Unboxed Trust Metadata Strip */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-semibold text-gray-600 dark:text-zinc-400">
+              <span>Zero Advance Booking</span>
+              <span aria-hidden="true" className="text-gray-300 dark:text-zinc-700">·</span>
+              <span>Genuine OEM Spares &amp; Oil</span>
+              <span aria-hidden="true" className="text-gray-300 dark:text-zinc-700">·</span>
+              <span>~30 Min Doorstep Arrival</span>
+            </div>
+
             {/* Interactive Package Category Filter */}
-            <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 shadow-xs">
+            <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-gray-200/90 dark:border-zinc-800 shadow-sm">
               {(
                 [
                   { id: 'all', label: 'All Packages (6)' },
-                  { id: 'general', label: 'General Service' },
-                  { id: 'rescue', label: 'Breakdown & Rescue' },
-                  { id: 'royal-enfield', label: 'Royal Enfield' },
+                  { id: 'general', label: 'General Service (2)' },
+                  { id: 'rescue', label: 'Breakdown & Rescue (2)' },
+                  { id: 'royal-enfield', label: 'Royal Enfield (2)' },
                 ] as const
               ).map((tab) => {
                 const isActive = activePricingCategory === tab.id;
@@ -2737,11 +2743,12 @@ Sit back and relax. We've got your bike covered!`;
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActivePricingCategory(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`min-h-[38px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                       isActive
-                        ? 'bg-amber-500 text-zinc-950 font-extrabold shadow-xs'
-                        : 'text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-zinc-800'
+                        ? 'bg-amber-400 text-zinc-950 font-extrabold shadow-xs border border-amber-500/50'
+                        : 'text-gray-600 dark:text-zinc-300 hover:text-gray-950 dark:hover:text-white hover:bg-gray-100/90 dark:hover:bg-zinc-800 border border-transparent'
                     }`}
                   >
                     {tab.label}
@@ -2753,136 +2760,143 @@ Sit back and relax. We've got your bike covered!`;
 
           {/* CATEGORY 1: PERIODIC MAINTENANCE (₹699 & ₹1,349) */}
           {(activePricingCategory === 'all' || activePricingCategory === 'general') && (
-          <div className="mb-14 sm:mb-18">
+          <div className="mb-14 sm:mb-16">
+              <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6 pb-3 border-b border-gray-200/80 dark:border-zinc-800">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight">
+                    01. Periodic Maintenance
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 font-medium mt-0.5">
+                    12-point doorstep inspection, tuning, dry wash, and optional fresh engine oil replacement.
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-gray-500 dark:text-zinc-400 shrink-0">
+                  Bikes &amp; Scooters · Pay After Service
+                </span>
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
                 {/* Pkg 1: Basic General Service */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-4 sm:p-7 flex flex-col shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 h-full relative group hover:-translate-y-1 overflow-hidden">
-                  {/* Top Status & Discount Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-extrabold text-xs uppercase tracking-wider">
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-5 sm:p-7 flex flex-col shadow-lg hover:shadow-xl transition-all duration-200 h-full relative group">
+                  {/* Top Metadata Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                       Doorstep Standard
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-xs border border-emerald-500/20">
-                      Save ₹200 (22% OFF)
+                    <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      Save ₹200 · 22% OFF
                     </span>
                   </div>
 
-                  {/* Header */}
-                  <div className="relative z-10 mb-4">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 bg-amber-500/15 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center text-amber-600 dark:text-amber-400 ring-1 ring-amber-400/30 shrink-0">
-                        <Wrench className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white leading-tight">
-                          Basic General Service
-                        </h3>
-                        <p className="text-xs font-bold text-amber-700 dark:text-amber-300 mt-0.5">
-                          Offer Price: ₹699 · For Bikes &amp; Scooters
-                        </p>
-                      </div>
+                  {/* Card Title */}
+                  <div className="flex items-start gap-3.5 mb-4">
+                    <div className="w-12 h-12 bg-amber-500/12 dark:bg-amber-500/15 rounded-2xl flex items-center justify-center text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0">
+                      <Wrench className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white leading-tight">
+                        Basic General Service
+                      </h4>
+                      <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium mt-1">
+                        Complete 12-point general checkup &amp; tune-up for bikes and scooters
+                      </p>
                     </div>
                   </div>
 
-                  {/* Price Banner */}
-                  <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 mb-4 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
+                  {/* Standardized Price Row */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹699</span>
-                      <span className="text-base font-semibold text-gray-400 dark:text-zinc-500 line-through">₹899</span>
-                      <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">/ all-inclusive</span>
+                      <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹699</span>
+                      <span className="text-sm font-semibold text-gray-400 dark:text-zinc-500 line-through">₹899</span>
                     </div>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                      Zero Advance
+                    <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">
+                      All-inclusive · Zero Advance
                     </span>
                   </div>
 
-                  {/* Key Highlights: Clean 2x2 Spec Grid */}
-                  <div className="grid grid-cols-2 gap-2.5 mb-5">
-                    <div className="p-3 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 dark:border-amber-500/15 flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">
-                        <span>🏍️</span>
-                        <span>Location</span>
-                      </div>
-                      <span className="text-gray-900 dark:text-zinc-100 text-xs font-extrabold leading-snug">
+                  {/* Clean Hairline 2x2 Spec Strip */}
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 border-b border-gray-100 dark:border-zinc-800 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
+                        Location
+                      </span>
+                      <span className="text-gray-900 dark:text-zinc-100 font-bold leading-snug block">
                         Available at Your Doorstep
                       </span>
                     </div>
-
-                    <div className="p-3 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 dark:border-amber-500/15 flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">
-                        <span>🛡️</span>
-                        <span>Warranty</span>
-                      </div>
-                      <span className="text-gray-900 dark:text-zinc-100 text-xs font-extrabold leading-snug">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Shield className="w-3 h-3 text-emerald-500 shrink-0" />
+                        Warranty
+                      </span>
+                      <span className="text-gray-900 dark:text-zinc-100 font-bold leading-snug block">
                         500 km or 1-Month Warranty
                       </span>
                     </div>
-
-                    <div className="p-3 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 dark:border-amber-500/15 flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">
-                        <span>🔧</span>
-                        <span>Interval</span>
-                      </div>
-                      <span className="text-gray-900 dark:text-zinc-100 text-xs font-extrabold leading-snug">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Wrench className="w-3 h-3 text-amber-500 shrink-0" />
+                        Interval
+                      </span>
+                      <span className="text-gray-900 dark:text-zinc-100 font-bold leading-snug block">
                         Every 3,000 km or 3 Months
                       </span>
                     </div>
-
-                    <div className="p-3 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 dark:border-amber-500/15 flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">
-                        <span>⏱️</span>
-                        <span>Duration</span>
-                      </div>
-                      <span className="text-gray-900 dark:text-zinc-100 text-xs font-extrabold leading-snug">
-                        Service Time: Approx. 2 Hours
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Clock className="w-3 h-3 text-amber-500 shrink-0" />
+                        Duration
+                      </span>
+                      <span className="text-gray-900 dark:text-zinc-100 font-bold leading-snug block">
+                        Approx. 2 Hours
                       </span>
                     </div>
                   </div>
 
-                  {/* Service Includes: 12-Point Checklist in 2 Columns */}
-                  <div className="relative z-10 mb-5 flex-grow">
-                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white mb-2.5">
-                      <span>Service Includes:</span>
-                      <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 normal-case">12 Core Services</span>
+                  {/* Service Includes: 12-Point Checklist */}
+                  <div className="py-4 flex-grow">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-3">
+                      <span>Service Includes</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 normal-case font-extrabold">12 Core Checks</span>
                     </div>
-                    <div className="rounded-2xl bg-gray-50/90 dark:bg-zinc-800/40 border border-gray-200/70 dark:border-zinc-800 p-3.5">
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
-                        {[
-                          "Air Filter Cleaning",
-                          "Battery Voltage Check",
-                          "Brake Check & Service",
-                          "Cables & Levers Adjustment",
-                          "Chain Tension Check",
-                          "Clutch Greasing",
-                          "Dry Wash",
-                          "Electrical Check-up",
-                          "Engine Oil Check",
-                          "Greasing & Lubrication",
-                          "Oil Leakage Check",
-                          "Spark Plug Cleaning"
-                        ].map((serviceItem, idx) => (
-                          <li key={idx} className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                            <span className="text-gray-800 dark:text-zinc-100 font-semibold text-xs leading-snug">
-                              {serviceItem}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                      {[
+                        "Air Filter Cleaning",
+                        "Battery Voltage Check",
+                        "Brake Check & Service",
+                        "Cables & Levers Adjustment",
+                        "Chain Tension Check",
+                        "Clutch Greasing",
+                        "Dry Wash",
+                        "Electrical Check-up",
+                        "Engine Oil Check",
+                        "Greasing & Lubrication",
+                        "Oil Leakage Check",
+                        "Spark Plug Cleaning"
+                      ].map((serviceItem, idx) => (
+                        <li key={idx} className="flex items-center gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <span className="text-gray-700 dark:text-zinc-200 font-medium text-xs leading-snug">
+                            {serviceItem}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  {/* Actions: Book Now & View Technical Details */}
-                  <div className="relative z-10 mt-auto flex flex-col gap-2.5 pt-3.5 border-t border-gray-100 dark:border-zinc-800">
+                  {/* Actions */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-gray-100 dark:border-zinc-800">
                     <button 
+                      type="button"
                       onClick={() => { 
                         setSelectedPackage({ name: 'Basic General Service', price: '₹699' }); 
                         setIsPackageModalOpen(true); 
                       }} 
-                      className="w-full relative group/btn overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-xs sm:text-sm py-3 sm:py-3.5 px-3.5 sm:px-4 rounded-xl shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl border border-amber-500/60 shadow-[0_4px_14px_rgba(245,158,11,0.3)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.45)] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                     >
-                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-black leading-snug text-center">
-                        Book Basic General Service now <ArrowRight className="w-4 h-4 shrink-0 group-hover/btn:translate-x-1 transition-transform duration-200" />
+                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-extrabold leading-snug text-center">
+                        Book Basic General Service now <ArrowRight className="w-4 h-4 shrink-0 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
                     <button 
@@ -2890,190 +2904,159 @@ Sit back and relax. We've got your bike covered!`;
                       onClick={() => {
                         void openServiceDetails('Basic General Service', 'General Service');
                       }} 
-                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
+                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       aria-label="View Service Details for Basic General Service"
                     >
-                      <ClipboardList className="w-4 h-4 text-amber-500 group-hover/details:scale-110 transition-transform shrink-0" />
+                      <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
                       <span>View Service Details (12 Points)</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
                     </button>
                   </div>
                 </div>
 
-                {/* Pkg 2: General Service with Engine Oil (Bestseller) */}
-                <div className="relative pt-4 flex flex-col h-full transform lg:-translate-y-2 lg:hover:-translate-y-3 transition-all duration-300">
-                  {/* Top Floating Badge */}
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center whitespace-nowrap">
-                    <div className="relative bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 text-zinc-950 font-black text-xs uppercase tracking-wider py-1.5 px-4 rounded-full shadow-[0_4px_16px_rgba(245,158,11,0.45)] flex items-center gap-1.5 border border-amber-200">
-                      <span className="relative flex h-2 w-2 shrink-0">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-black opacity-60"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-black"></span>
-                      </span>
-                      <span>Most Popular • Recommended</span>
+                {/* Pkg 2: General Service with Engine Oil (Most Popular Flagship) */}
+                <div className="bg-zinc-950 rounded-2xl sm:rounded-3xl border-2 border-amber-400/85 p-5 sm:p-7 flex flex-col shadow-2xl shadow-amber-500/15 h-full relative group overflow-hidden">
+                  {/* Top Featured Highlight Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 text-amber-400 uppercase tracking-wider">
+                      Most Popular · Engine Oil Included
+                    </span>
+                    <span className="text-emerald-400 tabular-nums">
+                      Save ₹151 · 10% OFF
+                    </span>
+                  </div>
+
+                  {/* Card Title */}
+                  <div className="flex items-start gap-3.5 mb-4">
+                    <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-0.5 border border-amber-400/50 shrink-0 overflow-hidden">
+                      <img
+                        src={engineOilIcon}
+                        alt="Bosch Josh 4T Prime Engine Oil"
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain qs-icon-oil"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+                        General Service with Engine Oil
+                      </h4>
+                      <p className="text-xs text-zinc-400 font-medium mt-1">
+                        Full 12-point service + fresh Bosch 4T Prime engine oil replacement
+                      </p>
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 rounded-2xl sm:rounded-3xl border-2 border-amber-400/90 dark:border-amber-400/80 p-4 sm:p-7 pt-7 sm:pt-8 flex flex-col shadow-2xl shadow-amber-500/20 h-full relative group hover:-translate-y-1 transition-all duration-300 overflow-hidden ring-1 ring-amber-400/40">
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/15 via-amber-500/5 to-transparent pointer-events-none"></div>
-                    
-                    {/* Sub-header Badges */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4 mt-1">
-                      <span className="inline-flex items-center gap-1.5 text-amber-300 font-extrabold text-xs uppercase tracking-wider">
-                        <img
-                          src={engineOilIcon}
-                          alt="Bosch Josh 4T Prime Engine Oil"
-                          width={24}
-                          height={24}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-6 w-6 object-contain rounded-[4px] bg-white p-[1px] shrink-0 select-none"
-                        />
-                        Engine Oil Included
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-extrabold text-xs border border-emerald-400/30">
-                        Save ₹151 (10% OFF)
-                      </span>
+                  {/* Standardized Price Row */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-white/10 tabular-nums">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">₹1,349</span>
+                      <span className="text-sm font-semibold text-zinc-500 line-through">₹1,500</span>
                     </div>
+                    <span className="text-xs font-semibold text-amber-300">
+                      4T Oil Included · Zero Advance
+                    </span>
+                  </div>
 
-                    {/* Header */}
-                    <div className="relative z-10 mb-4">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
-                          <img
-                            src={engineOilIcon}
-                            alt="Bosch Josh 4T Prime Engine Oil"
-                            width={64}
-                            height={64}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-contain qs-icon-oil"
-                          />
-                        </div>
-                        <div>
-                          <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-                            General Service with Engine Oil
-                          </h3>
-                          <p className="text-xs font-bold text-amber-400 mt-0.5">
-                            Offer Price: ₹1,349 · Fresh 4T Engine Oil Included
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Price Banner */}
-                    <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 mb-4 pb-4 border-b border-white/10 tabular-nums">
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="text-4xl font-black text-white tracking-tight">₹1,349</span>
-                        <span className="text-base font-semibold text-gray-400 line-through">₹1,500</span>
-                      </div>
-                      <span className="text-xs font-semibold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-md border border-amber-400/30">
-                        Engine Oil Included
+                  {/* Clean Hairline 2x2 Spec Strip */}
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 border-b border-white/10 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1 mb-0.5">
+                        <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
+                        Location
+                      </span>
+                      <span className="text-white font-bold leading-snug block">
+                        Available at Your Doorstep
                       </span>
                     </div>
-
-                    {/* Key Highlights: Clean 2x2 Spec Grid */}
-                    <div className="grid grid-cols-2 gap-2.5 mb-5">
-                      <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col justify-between">
-                        <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">
-                          <span>🏍️</span>
-                          <span>Location</span>
-                        </div>
-                        <span className="text-white text-xs font-extrabold leading-snug">
-                          Available at Your Doorstep
-                        </span>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col justify-between">
-                        <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">
-                          <span>🛡️</span>
-                          <span>Warranty</span>
-                        </div>
-                        <span className="text-white text-xs font-extrabold leading-snug">
-                          500 Kms or 1 Month Warranty
-                        </span>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col justify-between">
-                        <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">
-                          <span>🔧</span>
-                          <span>Interval</span>
-                        </div>
-                        <span className="text-white text-xs font-extrabold leading-snug">
-                          Every 3,000 Kms or 3 Months
-                        </span>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col justify-between">
-                        <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-400 mb-0.5">
-                          <span>⏱️</span>
-                          <span>Duration</span>
-                        </div>
-                        <span className="text-white text-xs font-extrabold leading-snug">
-                          Service Time: Approx. 2 Hours
-                        </span>
-                      </div>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1 mb-0.5">
+                        <Shield className="w-3 h-3 text-emerald-400 shrink-0" />
+                        Warranty
+                      </span>
+                      <span className="text-white font-bold leading-snug block">
+                        500 km or 1-Month Warranty
+                      </span>
                     </div>
-                    
-                    {/* Service Includes: 12-Point Checklist */}
-                    <div className="relative z-10 mb-5 flex-grow">
-                      <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-white mb-2.5">
-                        <span>Service Includes:</span>
-                        <span className="text-xs font-extrabold text-amber-400 normal-case">12 Core Services</span>
-                      </div>
-                      <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
-                          {[
-                            { name: "Air Filter Cleaning", isOil: false },
-                            { name: "Battery Voltage Check", isOil: false },
-                            { name: "Brake Inspection & Servicing", isOil: false },
-                            { name: "Cables & Levers Adjustment", isOil: false },
-                            { name: "Chain Tension Check & Adjustment", isOil: false },
-                            { name: "Clutch Cable Greasing", isOil: false },
-                            { name: "Dry Wash", isOil: false },
-                            { name: "Electrical System Check-up", isOil: false },
-                            { name: "Engine Oil Replacement", isOil: true },
-                            { name: "Greasing & Lubrication", isOil: false },
-                            { name: "Engine Oil Leakage Check", isOil: false },
-                            { name: "Spark Plug Cleaning & Inspection", isOil: false },
-                          ].map((item, idx) => (
-                            <li key={idx} className="flex items-center gap-2">
-                              <CheckCircle2 className={`w-4 h-4 shrink-0 ${item.isOil ? 'text-amber-400' : 'text-emerald-400'}`} />
-                              <span className={`text-xs leading-snug ${item.isOil ? 'text-amber-300 font-black' : 'text-zinc-100 font-semibold'}`}>
-                                {item.name}
-                                {item.isOil && <span className="ml-1.5 text-[9.5px] bg-amber-400 text-zinc-950 px-1.5 py-0.5 rounded font-black uppercase align-middle">Included</span>}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1 mb-0.5">
+                        <Wrench className="w-3 h-3 text-amber-400 shrink-0" />
+                        Interval
+                      </span>
+                      <span className="text-white font-bold leading-snug block">
+                        Every 3,000 km or 3 Months
+                      </span>
                     </div>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1 mb-0.5">
+                        <Clock className="w-3 h-3 text-amber-400 shrink-0" />
+                        Duration
+                      </span>
+                      <span className="text-white font-bold leading-snug block">
+                        Approx. 2 Hours
+                      </span>
+                    </div>
+                  </div>
 
-                    {/* Actions: Book Now & View Technical Details */}
-                    <div className="relative z-10 mt-auto flex flex-col gap-2.5 pt-2 border-t border-white/10">
-                      <button 
-                        onClick={() => { 
-                          setSelectedPackage({ name: 'General Service with Engine Oil', price: '₹1,349' }); 
-                          setIsPackageModalOpen(true); 
-                        }} 
-                        className="w-full relative overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-xs sm:text-sm py-3 sm:py-3.5 px-3.5 sm:px-4 rounded-xl shadow-[0_4px_18px_rgba(245,158,11,0.45)] hover:shadow-[0_6px_25px_rgba(245,158,11,0.6)] transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <span className="relative z-10 flex items-center justify-center gap-1.5 font-black leading-snug text-center">
-                          Book General Service with Engine Oil now <ArrowRight className="w-4 h-4 shrink-0 group-hover/btn:translate-x-1 transition-transform duration-200" />
-                        </span>
-                      </button>
-                      <button 
-                        type="button"
-                        onClick={() => {
-                          void openServiceDetails('General Service with Engine Oil');
-                        }} 
-                        className="w-full text-center text-xs font-bold text-gray-200 hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-2 rounded-lg hover:bg-white/10 cursor-pointer flex items-center justify-center gap-1.5 group/details"
-                        aria-label="View Service Details for General Service with Engine Oil"
-                      >
-                        <ClipboardList className="w-4 h-4 text-amber-400 group-hover/details:scale-110 transition-transform shrink-0" />
-                        <span>View Service Details (12 Points)</span>
-                        <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform shrink-0" />
-                      </button>
+                  {/* Service Includes: 12-Point Checklist */}
+                  <div className="py-4 flex-grow">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+                      <span>Service Includes</span>
+                      <span className="text-amber-400 normal-case font-extrabold">12 Core Checks</span>
                     </div>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                      {[
+                        { name: "Air Filter Cleaning", isOil: false },
+                        { name: "Battery Voltage Check", isOil: false },
+                        { name: "Brake Inspection & Servicing", isOil: false },
+                        { name: "Cables & Levers Adjustment", isOil: false },
+                        { name: "Chain Tension Check & Adjustment", isOil: false },
+                        { name: "Clutch Cable Greasing", isOil: false },
+                        { name: "Dry Wash", isOil: false },
+                        { name: "Electrical System Check-up", isOil: false },
+                        { name: "Engine Oil Replacement (Included)", isOil: true },
+                        { name: "Greasing & Lubrication", isOil: false },
+                        { name: "Engine Oil Leakage Check", isOil: false },
+                        { name: "Spark Plug Cleaning & Inspection", isOil: false },
+                      ].map((item, idx) => (
+                        <li key={idx} className="flex items-center gap-2">
+                          <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${item.isOil ? 'text-amber-400' : 'text-emerald-400'}`} />
+                          <span className={`text-xs leading-snug ${item.isOil ? 'text-amber-300 font-bold' : 'text-zinc-200 font-medium'}`}>
+                            {item.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-white/10">
+                    <button 
+                      type="button"
+                      onClick={() => { 
+                        setSelectedPackage({ name: 'General Service with Engine Oil', price: '₹1,349' }); 
+                        setIsPackageModalOpen(true); 
+                      }} 
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl border border-amber-300/70 shadow-[0_4px_18px_rgba(245,158,11,0.4)] hover:shadow-[0_6px_24px_rgba(245,158,11,0.55)] transition-all duration-150 flex items-center justify-center gap-2 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                    >
+                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-extrabold leading-snug text-center">
+                        Book General Service with Engine Oil now <ArrowRight className="w-4 h-4 shrink-0 group-hover/btn:translate-x-1 transition-transform duration-150" />
+                      </span>
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        void openServiceDetails('General Service with Engine Oil');
+                      }} 
+                      className="w-full text-center text-xs font-bold text-zinc-200 hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-white/10 hover:border-amber-400/50 hover:bg-white/10 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      aria-label="View Service Details for General Service with Engine Oil"
+                    >
+                      <ClipboardList className="w-4 h-4 text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
+                      <span>View Service Details (12 Points)</span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3082,137 +3065,127 @@ Sit back and relax. We've got your bike covered!`;
 
           {/* CATEGORY 2: BREAKDOWN & RESCUE (₹449 & ₹599) */}
           {(activePricingCategory === 'all' || activePricingCategory === 'rescue') && (
-          <div className="mb-14 sm:mb-18">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8 pb-3 border-t border-gray-200/80 dark:border-zinc-800 pt-8 sm:pt-10">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 ring-1 ring-amber-400/30">
-                      <Zap className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                        ⚡ Quick Breakdown &amp; Emergency Rescue
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium">
-                        Rapid doorstep arrival across Bengaluru • ~30 Min arrival time • Pay after service
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-400/30 self-start sm:self-auto">
-                    ⚡ ~30 Min Arrival
-                  </span>
+          <div className="mb-14 sm:mb-16">
+              <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6 pb-3 border-b border-gray-200/80 dark:border-zinc-800">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight">
+                    02. Breakdown &amp; Emergency Rescue
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 font-medium mt-0.5">
+                    Rapid ~30 min doorstep or roadside assistance across Bengaluru for dead batteries and flat tyres.
+                  </p>
                 </div>
+                <span className="text-xs font-bold text-amber-700 dark:text-amber-400 shrink-0">
+                  Priority ~30 Min Arrival
+                </span>
+              </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
                 {/* Pkg 3: Jump Start Service */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border-2 border-amber-400/80 dark:border-amber-500/40 p-4 sm:p-6 flex flex-col shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 h-full relative group hover:-translate-y-1 overflow-hidden">
-                  <div className="absolute top-0 right-0 p-6 opacity-10 dark:opacity-5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
-                    <Zap className="w-24 h-24 text-amber-500" />
-                  </div>
-
-                  {/* Floating Top Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-extrabold text-[11px] uppercase tracking-wider border border-amber-400/40">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
-                      Quick Assistance
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-5 sm:p-7 flex flex-col shadow-lg hover:shadow-xl transition-all duration-200 h-full relative group">
+                  {/* Top Metadata Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                      Quick Assistance · ~30 Mins
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] border border-emerald-500/20">
-                      Save ₹151 (25% OFF)
+                    <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      Save ₹151 · 25% OFF
                     </span>
                   </div>
 
                   {/* Header */}
-                  <div className="relative z-10 mb-3">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center p-0.5 ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
-                        <img
-                          src={jumpStartIcon}
-                          alt="Yes Bike Service Jump Start Battery"
-                          width={64}
-                          height={64}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-contain qs-icon-bolt"
-                        />
-                      </div>
-                      <div>
-                        <h3 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-1.5">
-                          <span>Jump Start Service</span>
-                        </h3>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                          Offer Price: ₹449
-                        </div>
-                      </div>
+                  <div className="flex items-start gap-3.5 mb-4">
+                    <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center p-0.5 border border-gray-200 dark:border-zinc-700 shrink-0 overflow-hidden">
+                      <img
+                        src={jumpStartIcon}
+                        alt="Yes Bike Service Jump Start Battery"
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain qs-icon-bolt"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white leading-tight">
+                        Jump Start Service
+                      </h4>
+                      <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium mt-1">
+                        Safe 12V ECU-protected battery jump start for bikes, scooters &amp; EVs
+                      </p>
                     </div>
                   </div>
 
                   {/* Price Banner */}
-                  <div className="relative z-10 flex flex-wrap items-baseline gap-2.5 mb-4 pb-4 border-b border-gray-100 dark:border-zinc-800">
-                    <span className="text-lg font-bold text-gray-400 dark:text-zinc-500 line-through tracking-tight">₹600</span>
-                    <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹449</span>
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Save ₹151 (25% OFF)</span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹449</span>
+                      <span className="text-sm font-semibold text-gray-400 dark:text-zinc-500 line-through">₹600</span>
+                    </div>
+                    <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">
+                      Home, Office &amp; Roadside
+                    </span>
                   </div>
 
-                  {/* Key Highlights */}
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="text-base mb-0.5">🏠</span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">Doorstep</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Available</span>
+                  {/* Clean Hairline Spec Row */}
+                  <div className="grid grid-cols-3 gap-3 py-4 border-b border-gray-100 dark:border-zinc-800 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">Location</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">Doorstep / Road</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="text-base mb-0.5">⏱️</span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">30 Mins</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Arrival Time</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">ETA</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">~30 Minutes</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="text-base mb-0.5">🏍️</span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">All 2-W</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Bikes &amp; Scooters</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">Coverage</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">All 2-Wheelers</span>
                     </div>
                   </div>
 
-                  {/* What's Included / Service Highlights */}
-                  <div className="relative z-10 mb-5 flex-grow">
-                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white mb-2.5">
-                      <span>⚡ Jump Start Features:</span>
-                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 normal-case">Priority Rescue</span>
+                  {/* Features List */}
+                  <div className="py-4 flex-grow">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-3">
+                      <span>What&apos;s Included</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 normal-case font-extrabold">Priority Rescue</span>
                     </div>
-                    <ul className="space-y-2">
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20">
-                        <CheckCircle2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="text-gray-900 dark:text-white font-extrabold text-xs block">Available at Your Doorstep</span>
-                          <span className="text-[10.5px] text-gray-600 dark:text-zinc-400">Technician reaches your home, office, or roadside breakdown location</span>
-                        </div>
-                      </li>
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-gray-50/80 dark:bg-zinc-800/40 border border-gray-100 dark:border-zinc-800">
+                    <ul className="space-y-2.5">
+                      <li className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-gray-900 dark:text-white font-extrabold text-xs block">30 Minutes Arrival Time</span>
-                          <span className="text-[10.5px] text-gray-600 dark:text-zinc-400">Priority rider dispatch across all Bengaluru localities</span>
+                          <span className="text-gray-900 dark:text-white font-bold text-xs block">Available at Your Doorstep</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Technician reaches your home, office, or roadside breakdown spot</span>
                         </div>
                       </li>
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-gray-50/80 dark:bg-zinc-800/40 border border-gray-100 dark:border-zinc-800">
+                      <li className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-gray-900 dark:text-white font-extrabold text-xs block">Safe 12V High-Discharge Booster</span>
-                          <span className="text-[10.5px] text-gray-600 dark:text-zinc-400">Protected against ECU surges for bikes, scooters &amp; EVs</span>
+                          <span className="text-gray-900 dark:text-white font-bold text-xs block">30 Minutes Priority Dispatch</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Fast rider dispatch across all Bengaluru neighbourhoods</span>
+                        </div>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-gray-900 dark:text-white font-bold text-xs block">Safe 12V High-Discharge Booster</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Surge-protected jump start plus alternator charging &amp; voltage test</span>
                         </div>
                       </li>
                     </ul>
                   </div>
 
-                  {/* Actions: Book Now & View Technical Details */}
-                  <div className="relative z-10 mt-auto flex flex-col gap-2.5 pt-2 border-t border-gray-100 dark:border-zinc-800">
+                  {/* Actions */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-gray-100 dark:border-zinc-800">
                     <button 
+                      type="button"
                       onClick={() => { 
                         setSelectedPackage({ name: 'Jump Start Service', price: '₹449' }); 
                         setIsPackageModalOpen(true); 
                       }} 
-                      className="w-full relative group/btn overflow-hidden bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-sm py-3.5 px-4 rounded-xl shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-sm py-3.5 px-4 rounded-xl border border-amber-500/60 shadow-[0_4px_14px_rgba(245,158,11,0.3)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.45)] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                     >
-                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-black">
-                        Book Jump Start now <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-200" />
+                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-extrabold">
+                        Book Jump Start now <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
                     <button 
@@ -3220,136 +3193,121 @@ Sit back and relax. We've got your bike covered!`;
                       onClick={() => {
                         void openServiceDetails('Jump Start Service');
                       }} 
-                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
+                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       aria-label="View Service Details for Jump Start Service"
                     >
-                      <ClipboardList className="w-4 h-4 text-amber-500 group-hover/details:scale-110 transition-transform shrink-0" />
+                      <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
                       <span>View Service Details</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
                     </button>
                   </div>
                 </div>
 
                 {/* Pkg 4: Puncture Repair */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border-2 border-amber-400/80 dark:border-amber-500/40 p-4 sm:p-6 flex flex-col shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 h-full relative group hover:-translate-y-1 overflow-hidden">
-                  <div className="absolute top-0 right-0 p-6 opacity-10 dark:opacity-5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
-                    <Disc className="w-24 h-24 text-amber-500" />
-                  </div>
-
-                  {/* Floating Top Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-extrabold text-[11px] uppercase tracking-wider border border-amber-400/40">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
-                      Quick Assistance • 30 Mins
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-5 sm:p-7 flex flex-col shadow-lg hover:shadow-xl transition-all duration-200 h-full relative group">
+                  {/* Top Metadata Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                      Quick Assistance · ~30 Mins
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] border border-emerald-500/20">
-                      Save ₹151 (20% OFF)
+                    <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      Save ₹151 · 20% OFF
                     </span>
                   </div>
 
                   {/* Header */}
-                  <div className="relative z-10 mb-3">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center ring-1 ring-amber-400/50 shadow-sm shrink-0 overflow-hidden">
-                        <img
-                          src={punctureRepairIcon}
-                          alt="Puncture Repair"
-                          width={64}
-                          height={64}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-[138%] h-[138%] max-w-none object-contain qs-icon-tyre"
-                        />
-                      </div>
-                      <div>
-                        <h3 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-1.5">
-                          <span>Puncture Repair</span>
-                        </h3>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                          Offer Price: ₹599 <span className="text-gray-400 dark:text-zinc-500">•</span> <span className="text-emerald-600 dark:text-emerald-400 font-bold">Tubeless &amp; Tube</span>
-                        </div>
-                      </div>
+                  <div className="flex items-start gap-3.5 mb-4">
+                    <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center border border-gray-200 dark:border-zinc-700 shrink-0 overflow-hidden">
+                      <img
+                        src={punctureRepairIcon}
+                        alt="Puncture Repair"
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-[138%] h-[138%] max-w-none object-contain qs-icon-tyre"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white leading-tight">
+                        Puncture Repair
+                      </h4>
+                      <p className="text-xs text-gray-500 dark:text-zinc-400 font-medium mt-1">
+                        Tubeless plug &amp; vulcanized tube repair with digital PSI inflation
+                      </p>
                     </div>
                   </div>
 
                   {/* Price Banner */}
-                  <div className="relative z-10 flex flex-wrap items-baseline gap-2.5 mb-4 pb-4 border-b border-gray-100 dark:border-zinc-800">
-                    <span className="text-lg font-bold text-gray-400 dark:text-zinc-500 line-through tracking-tight">₹750</span>
-                    <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹599</span>
-                    <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">/ 1 tyre puncture</span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹599</span>
+                      <span className="text-sm font-semibold text-gray-400 dark:text-zinc-500 line-through">₹750</span>
+                    </div>
+                    <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">
+                      1 Tyre Puncture · Tubeless &amp; Tube
+                    </span>
                   </div>
 
-                  {/* Key Highlights */}
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="text-base mb-0.5">🏠</span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">Doorstep</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Home/Road</span>
+                  {/* Clean Hairline Spec Row */}
+                  <div className="grid grid-cols-3 gap-3 py-4 border-b border-gray-100 dark:border-zinc-800 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">Location</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">Doorstep / Road</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="text-base mb-0.5">⏱️</span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">30 Mins</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">Fast Arrival</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">ETA</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">~30 Minutes</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 dark:border-amber-400/20 text-center flex flex-col items-center justify-center min-w-0">
-                      <span className="w-7 h-7 rounded-md bg-white ring-1 ring-amber-400/40 overflow-hidden flex items-center justify-center mb-0.5 shrink-0">
-                        <img
-                          src={punctureRepairIcon}
-                          alt="Puncture Repair"
-                          width={28}
-                          height={28}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-[138%] h-[138%] max-w-none object-contain select-none"
-                        />
-                      </span>
-                      <span className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight truncate max-w-full">1 Tyre Fix</span>
-                      <span className="text-[9.5px] text-gray-500 dark:text-zinc-400 truncate max-w-full">All 2-Wheelers</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 block mb-0.5">Included</span>
+                      <span className="font-bold text-gray-900 dark:text-white block">1 Tyre Fix</span>
                     </div>
                   </div>
 
                   {/* What's Included */}
-                  <div className="relative z-10 mb-5 flex-grow">
-                    <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-gray-900 dark:text-white mb-2.5">
-                      <span>What's Included:</span>
-                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 normal-case">Emergency Fix</span>
+                  <div className="py-4 flex-grow">
+                    <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-3">
+                      <span>What&apos;s Included</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 normal-case font-extrabold">Emergency Fix</span>
                     </div>
-                    <ul className="space-y-2">
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-gray-50/80 dark:bg-zinc-800/40 border border-gray-100 dark:border-zinc-800">
+                    <ul className="space-y-2.5">
+                      <li className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
                           <span className="text-gray-900 dark:text-white font-bold text-xs block">1 Tyre Puncture Included</span>
-                          <span className="text-[10.5px] text-gray-500 dark:text-zinc-400">Heavy-duty vulcanizing plug/patch for tubeless or tube tyres</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Heavy-duty vulcanizing plug or patch for tubeless and tube tyres</span>
                         </div>
                       </li>
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-400/40 dark:border-amber-400/30">
-                        <span className="text-amber-600 dark:text-amber-400 font-black text-sm shrink-0 mt-0.5">➕</span>
+                      <li className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-gray-900 dark:text-white font-bold text-xs block">₹100 for Additional Punctures</span>
-                          <span className="text-[10.5px] text-gray-700 dark:text-zinc-300">Only ₹100 extra per each additional puncture found</span>
+                          <span className="text-gray-900 dark:text-white font-bold text-xs block">₹100 per Additional Puncture</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Transparent ₹100 add-on for any extra punctures on the same tyre</span>
                         </div>
                       </li>
-                      <li className="flex items-start gap-2 p-2 rounded-xl bg-gray-50/80 dark:bg-zinc-800/40 border border-gray-100 dark:border-zinc-800">
+                      <li className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
                           <span className="text-gray-900 dark:text-white font-bold text-xs block">PSI Air Inflation &amp; Valve Check</span>
-                          <span className="text-[10.5px] text-gray-500 dark:text-zinc-400">Accurate digital pressure inflation and valve inspection</span>
+                          <span className="text-[11.5px] text-gray-500 dark:text-zinc-400">Digital tyre pressure calibration and rim/valve leak inspection</span>
                         </div>
                       </li>
                     </ul>
                   </div>
 
-                  {/* Actions: Book Puncture Repair Now & View Technical Details */}
-                  <div className="relative z-10 mt-auto flex flex-col gap-2.5 pt-2 border-t border-gray-100 dark:border-zinc-800">
+                  {/* Actions */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-gray-100 dark:border-zinc-800">
                     <button 
+                      type="button"
                       onClick={() => { 
                         setSelectedPackage({ name: 'Puncture Repair', price: '₹599' }); 
                         setIsPackageModalOpen(true); 
                       }} 
-                      className="w-full relative group/btn overflow-hidden bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-sm py-3.5 px-4 rounded-xl shadow-[0_4px_16px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-sm py-3.5 px-4 rounded-xl border border-amber-500/60 shadow-[0_4px_14px_rgba(245,158,11,0.3)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.45)] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                     >
-                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-black">
-                        Book Puncture Repair now <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-200" />
+                      <span className="relative z-10 flex items-center justify-center gap-1.5 font-extrabold">
+                        Book Puncture Repair now <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
                     <button 
@@ -3357,12 +3315,12 @@ Sit back and relax. We've got your bike covered!`;
                       onClick={() => {
                         void openServiceDetails('Puncture Repair');
                       }} 
-                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5 group/details"
+                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       aria-label="View Service Details for Puncture Repair"
                     >
-                      <ClipboardList className="w-4 h-4 text-amber-500 group-hover/details:scale-110 transition-transform shrink-0" />
+                      <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
                       <span>View Service Details (8 Points)</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -3372,68 +3330,76 @@ Sit back and relax. We've got your bike covered!`;
 
           {/* CATEGORY 3: ROYAL ENFIELD SPECIALIZED PACKAGES (₹2,399/- & ₹3,999) */}
           {(activePricingCategory === 'all' || activePricingCategory === 'royal-enfield') && (
-          <div className="pt-2">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8 pb-3 border-t border-gray-200/80 dark:border-zinc-800 pt-8 sm:pt-10">
+          <div>
+              <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6 pb-3 border-b border-gray-200/80 dark:border-zinc-800">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-black uppercase tracking-wider border border-amber-400/30 mb-2">
-                    <Bike className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Royal Enfield Doorstep Care • Bengaluru</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 dark:text-white tracking-tight">
-                    Royal Enfield Specialized Packages
+                  <h3 className="text-lg sm:text-xl font-black text-gray-900 dark:text-white tracking-tight">
+                    03. Royal Enfield Specialized Care
                   </h3>
+                  <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 font-medium mt-0.5">
+                    Genuine OEM filters, semi-synthetic &amp; fully synthetic oils serviced by Royal Enfield specialists.
+                  </p>
                 </div>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 max-w-md font-medium">
-                  Doorstep maintenance with genuine OEM filters, authentic semi-synthetic &amp; fully synthetic engine oils, and certified Royal Enfield technicians.
-                </p>
+                <span className="text-xs font-bold text-gray-500 dark:text-zinc-400 shrink-0">
+                  Singles &amp; 650 Twins · 16-Point Care
+                </span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
                 {/* Package 1: Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-) */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border-2 border-amber-400/60 dark:border-amber-500/35 hover:border-amber-500 dark:hover:border-amber-400 p-4 sm:p-7 flex flex-col shadow-xl hover:shadow-2xl hover:shadow-amber-500/15 transition-all duration-300 relative group overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5 shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                      <span>350cc–500cc Singles (J-Series &amp; UCE)</span>
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-5 sm:p-7 flex flex-col shadow-lg hover:shadow-xl transition-all duration-200 h-full relative group">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                      350cc–500cc Singles (J-Series &amp; UCE)
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-[11px] border border-emerald-500/20">
-                      Save ₹600 (20% OFF)
+                    <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      Save ₹600 · 20% OFF
                     </span>
                   </div>
 
-                  <div className="mb-3">
+                  <div className="mb-4">
                     <h4 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-tight">
                       Royal Enfield 350cc–500cc General Service with Engine Oil
                     </h4>
                     <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1.5 font-medium leading-relaxed">
-                      Specialized doorstep maintenance for Classic 350, Hunter 350, Bullet 350, Meteor 350, Himalayan, Classic 500 &amp; Bullet 500
+                      Classic 350, Hunter 350, Bullet 350, Meteor 350, Himalayan, Classic 500 &amp; Bullet 500
                     </p>
                   </div>
 
-                  {/* Price Display */}
-                  <div className="flex flex-wrap items-baseline gap-2.5 mb-4 pb-3.5 border-b border-gray-100 dark:border-zinc-800">
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400">Service Price:</span>
-                    <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹2,399/-</span>
-                    <span className="text-base font-semibold text-gray-400 line-through">₹2,999</span>
+                  {/* Standardized Price Display */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹2,399/-</span>
+                      <span className="text-sm font-semibold text-gray-400 dark:text-zinc-500 line-through">₹2,999</span>
+                    </div>
+                    <span className="text-xs font-semibold text-gray-500 dark:text-zinc-400">
+                      Oil &amp; Filter Included
+                    </span>
                   </div>
 
-                  {/* Highlights */}
-                  <div className="grid grid-cols-2 gap-2 mb-4">
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Location</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">✅ Doorstep Service Available</span>
+                  {/* Clean Hairline Highlights */}
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 border-b border-gray-100 dark:border-zinc-800 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
+                        Location
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">Doorstep Service Available</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Warranty</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">🛡️ 500 KM / 1 Mo Warranty</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Shield className="w-3 h-3 text-emerald-500 shrink-0" />
+                        Warranty
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">500 km or 1-Month Warranty</span>
                     </div>
                   </div>
 
                   {/* Service Includes (16 Points) */}
-                  <div className="mb-4 p-3.5 rounded-2xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-gray-700 dark:text-zinc-300 mb-2.5 flex items-center justify-between">
+                  <div className="py-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-3 flex items-center justify-between">
                       <span>Service Includes</span>
-                      <span className="text-amber-600 dark:text-amber-400 font-extrabold normal-case text-[11px]">16-Point Care</span>
+                      <span className="text-amber-600 dark:text-amber-400 font-extrabold normal-case">16-Point Care</span>
                     </div>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-700 dark:text-zinc-300">
                       {[
@@ -3456,7 +3422,7 @@ Sit back and relax. We've got your bike covered!`;
                       ].map((item, idx) => (
                         <li key={idx} className="flex items-center gap-1.5">
                           <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${item.highlight ? 'text-amber-500' : 'text-emerald-500'}`} />
-                          <span className={`text-[12px] leading-snug ${item.highlight ? 'font-black text-gray-900 dark:text-white' : 'font-medium'}`}>
+                          <span className={`text-[12px] leading-snug ${item.highlight ? 'font-bold text-gray-900 dark:text-white' : 'font-medium'}`}>
                             {item.name}
                           </span>
                         </li>
@@ -3464,10 +3430,10 @@ Sit back and relax. We've got your bike covered!`;
                     </ul>
                   </div>
 
-                  {/* Model Quick Select Pills */}
+                  {/* Model Quick Select */}
                   <div className="mb-4">
-                    <span className="text-[10px] font-bold text-gray-500 dark:text-zinc-400 block mb-1.5 uppercase tracking-wide">
-                      Choose your Royal Enfield model:
+                    <span className="text-[10.5px] font-bold text-gray-500 dark:text-zinc-400 block mb-2 uppercase tracking-wider">
+                      Tap a model to quick-book:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {['Classic 350', 'Hunter 350', 'Bullet 350', 'Meteor 350', 'Himalayan 450', 'Classic 500', 'Bullet 500'].map((model) => (
@@ -3483,7 +3449,7 @@ Sit back and relax. We've got your bike covered!`;
                             setModalModel(model);
                             setIsPackageModalOpen(true);
                           }}
-                          className="text-[11px] font-bold px-3 py-2 sm:px-2.5 sm:py-1 min-h-[38px] sm:min-h-0 rounded-lg bg-gray-100 hover:bg-amber-400 hover:text-zinc-950 dark:bg-zinc-800 dark:hover:bg-amber-400 dark:hover:text-zinc-950 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-zinc-700 transition-all cursor-pointer shadow-2xs hover:scale-105"
+                          className="text-[11px] font-bold px-3 py-1.5 min-h-[34px] rounded-lg bg-gray-100 hover:bg-amber-400 hover:text-zinc-950 dark:bg-zinc-800 dark:hover:bg-amber-400 dark:hover:text-zinc-950 text-gray-800 dark:text-zinc-200 border border-gray-200/80 dark:border-zinc-700 transition-colors cursor-pointer"
                           title={`Book doorstep service for ${model}`}
                         >
                           {model}
@@ -3493,7 +3459,7 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-auto flex flex-col gap-2.5 pt-3.5 border-t border-gray-100 dark:border-zinc-800">
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-gray-100 dark:border-zinc-800">
                     <button
                       type="button"
                       onClick={() => {
@@ -3505,27 +3471,27 @@ Sit back and relax. We've got your bike covered!`;
                         setModalModel('Classic 350');
                         setIsPackageModalOpen(true);
                       }}
-                      className="w-full relative group/btn overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-sm sm:text-base py-3.5 px-4 rounded-xl sm:rounded-2xl shadow-[0_6px_22px_rgba(245,158,11,0.38)] hover:shadow-[0_8px_28px_rgba(245,158,11,0.55)] transition-all flex items-center justify-between gap-3 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 border border-amber-300/80"
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-sm sm:text-base py-3 px-4 rounded-xl sm:rounded-2xl shadow-[0_4px_16px_rgba(245,158,11,0.32)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.48)] transition-all duration-150 flex items-center justify-between gap-3 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] border border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-8 h-8 rounded-xl bg-zinc-950/15 flex items-center justify-center shrink-0 border border-zinc-950/10 group-hover/btn:scale-110 transition-transform">
+                        <span className="w-8 h-8 rounded-xl bg-zinc-950/12 flex items-center justify-center shrink-0 border border-zinc-950/10 group-hover/btn:scale-105 transition-transform duration-150">
                           <Bike className="w-4.5 h-4.5 text-zinc-950" />
                         </span>
-                        <span className="font-black text-xs sm:text-sm md:text-base tracking-tight truncate text-left">
+                        <span className="font-extrabold text-xs sm:text-sm md:text-base tracking-tight truncate text-left">
                           Book Royal Enfield 350cc–500cc Service
                         </span>
                       </span>
-                      <span className="flex items-center gap-1.5 bg-zinc-950 text-amber-400 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shrink-0 shadow-inner group-hover/btn:bg-zinc-900 transition-colors">
+                      <span className="flex items-center gap-1.5 bg-zinc-950 text-amber-400 font-black tabular-nums text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shrink-0 shadow-inner group-hover/btn:bg-zinc-900 transition-colors">
                         <span>₹2,399/-</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
 
-                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10.5px] font-bold text-gray-500 dark:text-zinc-400 text-center">
-                      <span>⚡ ~30 Min Arrival across Bengaluru</span>
-                      <span>•</span>
+                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold text-gray-500 dark:text-zinc-400 text-center">
+                      <span>~30 Min Arrival across Bengaluru</span>
+                      <span aria-hidden="true">·</span>
                       <span>Zero Advance</span>
-                      <span>•</span>
+                      <span aria-hidden="true">·</span>
                       <span>Pay After Service</span>
                     </div>
 
@@ -3534,69 +3500,83 @@ Sit back and relax. We've got your bike covered!`;
                       onClick={() => {
                         void openServiceDetails('Royal Enfield 350cc–500cc General Service with Engine Oil');
                       }}
-                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-1.5 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
-                      <ClipboardList className="w-4 h-4 text-amber-500" />
+                      <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
                       <span>View Service Includes &amp; Checklist (16 Points)</span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
                     </button>
                   </div>
                 </div>
 
                 {/* Package 2: Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999) */}
-                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border-2 border-amber-400/60 dark:border-amber-500/35 hover:border-amber-500 dark:hover:border-amber-400 p-4 sm:p-7 flex flex-col shadow-xl hover:shadow-2xl hover:shadow-amber-500/15 transition-all duration-300 relative group overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5 shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                      <span>648cc Parallel-Twin (Continental GT, Interceptor, Super Meteor)</span>
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/80 dark:hover:border-amber-500/50 p-5 sm:p-7 flex flex-col shadow-lg hover:shadow-xl transition-all duration-200 h-full relative group">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-bold">
+                    <span className="text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                      648cc Parallel-Twin Series
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-extrabold text-[11px] border border-emerald-500/20">
-                      Save ₹1,000 (20% OFF)
+                    <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">
+                      Save ₹1,000 · 20% OFF
                     </span>
                   </div>
 
-                  <div className="mb-3">
+                  <div className="mb-4">
                     <h4 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-tight">
-                      Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)
+                      Royal Enfield 650 cc General Service with Engine Oil Twin
                     </h4>
                     <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1.5 font-medium leading-relaxed">
-                      Specialized doorstep care for Continental GT 650, Interceptor 650, Super Meteor 650, Shotgun 650 &amp; Bear 650
+                      Continental GT 650, Interceptor 650, Super Meteor 650, Shotgun 650 &amp; Bear 650
                     </p>
                   </div>
 
-                  {/* Price Display */}
-                  <div className="flex flex-wrap items-baseline gap-2.5 mb-4 pb-3.5 border-b border-gray-100 dark:border-zinc-800">
-                    <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹3,999</span>
-                    <span className="text-base font-semibold text-gray-400 line-through">₹4,999</span>
-                    <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-400/30">
-                      🛢️ 100% Fully Synthetic 10W-50 (3.1L) + Twin Filter Included
+                  {/* Standardized Price Display */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gray-100 dark:border-zinc-800 tabular-nums">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">₹3,999</span>
+                      <span className="text-sm font-semibold text-gray-400 dark:text-zinc-500 line-through">₹4,999</span>
+                    </div>
+                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                      10W-50 Synthetic (3.1L) + Twin Filter
                     </span>
                   </div>
 
-                  {/* Highlights: Doorstep Available, Warranty, Interval, Oil Spec */}
-                  <div className="grid grid-cols-2 gap-2 mb-4">
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Location</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">✅ Doorstep Service Available</span>
+                  {/* Clean Hairline Highlights */}
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 border-b border-gray-100 dark:border-zinc-800 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
+                        Location
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">Doorstep Service Available</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Warranty</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">🛡️ 500 KM / 1 Mo Warranty</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Shield className="w-3 h-3 text-emerald-500 shrink-0" />
+                        Warranty
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">500 km or 1-Month Warranty</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Interval</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">🔧 Every 3,000 KM / 3 Mo</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <Wrench className="w-3 h-3 text-amber-500 shrink-0" />
+                        Interval
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">Every 3,000 km or 3 Months</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-400/5 border border-amber-500/20 text-xs">
-                      <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block mb-0.5">Engine Oil &amp; Filter</span>
-                      <span className="font-extrabold text-gray-900 dark:text-white leading-tight block">🛢️ 100% Synthetic 10W-50 + Twin Filter</span>
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 flex items-center gap-1 mb-0.5">
+                        <CheckCircle2 className="w-3 h-3 text-amber-500 shrink-0" />
+                        Oil &amp; Filter
+                      </span>
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight block">100% Synthetic 10W-50 + Filter</span>
                     </div>
                   </div>
 
                   {/* Service Includes (16 Points) */}
-                  <div className="mb-4 p-3.5 rounded-2xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-gray-700 dark:text-zinc-300 mb-2.5 flex items-center justify-between">
+                  <div className="py-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-3 flex items-center justify-between">
                       <span>Service Includes</span>
-                      <span className="text-amber-600 dark:text-amber-400 font-extrabold normal-case text-[11px]">16-Point Care</span>
+                      <span className="text-amber-600 dark:text-amber-400 font-extrabold normal-case">16-Point Care</span>
                     </div>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-700 dark:text-zinc-300">
                       {[
@@ -3619,7 +3599,7 @@ Sit back and relax. We've got your bike covered!`;
                       ].map((item, idx) => (
                         <li key={idx} className="flex items-center gap-1.5">
                           <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${item.highlight ? 'text-amber-500' : 'text-emerald-500'}`} />
-                          <span className={`text-[12px] leading-snug ${item.highlight ? 'font-black text-gray-900 dark:text-white' : 'font-medium'}`}>
+                          <span className={`text-[12px] leading-snug ${item.highlight ? 'font-bold text-gray-900 dark:text-white' : 'font-medium'}`}>
                             {item.name}
                           </span>
                         </li>
@@ -3627,10 +3607,10 @@ Sit back and relax. We've got your bike covered!`;
                     </ul>
                   </div>
 
-                  {/* Model Quick Select Pills */}
+                  {/* Model Quick Select */}
                   <div className="mb-4">
-                    <span className="text-[10px] font-bold text-gray-500 dark:text-zinc-400 block mb-1.5 uppercase tracking-wide">
-                      Choose your 650 Twin model:
+                    <span className="text-[10.5px] font-bold text-gray-500 dark:text-zinc-400 block mb-2 uppercase tracking-wider">
+                      Tap a 650 Twin model to quick-book:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {['Interceptor 650', 'Continental GT 650', 'Super Meteor 650', 'Shotgun 650', 'Bear 650'].map((model) => (
@@ -3646,7 +3626,7 @@ Sit back and relax. We've got your bike covered!`;
                             setModalModel(model);
                             setIsPackageModalOpen(true);
                           }}
-                          className="text-[11px] font-bold px-3 py-2 sm:px-2.5 sm:py-1 min-h-[38px] sm:min-h-0 rounded-lg bg-gray-100 hover:bg-amber-400 hover:text-zinc-950 dark:bg-zinc-800 dark:hover:bg-amber-400 dark:hover:text-zinc-950 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-zinc-700 transition-all cursor-pointer shadow-2xs hover:scale-105"
+                          className="text-[11px] font-bold px-3 py-1.5 min-h-[34px] rounded-lg bg-gray-100 hover:bg-amber-400 hover:text-zinc-950 dark:bg-zinc-800 dark:hover:bg-amber-400 dark:hover:text-zinc-950 text-gray-800 dark:text-zinc-200 border border-gray-200/80 dark:border-zinc-700 transition-colors cursor-pointer"
                           title={`Book doorstep service for ${model}`}
                         >
                           {model}
@@ -3655,8 +3635,8 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
                   </div>
 
-                  {/* Actions: Primary CTA, WhatsApp, & Checklist */}
-                  <div className="mt-auto flex flex-col gap-2.5 pt-3.5 border-t border-gray-100 dark:border-zinc-800">
+                  {/* Actions */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-4 border-t border-gray-100 dark:border-zinc-800">
                     <button
                       type="button"
                       onClick={() => {
@@ -3668,27 +3648,27 @@ Sit back and relax. We've got your bike covered!`;
                         setModalModel('Interceptor 650');
                         setIsPackageModalOpen(true);
                       }}
-                      className="w-full relative group/btn overflow-hidden bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:via-amber-400 hover:to-yellow-400 text-zinc-950 font-black text-sm sm:text-base py-3.5 px-4 rounded-xl sm:rounded-2xl shadow-[0_6px_22px_rgba(245,158,11,0.38)] hover:shadow-[0_8px_28px_rgba(245,158,11,0.55)] transition-all flex items-center justify-between gap-3 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 border border-amber-300/80"
+                      className="w-full relative group/btn overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-sm sm:text-base py-3 px-4 rounded-xl sm:rounded-2xl shadow-[0_4px_16px_rgba(245,158,11,0.32)] hover:shadow-[0_6px_22px_rgba(245,158,11,0.48)] transition-all duration-150 flex items-center justify-between gap-3 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] border border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-8 h-8 rounded-xl bg-zinc-950/15 flex items-center justify-center shrink-0 border border-zinc-950/10 group-hover/btn:scale-110 transition-transform">
+                        <span className="w-8 h-8 rounded-xl bg-zinc-950/12 flex items-center justify-center shrink-0 border border-zinc-950/10 group-hover/btn:scale-105 transition-transform duration-150">
                           <Bike className="w-4.5 h-4.5 text-zinc-950" />
                         </span>
-                        <span className="font-black text-xs sm:text-sm md:text-base tracking-tight truncate text-left">
+                        <span className="font-extrabold text-xs sm:text-sm md:text-base tracking-tight truncate text-left">
                           Book Royal Enfield 650 cc Twin Service now
                         </span>
                       </span>
-                      <span className="flex items-center gap-1.5 bg-zinc-950 text-amber-400 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shrink-0 shadow-inner group-hover/btn:bg-zinc-900 transition-colors">
+                      <span className="flex items-center gap-1.5 bg-zinc-950 text-amber-400 font-black tabular-nums text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shrink-0 shadow-inner group-hover/btn:bg-zinc-900 transition-colors">
                         <span>₹3,999</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
 
-                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10.5px] font-bold text-gray-500 dark:text-zinc-400 text-center">
-                      <span>⚡ ~30 Min Arrival across Bengaluru</span>
-                      <span>•</span>
+                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold text-gray-500 dark:text-zinc-400 text-center">
+                      <span>~30 Min Arrival across Bengaluru</span>
+                      <span aria-hidden="true">·</span>
                       <span>Zero Advance</span>
-                      <span>•</span>
+                      <span aria-hidden="true">·</span>
                       <span>Pay After Service</span>
                     </div>
 
@@ -3697,10 +3677,11 @@ Sit back and relax. We've got your bike covered!`;
                       onClick={() => {
                         void openServiceDetails('Royal Enfield 650 cc General Service with Engine Oil Twin');
                       }}
-                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-600 dark:text-gray-200 dark:hover:text-amber-400 transition-colors min-h-[42px] sm:min-h-0 py-2.5 sm:py-1.5 rounded-lg hover:bg-gray-100/70 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full text-center text-xs font-bold text-gray-700 hover:text-amber-700 dark:text-zinc-200 dark:hover:text-amber-300 transition-colors min-h-[42px] sm:min-h-[38px] py-2 rounded-xl border border-gray-200/80 dark:border-zinc-800 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:bg-amber-50/50 dark:hover:bg-zinc-800/80 cursor-pointer flex items-center justify-center gap-1.5 group/details focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
-                      <ClipboardList className="w-4 h-4 text-amber-500" />
+                      <ClipboardList className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover/details:scale-110 transition-transform duration-150 shrink-0" />
                       <span>View Full Service Details &amp; Checklist (16 Points)</span>
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover/details:translate-y-0.5 transition-transform duration-150 shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -4546,9 +4527,9 @@ Sit back and relax. We've got your bike covered!`;
               <a
                 href="tel:+917090400617"
                 onClick={() => fireLeadConversion()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-black transition-all border border-zinc-700/80 transform hover:-translate-y-0.5 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-black transition-all border border-zinc-700/80 transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
               >
-                <PhoneCall className="w-4 h-4 text-amber-400" />
+                <PhoneCall className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Call Now</span>
               </a>
             </div>
@@ -4593,7 +4574,7 @@ Sit back and relax. We've got your bike covered!`;
                   onClick={() => fireLeadConversion()}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 text-xs font-extrabold transition-all shadow-sm transform hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <PhoneCall className="w-3.5 h-3.5 text-amber-400" />
+                  <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>Call Now</span>
                 </a>
               </div>
@@ -5869,7 +5850,7 @@ Sit back and relax. We've got your bike covered!`;
         <a
           href="tel:+917090400617"
           onClick={() => fireLeadConversion()}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white text-xs font-black shadow-xl border border-zinc-700/80 hover:border-amber-400 transition-all cursor-pointer group hover:-translate-y-0.5"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white text-xs font-black shadow-xl border border-zinc-700/80 hover:border-amber-400 transition-all cursor-pointer group hover:-translate-y-0.5 whitespace-nowrap"
           title="Call Now"
           aria-label="Call Now"
         >
