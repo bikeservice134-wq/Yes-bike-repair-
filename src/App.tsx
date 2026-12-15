@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { 
   Wrench, Clock, Shield, ThumbsUp, Star, CheckCircle2, ChevronDown, MapPin, 
-  Phone, PhoneCall, User, Smartphone, Settings, Tag, Bike, X, ArrowRight, ArrowUp, Mail, Sun, Moon, Calendar, Banknote, Wallet, Zap, Cog, Check, Navigation, Disc, Home, Quote, RotateCcw, Menu, Send,
+  PhoneCall, User, Smartphone, Settings, Tag, Bike, X, ArrowRight, ArrowUp, Mail, Sun, Moon, Calendar, Banknote, Wallet, Zap, Cog, Check, Navigation, Disc, Home, Quote, RotateCcw, Menu, Send,
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
@@ -1505,16 +1505,6 @@ Sit back and relax. We've got your bike covered!`;
           
           {/* Right Actions & Header Service Packages CTA */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* Desktop Direct Call Hotline */}
-            <a
-              href="tel:+917090400617"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full text-xs font-black text-gray-800 dark:text-zinc-200 hover:text-amber-600 dark:hover:text-amber-400 bg-gray-100/90 dark:bg-zinc-800/90 border border-gray-200/70 dark:border-zinc-700/70 transition-colors shadow-2xs shrink-0 cursor-pointer"
-              title="Call Helpline"
-            >
-              <Phone className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>+91 70904 00617</span>
-            </a>
-
             <button
               type="button"
               onClick={() => {
@@ -1620,10 +1610,14 @@ Sit back and relax. We've got your bike covered!`;
                 </button>
                 <a
                   href="tel:+917090400617"
-                  className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white text-xs sm:text-sm font-black border border-gray-200 dark:border-zinc-700 min-h-[46px] cursor-pointer"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    fireLeadConversion();
+                  }}
+                  className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-md min-h-[46px] cursor-pointer"
                 >
-                  <Phone className="w-4 h-4 text-amber-500" />
-                  <span>Call Helpline</span>
+                  <PhoneCall className="w-4 h-4 shrink-0" />
+                  <span>Call Now</span>
                 </a>
               </div>
             </div>
@@ -1704,7 +1698,7 @@ Sit back and relax. We've got your bike covered!`;
 
                     {/* Subtitle Description */}
                     <p className="hero-anim-subtitle max-w-lg mb-2.5 text-center md:text-left text-[10.5px] sm:text-[11.5px] lg:text-xs text-gray-600 dark:text-zinc-300 font-medium leading-snug">
-                      Need bike or scooter service? Book a Doorstep Service Across Bengaluru in seconds. We bring professional two-wheeler servicing and repairs straight to your home, office, or roadside location.
+                      Get professional bike and scooter servicing right at your doorstep in Bengaluru. Enjoy hassle-free booking, transparent pricing, and trusted mechanics for reliable repairs at your home or office.
                     </p>
 
                     {/* 4 Trust Highlights */}
@@ -1867,10 +1861,10 @@ Sit back and relax. We've got your bike covered!`;
                         <YesBikeLogo priority={true} size={18} className="w-4.5 h-4.5 shrink-0" />
                         <div className="min-w-0">
                           <h2 className="text-[10.5px] sm:text-[11px] font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
-                            Quick Doorstep Booking
+                            Quick &amp; Easy Booking
                           </h2>
-                          <p className="text-[8.5px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                            Doorstep care across Bengaluru
+                          <p className="text-[7.5px] sm:text-[8.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                            Doorstep Bike &amp; Scooter Service Across Bengaluru
                           </p>
                         </div>
                       </div>
@@ -1928,15 +1922,26 @@ Sit back and relax. We've got your bike covered!`;
                         </div>
 
                         <div className="space-y-1.5">
-                          <a
-                            href={lastConfirmedBooking.whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full h-9 px-3 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                          >
-                            <span>Contact Your Mechanic on WhatsApp</span>
-                            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                          </a>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <a
+                              href={lastConfirmedBooking.whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => fireLeadConversion()}
+                              className="h-9 px-2.5 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                            >
+                              <span>WhatsApp</span>
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            </a>
+                            <a
+                              href="tel:+917090400617"
+                              onClick={() => fireLeadConversion()}
+                              className="h-9 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                            >
+                              <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span>Call Now</span>
+                            </a>
+                          </div>
                           <div className="grid grid-cols-2 gap-1.5">
                             <button
                               type="button"
@@ -2518,7 +2523,7 @@ Sit back and relax. We've got your bike covered!`;
                 className="inline-flex items-center gap-2.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-sm sm:text-base py-3.5 px-8 rounded-full shadow-md shadow-amber-500/25 hover:-translate-y-0.5 transition-all cursor-pointer group"
               >
                 <Wrench className="w-4 h-4 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                <span>Book your service and repair today</span>
+                <span>Book Your Service Today</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
               </a>
             </div>
@@ -2689,7 +2694,7 @@ Sit back and relax. We've got your bike covered!`;
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-xs sm:text-sm tracking-wide shadow-md shadow-amber-500/25 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer group"
             >
               <Wrench className="w-4 h-4 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-              <span>Book your service and repair today</span>
+              <span>Book Your Service Today</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
             </button>
           </div>
@@ -4033,10 +4038,10 @@ Sit back and relax. We've got your bike covered!`;
                 <YesBikeLogo size={18} className="w-4.5 h-4.5 shrink-0" />
                 <div className="min-w-0">
                   <h2 className="text-[10.5px] sm:text-xs font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
-                    Quick Doorstep Booking
+                    Quick &amp; Easy Booking
                   </h2>
-                  <p className="text-[8.5px] sm:text-[9.5px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
-                    Doorstep care across Bengaluru
+                  <p className="text-[8px] sm:text-[9px] text-gray-500 dark:text-zinc-400 font-medium leading-tight">
+                    Doorstep Bike &amp; Scooter Service Across Bengaluru
                   </p>
                 </div>
               </div>
@@ -4535,15 +4540,16 @@ Sit back and relax. We've got your bike covered!`;
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-xs sm:text-sm font-black transition-all shadow-md shadow-amber-500/25 transform hover:-translate-y-0.5 cursor-pointer group"
               >
                 <Wrench className="w-4 h-4 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                <span>Book your service and repair today</span>
+                <span>Book Your Service Today</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
               </button>
               <a
                 href="tel:+917090400617"
+                onClick={() => fireLeadConversion()}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-black transition-all border border-zinc-700/80 transform hover:-translate-y-0.5 cursor-pointer"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400" />
-                <span>Call Helpline: +91 70904 00617</span>
+                <span>Call Now</span>
               </a>
             </div>
           </div>
@@ -4580,14 +4586,15 @@ Sit back and relax. We've got your bike covered!`;
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-xs font-extrabold transition-all shadow-md shadow-amber-500/25 transform hover:-translate-y-0.5 cursor-pointer group"
                 >
                   <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                  <span>Book your service and repair today</span>
+                  <span>Book Your Service Today</span>
                 </button>
                 <a
                   href="tel:+917090400617"
+                  onClick={() => fireLeadConversion()}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 text-xs font-extrabold transition-all shadow-sm transform hover:-translate-y-0.5 cursor-pointer"
                 >
-                  <Phone className="w-3.5 h-3.5 text-amber-400" />
-                  Call Helpline
+                  <PhoneCall className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Call Now</span>
                 </a>
               </div>
 
@@ -4685,7 +4692,7 @@ Sit back and relax. We've got your bike covered!`;
                       }}
                       className="font-black text-amber-400 hover:text-amber-300 transition-colors block text-sm cursor-pointer text-left group flex items-center gap-1.5"
                     >
-                      <span>Book your service and repair today</span>
+                      <span>Book Your Service Today</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
                     </button>
                     <span className="text-[11px] font-semibold text-emerald-400">Instant doorstep mechanic dispatch</span>
@@ -5856,8 +5863,23 @@ Sit back and relax. We've got your bike covered!`;
 
 
 
-      {/* FLOATING WHATSAPP BUTTON (DESKTOP ONLY) */}
-      <div className="hidden md:flex fixed z-[85] right-6 bottom-6 items-center">
+      {/* FLOATING CALL & WHATSAPP BUTTONS (DESKTOP ONLY) */}
+      <div className="hidden md:flex fixed z-[85] right-6 bottom-6 flex-col items-end gap-2.5">
+        {/* Desktop Floating Call Now Button */}
+        <a
+          href="tel:+917090400617"
+          onClick={() => fireLeadConversion()}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white text-xs font-black shadow-xl border border-zinc-700/80 hover:border-amber-400 transition-all cursor-pointer group hover:-translate-y-0.5"
+          title="Call Now"
+          aria-label="Call Now"
+        >
+          <span className="w-6 h-6 rounded-full bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+          </span>
+          <span>Call Now</span>
+        </a>
+
+        <div className="flex items-center">
         {/* Desktop Help Label Bubble */}
         <a
           href="https://wa.me/917090400617?text=Hi%20Yes%20Bike%20Service,%20I%20need%20doorstep%20mechanic%20service%20in%20Bengaluru."
@@ -5865,7 +5887,7 @@ Sit back and relax. We've got your bike covered!`;
           rel="noopener noreferrer"
           onClick={() => fireLeadConversion()}
           className="flex items-center gap-2 px-3.5 py-2 mr-2.5 rounded-full bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xs font-black shadow-xl border border-gray-200 dark:border-zinc-800 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all cursor-pointer group hover:-translate-y-0.5"
-          title="Chat on WhatsApp (+91 7090400617)"
+          title="Chat on WhatsApp"
         >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -5883,7 +5905,7 @@ Sit back and relax. We've got your bike covered!`;
           onClick={() => fireLeadConversion()}
           className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white shadow-[0_4px_22px_rgba(37,211,102,0.5)] hover:shadow-[0_8px_32px_rgba(37,211,102,0.65)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-pointer group"
           aria-label="Chat on WhatsApp"
-          title="Chat on WhatsApp (+91 7090400617)"
+          title="Chat on WhatsApp"
         >
           {/* Subtle pulse ring */}
           <span className="absolute -inset-1 rounded-full bg-[#25D366]/30 animate-pulse pointer-events-none"></span>
@@ -5892,6 +5914,7 @@ Sit back and relax. We've got your bike covered!`;
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
           </svg>
         </a>
+        </div>
       </div>
 
       {/* MOBILE STICKY BOTTOM ACTION BAR (MATCHING REFERENCE EXACTLY) */}
@@ -5902,13 +5925,25 @@ Sit back and relax. We've got your bike covered!`;
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => fireLeadConversion()}
-          className="w-[44px] h-[44px] sm:w-[48px] sm:h-[48px] aspect-square rounded-[14px] sm:rounded-[16px] bg-[#25D366] hover:bg-[#20ba5a] text-white shadow-[0_4px_14px_rgba(37,211,102,0.35)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all"
+          className="w-[42px] h-[42px] sm:w-[46px] sm:h-[46px] aspect-square rounded-[13px] sm:rounded-[15px] bg-[#25D366] hover:bg-[#20ba5a] text-white shadow-[0_4px_14px_rgba(37,211,102,0.35)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all"
           aria-label="Chat on WhatsApp"
-          title="Chat on WhatsApp (+91 70904 00617)"
+          title="Chat on WhatsApp"
         >
-          <svg aria-hidden="true" className="w-6 h-6 sm:w-6.5 sm:h-6.5 fill-white shrink-0" viewBox="0 0 24 24">
+          <svg aria-hidden="true" className="w-5.5 h-5.5 sm:w-6 sm:h-6 fill-white shrink-0" viewBox="0 0 24 24">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
           </svg>
+        </a>
+
+        {/* Middle: Call Now Action Button */}
+        <a
+          href="tel:+917090400617"
+          onClick={() => fireLeadConversion()}
+          className="h-[42px] sm:h-[46px] px-3 sm:px-3.5 rounded-[13px] sm:rounded-[15px] bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-zinc-700/80 shadow-md flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all whitespace-nowrap"
+          aria-label="Call Now"
+          title="Call Now"
+        >
+          <PhoneCall className="w-4 h-4 text-amber-400 shrink-0" />
+          <span className="text-[11.5px] sm:text-[13px] font-black">Call Now</span>
         </a>
 
         {/* Right: Rounded Amber Button with Black Wrench & Text */}
@@ -5925,11 +5960,11 @@ Sit back and relax. We've got your bike covered!`;
               }, 100);
             }
           }}
-          className="flex-1 min-w-0 h-[44px] sm:h-[48px] px-3 sm:px-4 rounded-[14px] sm:rounded-[16px] bg-gradient-to-r from-[#FFC72C] via-[#FFB800] to-[#FFA700] hover:from-[#FFD043] hover:to-[#FFB000] text-black font-black shadow-[0_4px_18px_rgba(245,158,11,0.35)] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 group"
+          className="flex-1 min-w-0 h-[42px] sm:h-[46px] px-2.5 sm:px-4 rounded-[13px] sm:rounded-[15px] bg-gradient-to-r from-[#FFC72C] via-[#FFB800] to-[#FFA700] hover:from-[#FFD043] hover:to-[#FFB000] text-black font-black shadow-[0_4px_18px_rgba(245,158,11,0.35)] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5 group"
         >
-          <Wrench className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-black shrink-0 stroke-[2.5] group-hover:rotate-12 transition-transform duration-300" />
-          <span className="text-[11.5px] min-[375px]:text-[13px] sm:text-[14.5px] font-black text-black tracking-tight truncate">
-            Book your service and repair today
+          <Wrench className="w-3.5 h-3.5 min-[390px]:w-4 sm:w-4.5 sm:h-4.5 text-black shrink-0 stroke-[2.5] group-hover:rotate-12 transition-transform duration-300" />
+          <span className="text-[10px] min-[390px]:text-[11px] sm:text-[13.5px] font-black text-black tracking-tight whitespace-nowrap truncate">
+            Book Your Service Today
           </span>
         </button>
       </div>
@@ -6111,15 +6146,26 @@ Sit back and relax. We've got your bike covered!`;
               </div>
 
               <div className="space-y-1.5 pt-0.5">
-                <a
-                  href={lastConfirmedBooking.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full h-9 px-3 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                >
-                  <span>Contact Your Mechanic on WhatsApp</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                </a>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <a
+                    href={lastConfirmedBooking.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => fireLeadConversion()}
+                    className="h-9 px-2.5 rounded-lg bg-[#0B8722] hover:bg-[#09731c] text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                  >
+                    <span>WhatsApp</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                  <a
+                    href="tel:+917090400617"
+                    onClick={() => fireLeadConversion()}
+                    className="h-9 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>Call Now</span>
+                  </a>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsConfirmationModalOpen(false)}
