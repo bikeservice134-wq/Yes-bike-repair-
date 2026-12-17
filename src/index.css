@@ -6,6 +6,11 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   max-width: 100%;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 @keyframes scroll {
