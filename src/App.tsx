@@ -1457,7 +1457,9 @@ Sit back and relax. We've got your bike covered!`;
     <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 font-sans transition-colors duration-300">
       
       {/* HEADER */}
-      <header className="fixed top-0 w-full z-50 bg-white/95 dark:bg-zinc-950/95 border-b border-zinc-200/80 dark:border-zinc-800/80 backdrop-blur-xl shadow-xs">
+      <header className="fixed top-0 w-full z-50 bg-white/95 dark:bg-zinc-950/95 border-b border-amber-300/60 dark:border-amber-500/25 backdrop-blur-xl shadow-[0_4px_20px_rgba(24,24,27,0.05)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+        {/* Top brand accent hairline */}
+        <div className="h-[2.5px] w-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500" aria-hidden="true"></div>
         <div className="max-w-7xl mx-auto px-2.5 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Brand Logo Lockup */}
           <button 
@@ -1467,17 +1469,17 @@ Sit back and relax. We've got your bike covered!`;
               setIsMobileMenuOpen(false); 
               window.scrollTo({ top: 0, behavior: 'smooth' }); 
             }} 
-            className="group flex items-center gap-1.5 sm:gap-2.5 text-left cursor-pointer min-w-0 focus:outline-none"
+            className="group flex items-center gap-1.5 sm:gap-2.5 text-left cursor-pointer min-w-0 shrink-0 focus:outline-none"
           >
-            <YesBikeLogo priority={true} className="w-7 h-7 sm:w-10 sm:h-10 group-hover:scale-105 transition-transform duration-200 shrink-0" />
-            <span className="text-[12px] min-[375px]:text-[13.5px] sm:text-lg lg:text-xl font-black tracking-tight leading-none truncate">
-              <span className="text-amber-500">Yes</span>{' '}
+            <YesBikeLogo priority={true} className="w-7 h-7 sm:w-9 sm:h-9 lg:w-10 lg:h-10 ring-2 ring-amber-400/70 group-hover:scale-105 transition-transform duration-200 shrink-0" />
+            <span className="text-[13px] min-[375px]:text-[14.5px] sm:text-lg lg:text-[21px] font-black tracking-[-0.02em] leading-none whitespace-nowrap">
+              <span className="text-amber-600 dark:text-amber-400">Yes</span>{' '}
               <span className="text-zinc-950 dark:text-white">Bike Service</span>
             </span>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-4 lg:gap-6">
+          <nav className="hidden md:flex items-center gap-2.5 lg:gap-5">
             {[
               { label: 'Home', href: '#home' },
               { label: 'Packages', href: '#pricing' },
@@ -1493,7 +1495,7 @@ Sit back and relax. We've got your bike covered!`;
                 onClick={() => {
                   if (currentView !== 'home') setCurrentView('home');
                 }}
-                className="relative py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-amber-500 after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm"
+                className="relative py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-gradient-to-r after:from-amber-500 after:to-emerald-500 after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm"
               >
                 {item.label}
               </a>
@@ -1553,7 +1555,7 @@ Sit back and relax. We've got your bike covered!`;
                 <YesBikeLogo className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
                 <div className="min-w-0">
                   <span className="text-base font-black tracking-tight leading-tight block text-zinc-950 dark:text-white">
-                    <span className="text-amber-500">YES</span> BIKE SERVICE
+                    <span className="text-amber-600 dark:text-amber-400">Yes</span> Bike Service
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
                     Bengaluru's Trusted Two-Wheeler Care • Doorstep Service
@@ -1680,20 +1682,25 @@ Sit back and relax. We've got your bike covered!`;
                     </h1>
 
                     {/* 30-Minute Mechanic Banner Pill */}
-                    <div className="hero-anim-banner mb-2.5 inline-flex items-center justify-center relative overflow-hidden rounded-2xl sm:rounded-full bg-amber-50/95 dark:bg-zinc-900/95 border border-amber-300/80 dark:border-amber-500/35 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-zinc-950 dark:text-amber-200 max-w-full transition-transform duration-300 hover:scale-[1.015]">
-                      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/60 dark:via-amber-400/15 to-transparent animate-badge-shimmer pointer-events-none"></span>
-                      <span className="relative flex items-center gap-1.5 sm:gap-2 text-center sm:text-left">
-                        <span className="animate-bolt-spark flex items-center justify-center w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-black shrink-0 border border-amber-500/50">
-                          ⚡
+                    <div className="hero-anim-banner mb-2.5 inline-flex max-w-full rounded-2xl sm:rounded-full p-[1.5px] bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400 shadow-[0_6px_22px_rgba(245,158,11,0.22)] dark:shadow-[0_6px_24px_rgba(245,158,11,0.28)] transition-transform duration-300 hover:scale-[1.015]">
+                      <div className="relative overflow-hidden flex items-center justify-center rounded-[14.5px] sm:rounded-full bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-white w-full">
+                        <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-amber-300/20 to-transparent animate-badge-shimmer pointer-events-none"></span>
+                        <span className="relative flex items-center gap-1.5 sm:gap-2 text-center sm:text-left">
+                          <span className="animate-bolt-spark flex items-center justify-center w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 text-zinc-950 text-[10px] font-black shrink-0 shadow-xs shadow-amber-400/60">
+                            ⚡
+                          </span>
+                          <strong className="font-black text-zinc-100 text-[11px] sm:text-xs md:text-sm tracking-tight">
+                            Get a Trusted Mechanic at Your Doorstep in{' '}
+                            <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 bg-clip-text text-transparent font-black">
+                              Just 30 Minutes!
+                            </span>
+                          </strong>
+                          <span className="relative flex h-2 w-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                          </span>
                         </span>
-                        <strong className="font-black text-zinc-950 dark:text-amber-200 text-[11px] sm:text-xs md:text-sm">
-                          Get a Trusted Mechanic at Your Doorstep in Just 30 Minutes!
-                        </strong>
-                        <span className="relative flex h-2 w-2 shrink-0">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                        </span>
-                      </span>
+                      </div>
                     </div>
 
                     {/* Subtitle Description */}
@@ -1722,13 +1729,73 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
 
                     {/* 5. Quick Services Selector - Small Size Buttons */}
-                    <div className="w-full max-w-[348px] sm:max-w-[380px] mb-2">
+                    <div className="w-full max-w-[336px] sm:max-w-[372px] mb-2">
                       <div className="grid grid-cols-4 gap-1 sm:gap-1.5 w-full">
                         {[
-                          { id: "Basic General Service - ₹699", icon: "🛠️", iconImg: "", iconAlt: "", iconAnim: "qs-icon-tools", label: "Basic General Service", price: "₹699", isSmall: true, cardAnim: "qs-card-0" },
-                          { id: "General Service with Engine Oil - ₹1,349", icon: "", iconImg: engineOilIcon, iconAlt: "Bosch Josh 4T Prime Engine Oil", iconAnim: "qs-icon-oil", label: "Service + Oil", price: "₹1,349", cardAnim: "qs-card-1", isSquareIcon: true, isLargerSquare: true },
-                          { id: "Jump Start Service - ₹449", icon: "", iconImg: jumpStartIcon, iconAlt: "Yes Bike Service Jump Start Battery", iconAnim: "qs-icon-bolt", label: "Jump Start", price: "₹449", cardAnim: "qs-card-2", isSquareIcon: true, isLargerSquare: true },
-                          { id: "Puncture Repair - ₹599", icon: "", iconImg: punctureRepairIcon, iconAlt: "Puncture Repair", iconAnim: "qs-icon-tyre", label: "Puncture Repair", price: "₹599", isSmall: true, cardAnim: "qs-card-3", isSquareIcon: true, isZoomedTyre: true },
+                          {
+                            id: "Basic General Service - ₹699",
+                            icon: "🛠️",
+                            iconImg: "",
+                            iconAlt: "",
+                            iconAnim: "qs-icon-tools",
+                            label: "Basic General Service",
+                            price: "₹699",
+                            isSmall: true,
+                            cardAnim: "qs-card-0",
+                            selectedClass: "qs-selected-glow bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 text-zinc-950 border-amber-600/60 font-black shadow-[0_3px_10px_rgba(245,158,11,0.3)] ring-1 ring-amber-400/60 scale-[1.02]",
+                            unselectedClass: "bg-amber-50/85 dark:bg-amber-950/35 border-amber-300/75 dark:border-amber-500/35 text-zinc-950 dark:text-amber-50 hover:border-amber-500 hover:bg-amber-100/80 dark:hover:bg-amber-900/45 hover:-translate-y-0.5 hover:shadow-sm font-bold shadow-2xs",
+                            selectedPriceClass: "text-zinc-950 bg-zinc-950/10 px-1 rounded",
+                            unselectedPriceClass: "text-amber-700 dark:text-amber-300"
+                          },
+                          {
+                            id: "General Service with Engine Oil - ₹1,349",
+                            icon: "",
+                            iconImg: engineOilIcon,
+                            iconAlt: "Bosch Josh 4T Prime Engine Oil",
+                            iconAnim: "qs-icon-oil",
+                            label: "Service + Oil",
+                            price: "₹1,349",
+                            cardAnim: "qs-card-1",
+                            isSquareIcon: true,
+                            isLargerSquare: true,
+                            selectedClass: "qs-selected-glow bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 text-white border-amber-400 font-black shadow-[0_3px_12px_rgba(24,24,27,0.28)] ring-1 ring-amber-400/60 scale-[1.02]",
+                            unselectedClass: "bg-zinc-50 dark:bg-zinc-900 border-zinc-300/90 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 hover:border-amber-500 hover:bg-amber-50/60 dark:hover:bg-zinc-800 hover:-translate-y-0.5 hover:shadow-sm font-bold shadow-2xs",
+                            selectedPriceClass: "text-amber-300 bg-amber-400/15 px-1 rounded",
+                            unselectedPriceClass: "text-amber-700 dark:text-amber-400"
+                          },
+                          {
+                            id: "Jump Start Service - ₹449",
+                            icon: "",
+                            iconImg: jumpStartIcon,
+                            iconAlt: "Yes Bike Service Jump Start Battery",
+                            iconAnim: "qs-icon-bolt",
+                            label: "Jump Start",
+                            price: "₹449",
+                            cardAnim: "qs-card-2",
+                            isSquareIcon: true,
+                            isLargerSquare: true,
+                            selectedClass: "qs-selected-glow bg-gradient-to-br from-emerald-500 to-emerald-600 text-white border-emerald-700/60 font-black shadow-[0_3px_10px_rgba(16,185,129,0.3)] ring-1 ring-emerald-400/60 scale-[1.02]",
+                            unselectedClass: "bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-300/75 dark:border-emerald-500/35 text-emerald-950 dark:text-emerald-50 hover:border-emerald-500 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/45 hover:-translate-y-0.5 hover:shadow-sm font-bold shadow-2xs",
+                            selectedPriceClass: "text-white bg-white/20 px-1 rounded",
+                            unselectedPriceClass: "text-emerald-700 dark:text-emerald-300"
+                          },
+                          {
+                            id: "Puncture Repair - ₹599",
+                            icon: "",
+                            iconImg: punctureRepairIcon,
+                            iconAlt: "Puncture Repair",
+                            iconAnim: "qs-icon-tyre",
+                            label: "Puncture Repair",
+                            price: "₹599",
+                            isSmall: true,
+                            cardAnim: "qs-card-3",
+                            isSquareIcon: true,
+                            isZoomedTyre: true,
+                            selectedClass: "qs-selected-glow bg-gradient-to-br from-sky-500 to-sky-600 text-white border-sky-700/60 font-black shadow-[0_3px_10px_rgba(14,165,233,0.3)] ring-1 ring-sky-400/60 scale-[1.02]",
+                            unselectedClass: "bg-sky-50/85 dark:bg-sky-950/35 border-sky-300/75 dark:border-sky-500/35 text-sky-950 dark:text-sky-50 hover:border-sky-500 hover:bg-sky-100/80 dark:hover:bg-sky-900/45 hover:-translate-y-0.5 hover:shadow-sm font-bold shadow-2xs",
+                            selectedPriceClass: "text-white bg-white/20 px-1 rounded",
+                            unselectedPriceClass: "text-sky-700 dark:text-sky-300"
+                          },
                         ].map((srv) => {
                           const isSelected = heroService === srv.id;
                           return (
@@ -1736,39 +1803,37 @@ Sit back and relax. We've got your bike covered!`;
                               <button
                                 type="button"
                                 onClick={() => setHeroService(srv.id)}
-                                className={`group relative overflow-hidden w-full min-h-[46px] sm:h-[48px] px-1 py-1 rounded-lg text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-between active:scale-95 ${
-                                  isSelected
-                                    ? 'qs-selected-glow bg-amber-400 text-zinc-950 border-amber-500 font-black shadow-sm ring-1 ring-amber-400/50 scale-[1.02]'
-                                    : 'bg-white dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-200 hover:border-amber-400 hover:-translate-y-0.5 hover:shadow-sm font-semibold shadow-2xs backdrop-blur-md'
+                                className={`group relative overflow-hidden w-full min-h-[42px] sm:min-h-[44px] px-0.5 py-1 rounded-lg text-center border transition-all duration-200 cursor-pointer flex flex-col items-center justify-between gap-0.5 active:scale-95 ${
+                                  isSelected ? srv.selectedClass : srv.unselectedClass
                                 }`}
                               >
                                 {isSelected && (
                                   <span
                                     aria-hidden="true"
-                                    className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/40 to-transparent animate-badge-shimmer pointer-events-none"
+                                    className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-badge-shimmer pointer-events-none"
                                   ></span>
                                 )}
-                                <div className="relative h-4 sm:h-4.5 flex items-center justify-center shrink-0">
+                                <div className="relative h-3.5 sm:h-4 flex items-center justify-center shrink-0">
                                   {srv.iconImg ? (
                                     srv.isZoomedTyre ? (
-                                      <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-[4px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
+                                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
                                         <img
                                           src={srv.iconImg}
                                           alt={srv.iconAlt}
-                                          width={18}
-                                          height={18}
+                                          width={16}
+                                          height={16}
                                           loading="eager"
                                           decoding="async"
                                           className={`w-[138%] h-[138%] max-w-none object-contain select-none pointer-events-none ${srv.iconAnim}`}
                                         />
                                       </span>
                                     ) : srv.isLargerSquare ? (
-                                      <span className="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-[4px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
+                                      <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] bg-white overflow-hidden flex items-center justify-center drop-shadow-2xs transition-transform duration-200 group-hover:scale-110">
                                         <img
                                           src={srv.iconImg}
                                           alt={srv.iconAlt}
-                                          width={18}
-                                          height={18}
+                                          width={16}
+                                          height={16}
                                           loading="eager"
                                           decoding="async"
                                           className={`w-full h-full object-contain select-none pointer-events-none ${srv.iconAnim}`}
@@ -1778,30 +1843,30 @@ Sit back and relax. We've got your bike covered!`;
                                       <img
                                         src={srv.iconImg}
                                         alt={srv.iconAlt}
-                                        width={16}
-                                        height={16}
+                                        width={14}
+                                        height={14}
                                         loading="eager"
                                         decoding="async"
-                                        className={`h-3.5 sm:h-4 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[4px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
+                                        className={`h-3 sm:h-3.5 w-auto object-contain select-none pointer-events-none drop-shadow-2xs transition-transform duration-200 group-hover:scale-115 ${srv.isSquareIcon ? 'rounded-[3px] bg-white/95 p-[1px]' : ''} ${srv.iconAnim}`}
                                       />
                                     )
                                   ) : srv.icon ? (
-                                    <span className={`text-[11px] sm:text-xs leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
+                                    <span className={`text-[10px] sm:text-[11px] leading-none transition-transform duration-200 group-hover:scale-115 ${srv.iconAnim}`}>
                                       {srv.icon}
                                     </span>
                                   ) : (
-                                    <span className="text-[11px] sm:text-xs leading-none opacity-0 select-none">🛠️</span>
+                                    <span className="text-[10px] sm:text-[11px] leading-none opacity-0 select-none">🛠️</span>
                                   )}
                                 </div>
-                                <span className={`relative leading-[1.06] text-center max-w-full px-0.5 font-bold break-words ${
+                                <span className={`relative leading-[1.05] text-center max-w-full px-0.5 font-bold ${
                                   srv.isSmall 
-                                    ? 'text-[7px] sm:text-[7.5px] tracking-tight' 
-                                    : 'text-[7.5px] sm:text-[8.5px]'
+                                    ? 'text-[6.5px] sm:text-[7.5px] tracking-tight' 
+                                    : 'text-[7.5px] sm:text-[8px]'
                                 }`}>
                                   {srv.label}
                                 </span>
-                                <span className={`relative font-black text-[8.5px] sm:text-[9.5px] leading-none transition-transform duration-200 group-hover:scale-105 ${
-                                  isSelected ? 'text-zinc-950' : 'text-amber-700 dark:text-amber-400'
+                                <span className={`relative font-black text-[8px] sm:text-[9px] leading-none tabular-nums transition-transform duration-200 group-hover:scale-105 ${
+                                  isSelected ? srv.selectedPriceClass : srv.unselectedPriceClass
                                 }`}>
                                   {srv.price}
                                 </span>
@@ -1846,30 +1911,37 @@ Sit back and relax. We've got your bike covered!`;
 
                   <div className="bk-card-enter bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 shadow-xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
                     {/* Top Completion Momentum Bar */}
-                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-zinc-100 dark:bg-zinc-800" aria-hidden="true">
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-amber-100 dark:bg-zinc-800 z-10" aria-hidden="true">
                       <div
                         className={`h-full transition-all duration-300 ${
-                          heroCompletionPercent === 100 ? 'bg-emerald-500' : 'bg-amber-400'
+                          heroCompletionPercent === 100
+                            ? 'bg-emerald-500'
+                            : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500'
                         }`}
                         style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
                       />
                     </div>
 
                     {/* Card Header */}
-                    <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 pt-0.5 border-b border-zinc-200/80 dark:border-zinc-800">
-                      <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                        <YesBikeLogo priority={true} size={18} className="w-4.5 h-4.5 shrink-0" />
+                    <div className="-mx-3 sm:-mx-3.5 -mt-3 sm:-mt-3.5 px-3 sm:px-3.5 pt-3 sm:pt-3.5 pb-2 mb-2.5 bg-gradient-to-r from-amber-100/85 via-amber-50/95 to-emerald-50/75 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/90 border-b border-amber-300/70 dark:border-amber-500/30 flex items-center justify-between gap-1.5 relative overflow-hidden">
+                      <div className="flex items-center gap-1.5 flex-1 min-w-0 relative z-10">
+                        <YesBikeLogo priority={true} size={18} className="w-4.5 h-4.5 shrink-0 ring-amber-400/70" />
                         <div className="min-w-0">
-                          <h2 className="text-[10.5px] sm:text-[11px] font-extrabold text-zinc-950 dark:text-white tracking-tight leading-tight">
-                            Quick &amp; Easy Booking
+                          <h2 className="text-[10.5px] sm:text-[11px] font-black tracking-tight leading-tight text-zinc-950 dark:text-white">
+                            Quick &amp;{' '}
+                            <span className="text-amber-700 dark:text-amber-400">Easy Booking</span>
                           </h2>
-                          <p className="text-[7.5px] sm:text-[8.5px] text-zinc-500 dark:text-zinc-400 font-medium leading-tight">
-                            Doorstep Bike &amp; Scooter Service Across Bengaluru
+                          <p className="text-[7.5px] sm:text-[8.5px] text-zinc-700 dark:text-zinc-300 font-semibold leading-tight">
+                            Doorstep Bike &amp; Scooter Service Across{' '}
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">Bengaluru</span>
                           </p>
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[8.5px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none">
-                        <span className="inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[8.5px] sm:text-[9px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
+                        <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                        </span>
                         <span>Mechanic Available Today</span>
                       </div>
                     </div>
@@ -4186,30 +4258,37 @@ Sit back and relax. We've got your bike covered!`;
         <div className="max-w-lg mx-auto px-3 relative z-10">
           <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 shadow-md border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
             {/* Top Completion Momentum Bar */}
-            <div className="absolute top-0 left-0 right-0 h-[3px] bg-zinc-100 dark:bg-zinc-800" aria-hidden="true">
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-amber-100 dark:bg-zinc-800 z-10" aria-hidden="true">
               <div
                 className={`h-full transition-all duration-300 ${
-                  heroCompletionPercent === 100 ? 'bg-emerald-500' : 'bg-amber-400'
+                  heroCompletionPercent === 100
+                    ? 'bg-emerald-500'
+                    : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500'
                 }`}
                 style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
               />
             </div>
 
             {/* Compact Header */}
-            <div className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 pt-0.5 border-b border-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <YesBikeLogo size={18} className="w-4.5 h-4.5 shrink-0" />
+            <div className="-mx-3 sm:-mx-3.5 -mt-3 sm:-mt-3.5 px-3 sm:px-3.5 pt-3 sm:pt-3.5 pb-2 mb-2.5 bg-gradient-to-r from-amber-100/85 via-amber-50/95 to-emerald-50/75 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/90 border-b border-amber-300/70 dark:border-amber-500/30 flex items-center justify-between gap-1.5 relative overflow-hidden">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0 relative z-10">
+                <YesBikeLogo size={18} className="w-4.5 h-4.5 shrink-0 ring-amber-400/70" />
                 <div className="min-w-0">
-                  <h2 className="text-[10.5px] sm:text-xs font-extrabold text-zinc-950 dark:text-white tracking-tight leading-tight">
-                    Quick &amp; Easy Booking
+                  <h2 className="text-[10.5px] sm:text-xs font-black tracking-tight leading-tight text-zinc-950 dark:text-white">
+                    Quick &amp;{' '}
+                    <span className="text-amber-700 dark:text-amber-400">Easy Booking</span>
                   </h2>
-                  <p className="text-[8px] sm:text-[9px] text-zinc-500 dark:text-zinc-400 font-medium leading-tight">
-                    Doorstep Bike &amp; Scooter Service Across Bengaluru
+                  <p className="text-[8px] sm:text-[9px] text-zinc-700 dark:text-zinc-300 font-semibold leading-tight">
+                    Doorstep Bike &amp; Scooter Service Across{' '}
+                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">Bengaluru</span>
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[8.5px] sm:text-[9.5px] font-bold shrink-0 whitespace-nowrap leading-none">
-                <span className="inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shrink-0" aria-hidden="true"></span>
+              <div className="inline-flex items-center gap-1 ml-auto px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[8.5px] sm:text-[9.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
+                <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                </span>
                 <span>Mechanic Available Today</span>
               </div>
             </div>
@@ -4725,7 +4804,7 @@ Sit back and relax. We've got your bike covered!`;
                 <YesBikeLogo className="w-14 h-14 sm:w-16 sm:h-16" />
                 <div>
                   <span className="text-2xl font-black tracking-tight text-white block leading-tight">
-                    YES BIKE SERVICE
+                    <span className="text-amber-400">Yes</span> Bike Service
                   </span>
                   <span className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
