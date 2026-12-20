@@ -269,7 +269,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
           <button
             type="button"
             onClick={onSimulateBooking}
-            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold border border-amber-500/45 shadow-[0_2px_10px_rgba(255,193,7,0.25)] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Simulate Live Booking</span>
@@ -279,7 +279,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             type="button"
             onClick={onMarkAllRead}
             disabled={unreadCount === 0}
-            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 hover:border-emerald-500/40 text-xs font-semibold text-white active:scale-[0.97] transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Mark All Read</span>
@@ -289,7 +289,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             type="button"
             onClick={onClearAll}
             disabled={alerts.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 text-xs font-semibold text-zinc-400 hover:text-red-400 transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141417] hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 text-xs font-semibold text-zinc-400 hover:text-red-400 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear All</span>
@@ -412,7 +412,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
             <button
               type="button"
               onClick={() => handlePlaySequence()}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold border border-amber-500/45 shadow-[0_2px_10px_rgba(255,193,7,0.22)] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
             >
               <Play className="w-3.5 h-3.5 fill-black" />
               <span>{previewPhase === 'idle' ? 'Play Ringtone Sequence' : 'Playing Sequence...'}</span>
@@ -1011,7 +1011,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                               onAcceptBooking(relatedBooking);
                               if (!alert.read) onToggleAlertRead(alert.id);
                             }}
-                            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition-colors"
+                            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold active:scale-[0.97] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Accept Booking</span>
@@ -1023,7 +1023,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                             onOpenBooking(relatedBooking);
                             if (!alert.read) onToggleAlertRead(alert.id);
                           }}
-                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold cursor-pointer transition-all"
+                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black text-xs font-bold border border-amber-500/40 shadow-[0_2px_8px_rgba(255,193,7,0.22)] active:scale-[0.97] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Inspect</span>
@@ -1034,7 +1034,7 @@ export const AdminLiveAlertsView: React.FC<AdminLiveAlertsViewProps> = ({
                             onOpenAssign(relatedBooking);
                             if (!alert.read) onToggleAlertRead(alert.id);
                           }}
-                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition-colors"
+                          className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 hover:border-[#FFC107]/45 text-xs font-semibold text-white active:scale-[0.97] cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
                         >
                           <UserCheck className="w-3.5 h-3.5 text-[#FFC107]" />
                           <span>Assign</span>

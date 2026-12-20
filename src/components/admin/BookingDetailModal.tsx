@@ -189,7 +189,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close booking details"
-              className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center sm:p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-400 hover:text-white active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -202,7 +202,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pb-4 border-b border-white/10">
             <a
               href={`tel:${booking.phone.replace(/[^0-9+]/g, '')}`}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-[#0B0B0D] hover:bg-white/10 border border-white/10 text-xs text-white font-semibold transition-colors"
+              className="h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-[#0B0B0D] hover:bg-white/10 border border-white/10 hover:border-[#FFC107]/45 text-xs text-white font-semibold shadow-2xs active:scale-[0.97] transition-all"
             >
               <Phone className="w-3.5 h-3.5 text-[#FFC107] shrink-0" />
               <span className="truncate">Call Customer</span>
@@ -212,7 +212,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               href={customerWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/30 text-xs text-emerald-300 font-semibold transition-colors"
+              className="h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/35 text-xs text-emerald-300 font-semibold shadow-2xs active:scale-[0.97] transition-all"
             >
               <MessageCircle className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">WhatsApp Client</span>
@@ -222,7 +222,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               href={mechanicWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E] hover:text-black border border-[#22C55E]/35 text-xs text-[#22C55E] font-bold transition-colors"
+              className="col-span-2 sm:col-span-1 h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-[#22C55E]/15 hover:bg-[#22C55E] hover:text-black border border-[#22C55E]/35 text-xs text-[#22C55E] font-bold shadow-2xs active:scale-[0.97] transition-all"
               title="WhatsApp mechanic send"
             >
               <Wrench className="w-3.5 h-3.5 shrink-0" />
@@ -234,7 +234,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
                 href={booking.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-blue-500/15 hover:bg-blue-500 hover:text-white border border-blue-500/30 text-xs text-blue-300 font-semibold transition-colors"
+                className="h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-blue-500/15 hover:bg-blue-500 hover:text-white border border-blue-500/35 text-xs text-blue-300 font-semibold shadow-2xs active:scale-[0.97] transition-all"
               >
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span>Maps</span>
@@ -244,7 +244,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onGenerateInvoice(booking)}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-[#FFC107] hover:text-black border border-amber-400/30 text-xs text-amber-300 font-semibold transition-colors cursor-pointer"
+              className="h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-amber-400/15 hover:bg-[#FFC107] hover:text-black border border-amber-400/35 text-xs text-amber-300 font-semibold shadow-2xs active:scale-[0.97] transition-all cursor-pointer"
             >
               <Receipt className="w-3.5 h-3.5 shrink-0" />
               <span>Invoice</span>
@@ -253,7 +253,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onGenerateJobCard(booking)}
-              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500 hover:text-white border border-purple-500/30 text-xs text-purple-300 font-semibold transition-colors cursor-pointer"
+              className="h-10 sm:h-9 inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 rounded-xl bg-purple-500/15 hover:bg-purple-500 hover:text-white border border-purple-500/35 text-xs text-purple-300 font-semibold shadow-2xs active:scale-[0.97] transition-all cursor-pointer"
             >
               <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
               <span>Job Card</span>

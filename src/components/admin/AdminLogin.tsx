@@ -153,7 +153,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
         <button
           type="button"
           onClick={onReturnToHome}
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] whitespace-nowrap shrink-0"
+          className="h-9 sm:h-10 inline-flex items-center gap-1.5 px-3.5 sm:px-4 rounded-xl bg-[#141417] hover:bg-white/10 border border-white/10 hover:border-[#FFC107]/50 text-xs sm:text-[13px] font-semibold text-zinc-300 hover:text-white shadow-xs active:scale-[0.97] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#FFC107]" />
           <span className="hidden min-[380px]:inline">Back to Website</span>
@@ -195,7 +195,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
             type="button"
             disabled={isLoading}
             onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-zinc-950 border border-zinc-200 shadow-xs hover:bg-zinc-50 hover:border-zinc-300 font-semibold text-sm transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
+            className="w-full h-11 sm:h-12 flex items-center justify-center gap-3 px-4 rounded-xl bg-white text-zinc-950 border border-zinc-200 shadow-sm hover:shadow-md hover:bg-zinc-50 hover:border-zinc-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] font-bold text-sm transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-zinc-900" />
@@ -268,7 +268,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onReturn
             <button
               type="submit"
               disabled={isLocked || !passcode.trim()}
-              className="w-full py-3 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
+              className="w-full h-11 sm:h-12 rounded-xl bg-[#FFC107] hover:bg-amber-300 text-black font-bold text-sm border border-amber-500/40 shadow-[0_4px_14px_rgba(255,193,7,0.28)] hover:shadow-[0_6px_20px_rgba(255,193,7,0.4)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
             >
               <Lock className="w-4 h-4" />
               <span>{isLocked ? `Locked (${remainingSeconds}s)` : 'Unlock Admin Panel'}</span>

@@ -6,7 +6,8 @@ import {
   deleteDoc,
   getDocs,
   onSnapshot,
-  query
+  query,
+  limit
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { Booking, Mechanic, Invoice, JobCard, BookingStatus, Customer } from '../types/admin';
@@ -38,39 +39,63 @@ const sanitizeForFirestore = <T extends Record<string, any>>(obj: T): Record<str
   return clean;
 };
 
+const SEED_FLAG_KEY = 'yesbike_admin_seeded_v1';
+
 /**
- * Seed initial sample records into Firestore ONLY if the collections are completely empty
+ * Seed initial sample records into Firestore ONLY ONCE if the collections are empty.
+ * Uses a persisted flag + parallel limit(1) checks so returning Admin visits perform 0 extra reads.
  */
 export const seedInitialDataIfEmpty = async () => {
   try {
-    const bookingsSnap = await getDocs(collection(db, COLLECTIONS.BOOKINGS));
+    if (localStorage.getItem(SEED_FLAG_KEY) === '1') {
+      return;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  try {
+    const [bookingsSnap, mechanicsSnap, invoicesSnap, jobCardsSnap] = await Promise.all([
+      getDocs(query(collection(db, COLLECTIONS.BOOKINGS), limit(1))),
+      getDocs(query(collection(db, COLLECTIONS.MECHANICS), limit(1))),
+      getDocs(query(collection(db, COLLECTIONS.INVOICES), limit(1))),
+      getDocs(query(collection(db, COLLECTIONS.JOB_CARDS), limit(1)))
+    ]);
+
+    const writes: Promise<void>[] = [];
+
     if (bookingsSnap.empty) {
-      console.log('[Persistence] Seeding initial bookings to Firestore...');
       for (const b of INITIAL_BOOKINGS) {
-        await setDoc(doc(db, COLLECTIONS.BOOKINGS, b.id), sanitizeForFirestore(b));
+        writes.push(setDoc(doc(db, COLLECTIONS.BOOKINGS, b.id), sanitizeForFirestore(b)));
       }
     }
 
-    const mechanicsSnap = await getDocs(collection(db, COLLECTIONS.MECHANICS));
     if (mechanicsSnap.empty) {
-      console.log('[Persistence] Seeding initial mechanics to Firestore...');
       for (const m of INITIAL_MECHANICS) {
-        await setDoc(doc(db, COLLECTIONS.MECHANICS, m.id), sanitizeForFirestore(m));
+        writes.push(setDoc(doc(db, COLLECTIONS.MECHANICS, m.id), sanitizeForFirestore(m)));
       }
     }
 
-    const invoicesSnap = await getDocs(collection(db, COLLECTIONS.INVOICES));
     if (invoicesSnap.empty) {
       for (const inv of INITIAL_INVOICES) {
-        await setDoc(doc(db, COLLECTIONS.INVOICES, inv.invoiceNumber), sanitizeForFirestore(inv));
+        writes.push(setDoc(doc(db, COLLECTIONS.INVOICES, inv.invoiceNumber), sanitizeForFirestore(inv)));
       }
     }
 
-    const jobCardsSnap = await getDocs(collection(db, COLLECTIONS.JOB_CARDS));
     if (jobCardsSnap.empty) {
       for (const jc of INITIAL_JOB_CARDS) {
-        await setDoc(doc(db, COLLECTIONS.JOB_CARDS, jc.jobCardNumber), sanitizeForFirestore(jc));
+        writes.push(setDoc(doc(db, COLLECTIONS.JOB_CARDS, jc.jobCardNumber), sanitizeForFirestore(jc)));
       }
+    }
+
+    if (writes.length > 0) {
+      await Promise.all(writes);
+    }
+
+    try {
+      localStorage.setItem(SEED_FLAG_KEY, '1');
+    } catch {
+      // ignore storage errors
     }
   } catch (error) {
     console.warn('[Persistence Notice] Seed check skipped or offline:', error);
@@ -436,6 +461,16 @@ export interface BookingsSnapshotMeta {
  * Real-time listener for Bookings collection using Firestore docChanges()
  * so callers can detect strictly newly created booking IDs without alerting on existing records.
  */
+const sortBookingsByNewest = (items: Booking[]): Booking[] => {
+  return items
+    .map((item) => ({
+      item,
+      ts: item.createdAt ? Date.parse(item.createdAt) || 0 : 0
+    }))
+    .sort((a, b) => b.ts - a.ts)
+    .map((entry) => entry.item);
+};
+
 export const subscribeToBookings = (
   callback: (bookings: Booking[], meta: BookingsSnapshotMeta) => void
 ) => {
@@ -445,31 +480,24 @@ export const subscribeToBookings = (
   return onSnapshot(
     q,
     (snapshot) => {
-      const list = snapshot.docs.map((d) => ({
-        ...(d.data() as Booking),
-        id: (d.data() as Booking)?.id || d.id
-      }));
-
-      list.sort((a, b) => {
-        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return dateB - dateA;
-      });
+      const list = sortBookingsByNewest(
+        snapshot.docs.map((d) => {
+          const data = d.data() as Booking;
+          return data?.id ? data : { ...data, id: d.id };
+        })
+      );
 
       const addedBookings = isInitialSnapshot
         ? []
-        : snapshot
-            .docChanges()
-            .filter((change) => change.type === 'added')
-            .map((change) => ({
-              ...(change.doc.data() as Booking),
-              id: (change.doc.data() as Booking)?.id || change.doc.id
-            }))
-            .sort((a, b) => {
-              const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-              const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-              return dateB - dateA;
-            });
+        : sortBookingsByNewest(
+            snapshot
+              .docChanges()
+              .filter((change) => change.type === 'added')
+              .map((change) => {
+                const data = change.doc.data() as Booking;
+                return data?.id ? data : { ...data, id: change.doc.id };
+              })
+          );
 
       const meta: BookingsSnapshotMeta = {
         isInitialSnapshot,
