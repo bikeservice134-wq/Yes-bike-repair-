@@ -7,7 +7,8 @@ interface Window {
     url?: string,
     value?: number,
     currency?: string,
-    transactionId?: string
+    transactionId?: string,
+    isCallClick?: boolean
   ) => boolean;
 }
 

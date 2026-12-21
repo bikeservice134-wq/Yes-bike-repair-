@@ -543,6 +543,7 @@ export default function App() {
     currency?: string;
     transactionId?: string;
     isLeadFormSubmit?: boolean;
+    isCallClick?: boolean;
   }) => {
     if (typeof window === 'undefined') return;
     const convValue =
@@ -620,7 +621,13 @@ export default function App() {
       });
     }
     if (typeof window.gtag_report_conversion === 'function') {
-      window.gtag_report_conversion(undefined, convValue, convCurrency, options?.transactionId);
+      window.gtag_report_conversion(
+        undefined,
+        convValue,
+        convCurrency,
+        options?.transactionId,
+        Boolean(options?.isCallClick)
+      );
     }
   };
   
@@ -1641,7 +1648,7 @@ Sit back and relax. We've got your bike covered!`;
                   href="tel:+917090400617"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    fireLeadConversion();
+                    fireLeadConversion({ isCallClick: true });
                   }}
                   className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white border border-zinc-800 dark:border-zinc-700 text-xs sm:text-sm font-black shadow-md min-h-[46px] cursor-pointer transition-colors"
                 >
@@ -2033,7 +2040,7 @@ Sit back and relax. We've got your bike covered!`;
                             </a>
                             <a
                               href="tel:+917090400617"
-                              onClick={() => fireLeadConversion()}
+                              onClick={() => fireLeadConversion({ isCallClick: true })}
                               className="h-9 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                             >
                               <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -4601,7 +4608,7 @@ Sit back and relax. We've got your bike covered!`;
               </button>
               <a
                 href="tel:+917090400617"
-                onClick={() => fireLeadConversion()}
+                onClick={() => fireLeadConversion({ isCallClick: true })}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-black transition-all border border-zinc-700 hover:border-amber-400/50 transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400 shrink-0" />
@@ -4646,7 +4653,7 @@ Sit back and relax. We've got your bike covered!`;
                 </button>
                 <a
                   href="tel:+917090400617"
-                  onClick={() => fireLeadConversion()}
+                  onClick={() => fireLeadConversion({ isCallClick: true })}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 hover:border-amber-400/50 text-xs font-extrabold transition-all shadow-sm transform hover:-translate-y-0.5 cursor-pointer"
                 >
                   <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -5927,7 +5934,7 @@ Sit back and relax. We've got your bike covered!`;
         {/* Desktop Floating Call Now Button */}
         <a
           href="tel:+917090400617"
-          onClick={() => fireLeadConversion()}
+          onClick={() => fireLeadConversion({ isCallClick: true })}
           className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-white text-xs font-black shadow-xl border border-zinc-800 hover:border-amber-400 transition-all cursor-pointer group hover:-translate-y-0.5 whitespace-nowrap"
           title="Call Now"
           aria-label="Call Now"
@@ -5996,7 +6003,7 @@ Sit back and relax. We've got your bike covered!`;
         {/* Middle: Call Now Action Button */}
         <a
           href="tel:+917090400617"
-          onClick={() => fireLeadConversion()}
+          onClick={() => fireLeadConversion({ isCallClick: true })}
           className="h-[42px] sm:h-[46px] px-3 sm:px-3.5 rounded-[13px] sm:rounded-[15px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-white border border-zinc-800 shadow-md flex items-center justify-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition-all whitespace-nowrap"
           aria-label="Call Now"
           title="Call Now"
@@ -6218,7 +6225,7 @@ Sit back and relax. We've got your bike covered!`;
                   </a>
                   <a
                     href="tel:+917090400617"
-                    onClick={() => fireLeadConversion()}
+                    onClick={() => fireLeadConversion({ isCallClick: true })}
                     className="h-9 px-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />

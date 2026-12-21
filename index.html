@@ -53,14 +53,22 @@
       gtag('config', 'G-P3S5MHQHB8');
       gtag('config', 'AW-17586403307');
       gtag('config', 'AW-18313979172');
+      gtag('config', 'AW-17586403307/SP2BCKbuptEdEOvv7MFB', {
+        'phone_conversion_number': '7090400617'
+      });
       ['AW-17586403307/v2iuCP_DnIIdEOvv7MFB','AW-18313979172/doJMCNeauYkdEKTK5JxE','AW-18313979172/_0_OCPnK0okdEKTK5JxE','AW-17586403307/_HFpCPKBlbYdEOvv7MFB','AW-17586403307/Cz5lCL23i7cdEOvv7MFB'].forEach(function(id){gtag('event','conversion',{send_to:id,value:1.0,currency:'INR'});});
       window.__loadYbsGtag = function(){};
-      function gtag_report_conversion(url, value, currency, transactionId){
+      // Event snippet for Click to call (3) conversion page
+      function gtag_report_conversion(url, value, currency, transactionId, isCallClick){
         var convValue = (typeof value === 'number' && isFinite(value) && value > 0) ? value : 1.0;
         var convCurrency = currency || 'INR';
+        var shouldTrackCall = (typeof isCallClick === 'boolean') ? isCallClick : true;
         var nav = false;
         var cb = function(){ if(!nav && typeof url !== 'undefined'){ nav = true; window.location = url; } };
         if(typeof gtag === 'function'){
+          if(shouldTrackCall){
+            gtag('event','conversion',{send_to:'AW-17586403307/Th6FCMn1m9EdEOvv7MFB',value:convValue,currency:convCurrency,event_callback:cb});
+          }
           gtag('event','conversion',{send_to:'AW-17586403307/v2iuCP_DnIIdEOvv7MFB',value:convValue,currency:convCurrency,event_callback:cb});
           ['AW-18313979172/doJMCNeauYkdEKTK5JxE','AW-18313979172/_0_OCPnK0okdEKTK5JxE','AW-17586403307/EvEbCPiDm4IdEOvv7MFB','AW-18313979172/gVmhCI-SzP8cEKTK5JxE','AW-18313979172/mupQCP_io-4cEKTK5JxE','AW-17586403307/D8AlCOPU7-scEOvv7MFB','AW-17586403307/_HFpCPKBlbYdEOvv7MFB','AW-17586403307/Cz5lCL23i7cdEOvv7MFB'].forEach(function(id){
             gtag('event','conversion',{send_to:id,value:convValue,currency:convCurrency});
