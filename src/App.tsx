@@ -5,6 +5,7 @@ import {
   ClipboardList, LayoutDashboard
 } from 'lucide-react';
 import { YesBikeLogo } from './components/YesBikeLogo';
+import { BrandLogoMark, TWO_WHEELER_BRANDS } from './components/BrandLogos';
 import engineOilIcon from './assets/images/engine_oil_opt.webp';
 import jumpStartIcon from './assets/images/jump_start_opt.webp';
 import punctureRepairIcon from './assets/images/puncture_repair_opt.webp';
@@ -2571,29 +2572,28 @@ Sit back and relax. We've got your bike covered!`;
 
             {/* Interactive Brand Coverage Grid for Bengaluru Local SEO & Quick Brand Booking */}
             <div className="max-w-6xl mx-auto mb-9 lg:mb-11">
-              <div className="text-center mb-5 lg:mb-6">
-                <h3 className="text-base sm:text-lg lg:text-xl font-black tracking-tight text-zinc-950 dark:text-white text-balance">
+              <div className="text-center mb-6 lg:mb-8 max-w-2xl mx-auto flex flex-col items-center">
+                <YesBikeLogo
+                  size={44}
+                  className="w-11 h-11 mb-3 ring-2 ring-amber-400/50 shadow-sm"
+                  alt="Yes Bike Service Logo"
+                />
+                <h3 className="text-lg sm:text-xl lg:text-2xl font-black tracking-tight text-zinc-950 dark:text-white text-balance">
                   Two-Wheeler Brands We Service at Your Doorstep in Bengaluru
                 </h3>
-                <p className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 mt-1">
+                <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 mt-1.5">
                   Tap any brand below to pre-select it and book in seconds
                 </p>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <span>12 major brands</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Genuine spares</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Pay after service</span>
+                </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 lg:gap-3.5">
-                {[
-                  { brand: 'Honda', models: 'Activa · Dio · Shine', vehicle: null },
-                  { brand: 'Royal Enfield', models: 'Classic 350 · Hunter', vehicle: 'Bike' as const },
-                  { brand: 'TVS', models: 'Jupiter · Ntorq · Apache', vehicle: null },
-                  { brand: 'Bajaj', models: 'Pulsar · Dominar · Chetak', vehicle: null },
-                  { brand: 'Yamaha', models: 'FZ · R15 · Fascino', vehicle: null },
-                  { brand: 'Suzuki', models: 'Access 125 · Burgman', vehicle: null },
-                  { brand: 'Hero', models: 'Splendor · Xtreme · Destini', vehicle: null },
-                  { brand: 'KTM', models: 'Duke · RC · Adventure', vehicle: 'Bike' as const },
-                  { brand: 'Triumph', models: 'Speed 400 · Scrambler', vehicle: 'Bike' as const },
-                  { brand: 'Aprilia', models: 'SR 125 · SR 160 · RS 457', vehicle: null },
-                  { brand: 'Vespa', models: 'ZX 125 · VXL 150', vehicle: 'Scooter' as const },
-                  { brand: 'Jawa', models: 'Classic · 42 · Perak', vehicle: 'Bike' as const }
-                ].map((item) => {
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5 lg:gap-4">
+                {TWO_WHEELER_BRANDS.map((item) => {
                   const isActive = heroBrand === item.brand;
                   return (
                     <button
@@ -2609,28 +2609,44 @@ Sit back and relax. We've got your bike covered!`;
                         if (bookingForm) bookingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
                       title={`Book ${item.brand} doorstep service in Bengaluru`}
-                      className={`group min-h-[64px] lg:min-h-[76px] p-3 lg:p-3.5 rounded-xl border text-left transition-all duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.96] cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                      className={`group relative p-3 sm:p-3.5 rounded-xl border text-left transition-all duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer flex flex-col gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                         isActive
                           ? 'bg-gradient-to-br from-amber-50 to-amber-100/70 dark:from-amber-500/20 dark:to-amber-500/10 border-amber-500 dark:border-amber-400 shadow-sm ring-1 ring-amber-400/50'
-                          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-amber-50/40 dark:hover:bg-zinc-800/80 hover:shadow-sm'
+                          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-amber-400 dark:hover:border-amber-500/60 hover:bg-amber-50/35 dark:hover:bg-zinc-800/80 hover:shadow-sm'
                       }`}
                     >
-                      <span className="flex items-center justify-between gap-1.5 w-full">
-                        <span className={`text-xs sm:text-sm font-black tracking-tight transition-colors truncate ${
-                          isActive
-                            ? 'text-amber-800 dark:text-amber-300'
-                            : 'text-zinc-950 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400'
-                        }`}>
-                          {item.brand}
+                      <BrandLogoMark brand={item.brand} />
+                      <span className="min-w-0 w-full flex flex-col px-0.5">
+                        <span className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-sm font-black tracking-tight transition-colors whitespace-nowrap truncate ${
+                              isActive
+                                ? 'text-amber-900 dark:text-amber-300'
+                                : 'text-zinc-950 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400'
+                            }`}
+                          >
+                            {item.brand}
+                          </span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 shrink-0 transition-all duration-150 ${
+                              isActive
+                                ? 'text-amber-700 dark:text-amber-300 opacity-100 translate-x-0'
+                                : 'text-zinc-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-amber-600 dark:group-hover:text-amber-400'
+                            }`}
+                          />
                         </span>
-                        <ArrowRight className={`w-3 h-3 shrink-0 transition-all duration-150 ${
-                          isActive
-                            ? 'text-amber-700 dark:text-amber-300 opacity-100'
-                            : 'text-zinc-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-amber-600 dark:group-hover:text-amber-400'
-                        }`} />
-                      </span>
-                      <span className="block text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-                        {item.models}
+                        <span className="text-[11px] sm:text-xs font-medium text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
+                          {item.models}
+                        </span>
+                        <span
+                          className={`text-[10.5px] mt-1 font-semibold ${
+                            isActive
+                              ? 'text-amber-800 dark:text-amber-300'
+                              : 'text-zinc-400 dark:text-zinc-500'
+                          }`}
+                        >
+                          {isActive ? 'Selected · Book below' : item.typeLabel}
+                        </span>
                       </span>
                     </button>
                   );
