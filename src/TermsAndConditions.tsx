@@ -84,7 +84,7 @@ export const TermsAndConditions = () => {
             <section>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">8. Cancellation & Rescheduling</h2>
               <p className="mb-3">Customers may request cancellation or rescheduling of a booking before the mechanic is dispatched.</p>
-              <p>If a mechanic has already been assigned, dispatched, or has reached the customer's location, applicable visit, inspection, or cancellation charges may apply.</p>
+              <p>If you cancel after mechanic arrival or choose not to proceed with the service, a ₹299 visit charge applies.</p>
             </section>
 
             <section>

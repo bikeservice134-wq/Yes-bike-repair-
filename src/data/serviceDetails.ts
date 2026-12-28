@@ -283,13 +283,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -307,13 +307,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc) - ₹2,599': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -330,13 +330,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc) - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -353,13 +353,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (650cc)': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -377,13 +377,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (650cc) - ₹3,999': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -401,13 +401,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -425,13 +425,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service with Engine Oil - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -449,13 +449,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -473,13 +473,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -497,13 +497,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -520,13 +520,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,599)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -543,13 +543,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,399)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,399/-',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,399/-)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -566,13 +566,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 650 cc General Service with Engine Oil Twin': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',
@@ -590,13 +590,13 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)': {
-    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+    title: 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹3,999)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
-      '✓ Oil Filter Cleaning / Replacement',
-      '✓ Air Filter Cleaning',
+      '✓ Oil Filter Replacement',
+      '✓ Air Filter Replacement',
       '✓ Spark Plug Cleaning',
       '✓ Brake Inspection & Adjustment',
       '✓ Clutch Adjustment',

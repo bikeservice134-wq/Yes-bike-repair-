@@ -62,14 +62,14 @@ export const DEFAULT_SERVICE_PACKAGES: ServicePackageItem[] = [
   {
     id: 'pkg-re-350-500',
     name: 'Royal Enfield 350cc–500cc General Service with Engine Oil',
-    price: 2399,
-    priceLabel: '₹2,399/-',
+    price: 2899,
+    priceLabel: '₹2,899',
     duration: '90 - 120 Mins',
     category: 'Royal Enfield',
     items: [
       'Engine Oil Replacement',
-      'Oil Filter Cleaning / Replacement',
-      'Air Filter Cleaning',
+      'Oil Filter Replacement',
+      'Air Filter Replacement',
       'Spark Plug Cleaning',
       'Brake Inspection & Adjustment',
       'Clutch Adjustment',
@@ -88,14 +88,14 @@ export const DEFAULT_SERVICE_PACKAGES: ServicePackageItem[] = [
   {
     id: 'pkg-re-650-twin',
     name: 'Royal Enfield 650 cc General Service with Engine Oil Twin',
-    price: 3999,
-    priceLabel: '₹3,999',
+    price: 4649,
+    priceLabel: '₹4,649',
     duration: '90 - 120 Mins',
     category: 'Royal Enfield',
     items: [
       'Engine Oil Replacement',
-      'Oil Filter Cleaning / Replacement',
-      'Air Filter Cleaning',
+      'Oil Filter Replacement',
+      'Air Filter Replacement',
       'Spark Plug Cleaning',
       'Brake Inspection & Adjustment',
       'Clutch Adjustment',
@@ -236,7 +236,7 @@ export interface AdminBusinessSettings {
 export const DEFAULT_BUSINESS_SETTINGS: AdminBusinessSettings = {
   helpline: '+91 7090400617',
   whatsappNumber: '917090400617',
-  workingHours: '8:00 AM - 8:00 PM (Monday to Sunday)',
+  workingHours: '7:00 AM – 9:00 PM (Daily service hours)',
   coverageArea: 'Doorstep anywhere in Bengaluru within 10-15 km radius of hubs',
   gstin: '29AABCY1234F1Z5'
 };
