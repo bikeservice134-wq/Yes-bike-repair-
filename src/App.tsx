@@ -1989,10 +1989,10 @@ Sit back and relax. We've got your bike covered!`;
                           </p>
                         </div>
                       </div>
-                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2.5 py-0.5 lg:py-1 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[8.5px] sm:text-[9px] lg:text-[10px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
-                        <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
+                        <span className="relative flex h-1 w-1 shrink-0" aria-hidden="true">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                          <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
                         </span>
                         <span>Available Today</span>
                       </div>
@@ -2456,9 +2456,6 @@ Sit back and relax. We've got your bike covered!`;
                             <span>30-Day Warranty</span>
                             <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
                             <span>Pay After Service</span>
-                          </p>
-                          <p className="text-[10px] text-center text-amber-800 dark:text-amber-300 font-medium leading-snug pt-0.5 tabular-nums">
-                            Cancel after mechanic arrival or choose not to proceed with the service? A ₹299 visit charge applies.
                           </p>
                         </form>
                     )}
@@ -4043,10 +4040,10 @@ Sit back and relax. We've got your bike covered!`;
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2.5 py-0.5 lg:py-1 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[8.5px] sm:text-[9.5px] lg:text-[10px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
-                <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+              <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
+                <span className="relative flex h-1 w-1 shrink-0" aria-hidden="true">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                  <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
                 </span>
                 <span>Mechanic Available Today</span>
               </div>
@@ -4453,9 +4450,6 @@ Sit back and relax. We've got your bike covered!`;
                 <span>30-Day Warranty</span>
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
                 <span>Pay After Service</span>
-              </p>
-              <p className="text-[10.5px] text-center sm:text-right text-amber-800 dark:text-amber-300 font-medium leading-snug pt-0.5 tabular-nums">
-                Cancel after mechanic arrival or choose not to proceed with the service? A ₹299 visit charge applies.
               </p>
             </form>
             )}
@@ -5404,9 +5398,6 @@ Sit back and relax. We've got your bike covered!`;
                 <span>30-Day Warranty</span>
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
                 <span>Pay After Service</span>
-              </p>
-              <p className="text-[10px] text-center text-amber-800 dark:text-amber-300 font-medium leading-snug tabular-nums">
-                Cancel after mechanic arrival or choose not to proceed with the service? A ₹299 visit charge applies.
               </p>
             </form>
           </div>
