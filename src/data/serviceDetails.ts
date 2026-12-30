@@ -283,9 +283,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -307,9 +307,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc) - ₹2,599': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -330,9 +330,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield Service (350cc–450cc) - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -401,9 +401,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -425,9 +425,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service with Engine Oil - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -449,9 +449,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -473,9 +473,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc–500cc General Service - ₹2,399': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -497,9 +497,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -520,9 +520,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,599)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',
@@ -543,9 +543,9 @@ export const SERVICE_DETAILS_DATA: Record<string, { title: string; steps: string
     ]
   },
   'Royal Enfield 350cc-500 cc General Service with Engine Oil (₹2,399)': {
-    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹2,899',
+    title: 'Royal Enfield 350cc–500cc General Service with Engine Oil — ₹3,499',
     steps: [
-      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
+      '🏍️ YES BIKE SERVICE — Doorstep Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
       '✅ Service Includes (16 Points):',
       '✓ Engine Oil Replacement',
       '✓ Oil Filter Replacement',

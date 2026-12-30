@@ -12,6 +12,7 @@ import { PricingSectionHeader } from './components/PricingSectionHeader';
 import { AnimatedLocalityChips } from './components/AnimatedLocalityChips';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { SERVICE_DETAILS_DATA } from './data/serviceDetails';
+import { saveBookingPermanently } from './services/persistenceService';
 import engineOilIcon from './assets/images/engine_oil_opt.webp';
 import jumpStartIcon from './assets/images/jump_start_opt.webp';
 import punctureRepairIcon from './assets/images/puncture_repair_opt.webp';
@@ -278,8 +279,8 @@ export const ROYAL_ENFIELD_CATALOG = [
     categoryTitle: "350cc–500cc Models",
     rangeBadge: "350cc–500cc",
     serviceName: "Royal Enfield 350cc–500cc General Service with Engine Oil",
-    price: "₹2,899",
-    originalPrice: "₹2,999",
+    price: "₹3,499",
+    originalPrice: "₹3,599",
     savings: "Save ₹100 (3% OFF)",
     oilSpec: "Includes Engine Oil, Oil Filter & Air Filter Replacement",
     features: [
@@ -327,8 +328,8 @@ export const ROYAL_ENFIELD_CATALOG = [
 
 const QUICK_SERVICE_OPTIONS = [
   { id: "Basic General Service - ₹699", name: "Basic General Service", price: "₹699", note: "12-point doorstep service, dry wash & warranty", badge: "Most Popular" },
-  { id: "General Service with Engine Oil - ₹1,349", name: "General Service with Engine Oil", price: "₹1,349", note: "Doorstep service, 500 Kms/1 Mo warranty, 12 checks + oil", badge: "Best Value" },
-  { id: "Royal Enfield 350cc–500cc General Service with Engine Oil - ₹2,899", name: "Royal Enfield 350cc–500cc General Service with Engine Oil", price: "₹2,899", note: "16-Point Service: Engine Oil, Oil Filter & Air Filter Replacement, Spark Plug, Brake, Clutch, Chain, Battery & Dry Wash", badge: "RE 350-500" },
+  { id: "General Service with Engine Oil - ₹1,349", name: "General Service with Engine Oil", price: "₹1,349", note: "0–199 cc & 200–249 cc • Doorstep service, 500 Kms/1 Mo warranty, 12 checks + oil", badge: "Best Value" },
+  { id: "Royal Enfield 350cc–500cc General Service with Engine Oil - ₹3,499", name: "Royal Enfield 350cc–500cc General Service with Engine Oil", price: "₹3,499", note: "16-Point Service: Engine Oil, Oil Filter & Air Filter Replacement, Spark Plug, Brake, Clutch, Chain, Battery & Dry Wash", badge: "RE 350-500" },
   { id: "Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)", name: "Royal Enfield 650 cc General Service with Engine Oil Twin", price: "₹4,649", note: "16-Point Service: Engine Oil, Oil Filter & Air Filter Replacement, Spark Plug, Brake, Clutch, Chain, Battery & Dry Wash", badge: "RE 650 Twins" },
   { id: "Jump Start Service - ₹449", name: "Jump Start Service", price: "₹449", note: "Available at Doorstep • 30 Mins • For Bikes & Scooters", badge: "Express" },
   { id: "Puncture Repair - ₹599", name: "Puncture Repair", price: "₹599", note: "Doorstep tyre puncture fix at your location", badge: "Express" },
@@ -349,17 +350,6 @@ const findMatchingQuickServiceId = (name?: string | null): string => {
 
 type ServiceDetailsMap = Record<string, { title: string; steps: string[] }>;
 const SERVICE_DETAILS: ServiceDetailsMap = SERVICE_DETAILS_DATA;
-
-let persistenceModulePromise: Promise<typeof import('./services/persistenceService')> | null = null;
-const prefetchPersistence = () => {
-  if (!persistenceModulePromise) {
-    persistenceModulePromise = import('./services/persistenceService').catch((err) => {
-      persistenceModulePromise = null;
-      throw err;
-    });
-  }
-  return persistenceModulePromise;
-};
 
 const Toast = ({ message, onClose }: { message: string, onClose: () => void }) => {
   useEffect(() => { const timer = setTimeout(onClose, 3000); return () => clearTimeout(timer); }, [onClose]);
@@ -983,6 +973,7 @@ Sit back and relax. We've got your bike covered!`;
   const [modalModel, setModalModel] = useState("");
   const [modalVehicle, setModalVehicle] = useState<'Bike' | 'Scooter'>('Bike');
   const [modalService, setModalService] = useState<string>(QUICK_SERVICE_OPTIONS[0].id);
+  const [selectedEngineCc, setSelectedEngineCc] = useState<'0–199 cc' | '200–249 cc'>('0–199 cc');
   const [activeLocation, setActiveLocation] = useState('Indiranagar');
 
   useEffect(() => {
@@ -1227,12 +1218,10 @@ Sit back and relax. We've got your bike covered!`;
           // Ignore BroadcastChannel errors
         }
 
-        // Persist permanently into Firestore database (uses pre-warmed dynamic module)
-        prefetchPersistence()
-          .then(({ saveBookingPermanently }) => saveBookingPermanently(newBookingRecord as any))
-          .catch((err) => {
-            console.warn('[Firestore] Booking persist notice:', err);
-          });
+        // Persist permanently into Firestore database
+        saveBookingPermanently(newBookingRecord as any).catch((err) => {
+          console.warn('[Firestore] Booking persist notice:', err);
+        });
       } catch {
         // Ignore storage errors
       }
@@ -1250,7 +1239,10 @@ Sit back and relax. We've got your bike covered!`;
     const brand = heroBrand || 'Hero';
     const model = heroModel || MODELS_BY_BRAND[brand]?.[0] || '';
     const location = locationSearch.trim() || 'Bengaluru';
-    const service = heroService || 'Basic General Service - ₹699';
+    const baseService = heroService || 'Basic General Service - ₹699';
+    const service = baseService.includes('General Service with Engine Oil') && !baseService.includes('Royal Enfield')
+      ? `General Service with Engine Oil (${selectedEngineCc}) - ₹1,349`
+      : baseService;
     const date = bookingDate || getTodayIST();
     let time = bookingTime || formatTime12Hour(getCurrentTimeHHMM());
     if (time && time.includes(':') && !time.includes('AM') && !time.includes('PM')) {
@@ -1486,7 +1478,7 @@ Sit back and relax. We've got your bike covered!`;
     {
       q: "6. What doorstep bike services are available and what are the prices?",
       schemaQ: "What doorstep bike services are available and what are the prices?",
-      a: "We offer Basic General Service at ₹699, General Service with Engine Oil at ₹1,349, Royal Enfield 350cc–500cc General Service at ₹2,899, Royal Enfield 650cc Twin Service at ₹4,649, Jump Start Service at ₹449, and Puncture Repair at ₹599.",
+      a: "We offer Basic General Service at ₹699, General Service with Engine Oil at ₹1,349, Royal Enfield 350cc–500cc General Service at ₹3,499, Royal Enfield 650cc Twin Service at ₹4,649, Jump Start Service at ₹449, and Puncture Repair at ₹599.",
       icon: Shield
     },
     {
@@ -1957,18 +1949,18 @@ Sit back and relax. We've got your bike covered!`;
                   </div>
                   </div>
 
-                  {/* Right Column: Compact Booking Form Card */}
+                  {/* Right Column: Compact Hero Booking Form Card */}
                   <div className="md:col-span-5 w-full flex justify-center md:justify-end mt-2 md:mt-0">
-                    <div id="booking-form" className="scroll-mt-16 sm:scroll-mt-20 lg:scroll-mt-24 w-full max-w-[316px] sm:max-w-[330px] md:max-w-[356px] lg:max-w-[392px] xl:max-w-[416px] relative z-20 text-left">
-                  <div className="absolute inset-0 bg-gradient-to-br from-amber-400/15 via-amber-200/25 to-transparent blur-xl rounded-2xl pointer-events-none opacity-55"></div>
+                    <div id="booking-form" className="scroll-mt-16 sm:scroll-mt-20 lg:scroll-mt-24 w-full max-w-[308px] sm:max-w-[324px] md:max-w-[340px] lg:max-w-[364px] xl:max-w-[384px] relative z-20 text-left">
+                  <div className="absolute -inset-0.5 bg-gradient-to-br from-amber-400/18 via-amber-200/18 to-emerald-300/12 blur-xl rounded-2xl pointer-events-none opacity-70"></div>
 
-                  <div className="bk-card-enter bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl lg:rounded-3xl p-3 sm:p-3.5 lg:p-5 shadow-xl lg:shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
+                  <div className="bk-card-enter bg-white/98 dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl p-3 sm:p-3.5 shadow-[0_14px_36px_-16px_rgba(15,23,42,0.18),0_0_0_1px_rgba(245,158,11,0.12)] dark:shadow-[0_18px_42px_-18px_rgba(0,0,0,0.65)] border border-amber-200/75 dark:border-zinc-700/80 relative overflow-hidden">
                     {/* Top Completion Momentum Bar */}
-                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-amber-100 dark:bg-zinc-800 z-10" aria-hidden="true">
+                    <div className="absolute top-0 left-0 right-0 h-[3px] bg-amber-100/90 dark:bg-zinc-800 z-10" aria-hidden="true">
                       <div
-                        className={`h-full transition-all duration-300 ${
-                          heroCompletionPercent === 100
-                            ? 'bg-emerald-500'
+                        className={`h-full transition-all duration-300 ease-out ${
+                          heroCompletionPercent === 100 || lastConfirmedBooking
+                            ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
                             : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500'
                         }`}
                         style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
@@ -1976,54 +1968,60 @@ Sit back and relax. We've got your bike covered!`;
                     </div>
 
                     {/* Card Header */}
-                    <div className="-mx-3 sm:-mx-3.5 lg:-mx-5 -mt-3 sm:-mt-3.5 lg:-mt-5 px-3 sm:px-3.5 lg:px-5 pt-3 sm:pt-3.5 lg:pt-4 pb-2 lg:pb-3 mb-2.5 lg:mb-3.5 bg-gradient-to-r from-amber-100/85 via-amber-50/95 to-emerald-50/75 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/90 border-b border-amber-300/70 dark:border-amber-500/30 flex items-center justify-between gap-1.5 lg:gap-2 relative overflow-hidden">
-                      <div className="flex items-center gap-1.5 lg:gap-2.5 flex-1 min-w-0 relative z-10">
-                        <YesBikeLogo priority={true} size={22} className="w-4.5 h-4.5 lg:w-7 lg:h-7 shrink-0 ring-amber-400/70" />
-                        <div className="min-w-0">
-                          <h2 className="text-[10.5px] sm:text-[11px] lg:text-[15px] font-black tracking-tight leading-tight text-zinc-950 dark:text-white">
+                    <div className="-mx-3 sm:-mx-3.5 -mt-3 sm:-mt-3.5 px-3 sm:px-3.5 pt-3 pb-2.5 mb-2.5 bg-gradient-to-r from-amber-100/90 via-amber-50/95 to-emerald-50/80 dark:from-zinc-900 dark:via-zinc-900 dark:to-emerald-950/35 border-b border-amber-200/90 dark:border-amber-500/25 flex items-center gap-2 sm:gap-2.5 relative overflow-hidden">
+                      <YesBikeLogo priority={true} size={26} className="bk-logo-pulse w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0 ring-1 ring-amber-400/75 shadow-xs relative z-10" />
+                      <div className="flex-1 min-w-0 relative z-10">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h2 className="bk-title-enter text-[11.5px] sm:text-[13px] font-black tracking-tight leading-tight text-zinc-950 dark:text-white whitespace-nowrap">
                             Quick &amp;{' '}
-                            <span className="text-amber-700 dark:text-amber-400">Easy Booking</span>
+                            <span className="bg-gradient-to-r from-amber-600 via-amber-700 to-orange-600 dark:from-amber-300 dark:via-amber-400 dark:to-orange-300 bg-clip-text text-transparent">
+                              Easy Booking
+                            </span>
                           </h2>
-                          <p className="text-[7.5px] sm:text-[8.5px] lg:text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold leading-tight mt-0.5">
-                            Doorstep Bike &amp; Scooter Service Across{' '}
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">Bengaluru</span>
-                          </p>
+                          <div className="bk-avail-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/65 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 text-[6.8px] sm:text-[7.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs">
+                            <span className="relative flex h-1 w-1 shrink-0" aria-hidden="true">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
+                            </span>
+                            <span>Mechanic Available Today</span>
+                          </div>
                         </div>
+                        <p className="bk-sub-enter text-[9.5px] sm:text-[10px] text-zinc-700 dark:text-zinc-200 font-semibold leading-snug mt-0.5">
+                          Doorstep Bike &amp; Scooter Service Across{' '}
+                          <span className="text-emerald-700 dark:text-emerald-400 font-extrabold">Bengaluru</span>
+                        </p>
                       </div>
-                      <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
-                        <span className="relative flex h-1 w-1 shrink-0" aria-hidden="true">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
-                        </span>
-                        <span>Available Today</span>
-                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="bk-divider-sweep pointer-events-none absolute bottom-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
+                      />
                     </div>
 
                     {lastConfirmedBooking ? (
-                      <div className="space-y-2.5 py-1">
-                        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 flex items-start gap-2.5">
-                          <span className="relative w-8 h-8 rounded-full bg-emerald-600 ring-4 ring-emerald-600/20 flex items-center justify-center shrink-0 mt-0.5 confirm-ring-pop" aria-hidden="true">
-                            <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center confirm-circle-pop">
-                              <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-emerald-600" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                      <div className="space-y-2 py-0.5">
+                        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 flex items-start gap-2">
+                          <span className="relative w-7 h-7 rounded-full bg-emerald-600 ring-3 ring-emerald-600/20 flex items-center justify-center shrink-0 mt-0.5 confirm-ring-pop" aria-hidden="true">
+                            <span className="w-4.5 h-4.5 rounded-full bg-white flex items-center justify-center confirm-circle-pop">
+                              <svg viewBox="0 0 24 24" fill="none" className="w-3 h-3 text-emerald-600" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M5 13l4 4L19 7" className="confirm-check-draw" />
                               </svg>
                             </span>
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-extrabold text-zinc-950 dark:text-white leading-tight">
+                            <p className="text-[11.5px] font-extrabold text-zinc-950 dark:text-white leading-tight">
                               Booking Request Received! 🎉
                             </p>
-                            <p className="text-[10.5px] text-zinc-600 dark:text-zinc-300 mt-0.5 leading-snug">
+                            <p className="text-[10px] text-zinc-600 dark:text-zinc-300 mt-0.5 leading-snug">
                               Booking Reference ID:{' '}
                               <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{lastConfirmedBooking.bookingId}</span>
                             </p>
-                            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
+                            <p className="text-[9.5px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
                               Our dispatch team will call you within 10 minutes to confirm your booking.
                             </p>
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 p-2.5 space-y-1.5 text-[11px]">
+                        <div className="rounded-lg bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 p-2 space-y-1 text-[10.5px]">
                           <div className="flex justify-between gap-2">
                             <span className="text-zinc-500 dark:text-zinc-400">Vehicle</span>
                             <span className="font-bold text-zinc-950 dark:text-white text-right truncate">{lastConfirmedBooking.vehicleModel}</span>
@@ -2053,17 +2051,17 @@ Sit back and relax. We've got your bike covered!`;
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => fireLeadConversion()}
-                              className="h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                              className="h-8.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                             >
                               <span>WhatsApp</span>
-                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                              <ArrowRight className="w-3 h-3 shrink-0" />
                             </a>
                             <a
                               href="tel:+917090400617"
                               onClick={() => fireLeadConversion({ isCallClick: true })}
-                              className="h-9 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                              className="h-8.5 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-[11px] flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                             >
-                              <PhoneCall className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <PhoneCall className="w-3 h-3 text-amber-400 shrink-0" />
                               <span>Call Now</span>
                             </a>
                           </div>
@@ -2071,7 +2069,7 @@ Sit back and relax. We've got your bike covered!`;
                             <button
                               type="button"
                               onClick={() => setIsConfirmationModalOpen(true)}
-                              className="h-8 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
+                              className="h-7.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-[10.5px] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               View Confirmation
                             </button>
@@ -2081,7 +2079,7 @@ Sit back and relax. We've got your bike covered!`;
                                 setLastConfirmedBooking(null);
                                 setIsConfirmationModalOpen(false);
                               }}
-                              className="h-8 px-2.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
+                              className="h-7.5 px-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white font-bold text-[10.5px] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               Book Another
                             </button>
@@ -2089,44 +2087,50 @@ Sit back and relax. We've got your bike covered!`;
                         </div>
                       </div>
                     ) : (
-                        <form ref={heroFormRef} className="space-y-2 lg:space-y-2.5 relative z-10" onFocusCapture={() => { void prefetchPersistence(); }} onSubmit={handleBookService} noValidate>
+                        <form ref={heroFormRef} className="space-y-1.5 relative z-10" onSubmit={handleBookService} noValidate>
                           {/* Vehicle Type Switch */}
-                          <div className="flex p-0.5 lg:p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-lg border border-zinc-200/80 dark:border-zinc-700">
+                          <div className="grid grid-cols-2 gap-0.5 p-0.5 bg-zinc-100/90 dark:bg-zinc-800/80 rounded-lg border border-zinc-200/80 dark:border-zinc-700/80" role="group" aria-label="Select vehicle type">
                             <button
                               type="button"
+                              aria-pressed={heroVehicle === 'Bike'}
                               onClick={() => {
                                 setHeroVehicle('Bike');
                                 if (bookingFormError) setBookingFormError(null);
                               }}
-                              className={`flex-1 h-8 lg:h-9 text-[11.5px] lg:text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                              className={`h-8 text-[11px] font-extrabold rounded-md transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap active:scale-[0.98] ${
                                 heroVehicle === 'Bike'
-                                  ? 'bg-amber-400 text-zinc-950 font-extrabold shadow-xs border border-amber-500/50'
+                                  ? 'bg-gradient-to-b from-amber-300 to-amber-400 text-zinc-950 shadow-2xs border border-amber-500/50'
                                   : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
                               }`}
                             >
-                              <span aria-hidden="true">🏍️</span> <span>Bike</span>
+                              <span aria-hidden="true" className="text-xs leading-none">🏍️</span>
+                              <span>Bike</span>
+                              {heroVehicle === 'Bike' && <Check className="w-3 h-3 stroke-[3] text-zinc-950/80" aria-hidden="true" />}
                             </button>
                             <button
                               type="button"
+                              aria-pressed={heroVehicle === 'Scooter'}
                               onClick={() => {
                                 setHeroVehicle('Scooter');
                                 if (bookingFormError) setBookingFormError(null);
                               }}
-                              className={`flex-1 h-8 lg:h-9 text-[11.5px] lg:text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                              className={`h-8 text-[11px] font-extrabold rounded-md transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap active:scale-[0.98] ${
                                 heroVehicle === 'Scooter'
-                                  ? 'bg-amber-400 text-zinc-950 font-extrabold shadow-xs border border-amber-500/50'
+                                  ? 'bg-gradient-to-b from-amber-300 to-amber-400 text-zinc-950 shadow-2xs border border-amber-500/50'
                                   : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
                               }`}
                             >
-                              <span aria-hidden="true">🛵</span> <span>Scooter</span>
+                              <span aria-hidden="true" className="text-xs leading-none">🛵</span>
+                              <span>Scooter</span>
+                              {heroVehicle === 'Scooter' && <Check className="w-3 h-3 stroke-[3] text-zinc-950/80" aria-hidden="true" />}
                             </button>
                           </div>
 
-                          {/* Name & Phone */}
-                          <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
+                          {/* Name & Mobile Number (compact 2-column row) */}
+                          <div className="grid grid-cols-2 gap-1.5">
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-amber-500 transition-colors">
-                                <User className="h-3.5 w-3.5" />
+                                <User className="h-3.5 w-3.5" aria-hidden="true" />
                               </div>
                               <input
                                 type="text"
@@ -2141,43 +2145,49 @@ Sit back and relax. We've got your bike covered!`;
                                 }}
                                 placeholder="Your Name"
                                 autoComplete="name"
-                                className={`input-compact-sm w-full h-8.5 lg:h-9.5 pl-7 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] lg:text-xs font-medium placeholder:text-[11px] lg:placeholder:text-xs placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
-                                  heroName.trim().length >= 2 ? 'pr-6 ring-emerald-500/45' : 'pr-2'
+                                className={`input-compact-sm w-full h-8.5 pl-7 py-1 rounded-lg border bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] font-semibold placeholder:text-[10.5px] placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
+                                  heroName.trim().length >= 2
+                                    ? 'pr-6 border-emerald-400 dark:border-emerald-500/60'
+                                    : 'pr-2 border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70'
                                 }`}
                               />
                               {heroName.trim().length >= 2 && (
                                 <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
                                 </div>
                               )}
                             </div>
-                            
+
                             <div className="relative group min-w-0">
-                              <div className="absolute inset-y-0 left-0 pl-1 lg:pl-1.5 flex items-center pointer-events-none">
-                                <span className="flex items-center gap-0.5 text-[8.5px] sm:text-[9px] lg:text-[10px] font-bold text-zinc-900 dark:text-zinc-200 pr-1 border-r border-zinc-200 dark:border-zinc-700">
-                                  <span className="text-[8.5px] sm:text-[9px] lg:text-[10px]" role="img" aria-label="India">🇮🇳</span>
-                                  <span>+91</span>
+                              <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none">
+                                <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-zinc-800 dark:text-zinc-200 pr-1 border-r border-zinc-200 dark:border-zinc-700">
+                                  <span className="text-[9.5px] leading-none" role="img" aria-label="India">🇮🇳</span>
+                                  <span className="tabular-nums">+91</span>
                                 </span>
                               </div>
-                              <input 
-                                type="tel" 
-                                name="phone" 
+                              <input
+                                type="tel"
+                                name="phone"
                                 aria-label="Enter 10-Digit Mobile Number"
-                                required 
+                                required
                                 inputMode="numeric"
                                 autoComplete="tel"
                                 pattern="[0-9]{10}"
                                 maxLength={14}
                                 value={heroPhone}
                                 onChange={(e) => handlePhoneInputChange(e.target.value)}
-                                placeholder="Enter 10-Digit Mobile Number" 
-                                className={`input-compact-sm w-full h-8.5 lg:h-9.5 pl-[39px] sm:pl-[41px] lg:pl-[46px] py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] lg:text-xs font-semibold tabular-nums placeholder:text-[6.5px] min-[390px]:placeholder:text-[7px] sm:placeholder:text-[7.5px] lg:placeholder:text-[9.5px] placeholder:tracking-tight placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
+                                placeholder="10-Digit Mobile"
+                                className={`input-compact-sm w-full h-8.5 pl-[44px] py-1 rounded-lg border bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] font-semibold tabular-nums placeholder:text-[10px] placeholder:tracking-tight placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
                                   heroPhone.length > 0 ? 'pr-6' : 'pr-1.5'
-                                } ${heroPhone.length === 10 ? 'ring-emerald-500/50' : ''}`}
+                                } ${
+                                  heroPhone.length === 10
+                                    ? 'border-emerald-400 dark:border-emerald-500/60'
+                                    : 'border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70'
+                                }`}
                               />
                               {heroPhone.length === 10 && (
                                 <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
                                 </div>
                               )}
                               {heroPhone.length > 0 && heroPhone.length < 10 && (
@@ -2191,69 +2201,73 @@ Sit back and relax. We've got your bike covered!`;
                           </div>
 
                           {/* Brand & Model in 2-Columns */}
-                          <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
+                          <div className="grid grid-cols-2 gap-1.5">
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-amber-500 transition-colors">
-                                <Tag className="h-3 w-3" />
+                                <Tag className="h-3 w-3" aria-hidden="true" />
                               </div>
-                              <select 
-                                name="brand" 
+                              <select
+                                name="brand"
                                 aria-label="Select Your Brand"
-                                required 
-                                value={heroBrand} 
+                                required
+                                value={heroBrand}
                                 onChange={(e) => {
                                   setHeroBrand(e.target.value);
                                   setHeroModel("");
                                   if (bookingFormError) setBookingFormError(null);
-                                }} 
-                                className={`select-compact-sm w-full h-8.5 lg:h-9.5 pl-6 pr-5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] lg:text-xs leading-tight font-medium appearance-none cursor-pointer truncate transition-all ${
-                                  heroBrand ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'
+                                }}
+                                className={`select-compact-sm w-full h-8.5 pl-6.5 pr-5 py-1 rounded-lg border bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] leading-tight font-semibold appearance-none cursor-pointer truncate transition-all ${
+                                  heroBrand
+                                    ? 'text-zinc-950 dark:text-white border-emerald-400/80 dark:border-emerald-500/50'
+                                    : 'text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70'
                                 }`}
                               >
-                                <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Your Brand</option>
+                                <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Brand</option>
                                 {orderedVehicleBrands.map(brand => (
                                   <option key={brand} value={brand} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">{brand}</option>
                                 ))}
                               </select>
                               <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-400">
-                                <ChevronDown className="h-3.5 w-3.5" />
+                                <ChevronDown className="h-3 w-3" aria-hidden="true" />
                               </div>
                             </div>
 
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-amber-500 transition-colors">
-                                <Bike className="h-3 w-3" />
+                                <Bike className="h-3 w-3" aria-hidden="true" />
                               </div>
-                              <select 
-                                name="model" 
+                              <select
+                                name="model"
                                 aria-label="Select Your Model"
-                                required 
-                                value={heroModel} 
+                                required
+                                value={heroModel}
                                 onChange={(e) => {
                                   setHeroModel(e.target.value);
                                   if (bookingFormError) setBookingFormError(null);
-                                }} 
-                                className={`select-compact-sm w-full h-8.5 lg:h-9.5 pl-6 pr-5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] lg:text-xs leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all ${
-                                  heroModel ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'
-                                }`} 
+                                }}
+                                className={`select-compact-sm w-full h-8.5 pl-6.5 pr-5 py-1 rounded-lg border bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] leading-tight font-semibold appearance-none cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed truncate transition-all ${
+                                  heroModel
+                                    ? 'text-zinc-950 dark:text-white border-emerald-400/80 dark:border-emerald-500/50'
+                                    : 'text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70'
+                                }`}
                                 disabled={!heroBrand}
                               >
-                                <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Your Model</option>
+                                <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Model</option>
                                 {heroBrand && MODELS_BY_BRAND[heroBrand]?.map(model => (
                                   <option key={model} value={model} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">{model}</option>
                                 ))}
                               </select>
                               <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-400">
-                                <ChevronDown className="h-3.5 w-3.5" />
+                                <ChevronDown className="h-3 w-3" aria-hidden="true" />
                               </div>
                             </div>
                           </div>
-                          
-                          {/* Location Input with Auto-Fill */}
+
+                          {/* Location Input with GPS Auto-Fill & Quick Locality Chips */}
                           <div className="space-y-1">
                             <div className="relative group">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400 transition-colors">
-                                <MapPin className="h-3.5 w-3.5" />
+                                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                               </div>
                               <input
                                 type="text"
@@ -2262,14 +2276,16 @@ Sit back and relax. We've got your bike covered!`;
                                 aria-label="Enter Your Location in Bengaluru"
                                 required
                                 placeholder="Location in Bengaluru"
-                                className={`input-compact-sm w-full h-8.5 lg:h-9.5 pl-7 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] lg:text-xs font-semibold placeholder:text-[11px] lg:placeholder:text-xs placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
-                                  locationSearch ? 'pr-[76px]' : 'pr-[60px]'
+                                className={`input-compact-sm w-full h-8.5 pl-7 py-1 rounded-lg border bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] font-semibold placeholder:text-[10.5px] placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
+                                  locationSearch
+                                    ? 'pr-[76px] border-emerald-400/80 dark:border-emerald-500/50'
+                                    : 'pr-[58px] border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70'
                                 }`}
-                                value={locationSearch} 
+                                value={locationSearch}
                                 onChange={(e) => {
                                   setLocationSearch(e.target.value);
                                   if (bookingFormError) setBookingFormError(null);
-                                }} 
+                                }}
                               />
                               <datalist id="bengaluru-areas-list">
                                 {BENGALURU_LOCALITY_COORDS.map((loc) => (
@@ -2281,10 +2297,10 @@ Sit back and relax. We've got your bike covered!`;
                                   type="button"
                                   aria-label="Clear location"
                                   onClick={() => setLocationSearch('')}
-                                  className="absolute right-[56px] top-1/2 -translate-y-1/2 p-1 rounded text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer transition-colors"
+                                  className="absolute right-[52px] top-1/2 -translate-y-1/2 p-0.5 rounded text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer transition-colors"
                                   title="Clear location"
                                 >
-                                  <X className="w-3 h-3" />
+                                  <X className="w-3 h-3" aria-hidden="true" />
                                 </button>
                               )}
                               <button
@@ -2295,21 +2311,21 @@ Sit back and relax. We've got your bike covered!`;
                                   if (bookingFormError) setBookingFormError(null);
                                   handleGpsAutoDetect();
                                 }}
-                                className={`absolute right-1 top-1 bottom-1 px-2 rounded-md text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all border whitespace-nowrap ${
+                                className={`absolute right-1 top-1 bottom-1 px-2 rounded-md text-[9.5px] font-extrabold flex items-center gap-0.5 cursor-pointer transition-all border whitespace-nowrap ${
                                   gpsDetected
                                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                                    : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/30'
+                                    : 'bg-amber-100/90 hover:bg-amber-200/90 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 border-amber-300/80 dark:border-amber-500/35'
                                 } disabled:opacity-70`}
                                 title="Detect my current Bengaluru location"
                               >
                                 {gpsDetected ? (
                                   <>
-                                    <Check className="w-2.5 h-2.5" />
+                                    <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
                                     <span>Set</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
+                                    <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} aria-hidden="true" />
                                     <span>{isDetectingLocation ? '...' : 'GPS'}</span>
                                   </>
                                 )}
@@ -2329,11 +2345,11 @@ Sit back and relax. We've got your bike covered!`;
                             />
                           </div>
 
-                          {/* Service Dropdown & Service Details Quick Link */}
-                          <div className="space-y-1">
+                          {/* Compact Grouped Service Package Card */}
+                          <div className="rounded-lg bg-amber-50/55 dark:bg-amber-500/[0.06] border border-amber-200/80 dark:border-amber-500/25 p-1.5 space-y-1">
                             <div className="relative group">
-                              <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400 transition-colors">
-                                <Wrench className="h-3.5 w-3.5" />
+                              <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-600 dark:text-amber-400 transition-colors">
+                                <Wrench className="h-3 w-3" aria-hidden="true" />
                               </div>
                               <select
                                 name="service"
@@ -2341,23 +2357,23 @@ Sit back and relax. We've got your bike covered!`;
                                 required
                                 value={heroService}
                                 onChange={(e) => setHeroService(e.target.value)}
-                                className="select-compact-sm w-full h-8.5 lg:h-9.5 pl-7 pr-6 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] lg:text-xs font-medium appearance-none cursor-pointer truncate transition-all"
+                                className="select-compact-sm w-full h-8 pl-6.5 pr-6 py-0.5 rounded-md border border-amber-200/90 dark:border-amber-500/30 bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[11px] font-bold appearance-none cursor-pointer truncate shadow-2xs transition-all"
                               >
                                 {QUICK_SERVICE_OPTIONS.map(opt => (
                                   <option key={opt.id} value={opt.id} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">
-                                    {opt.id.includes("Engine Oil") ? "🛢️ " : opt.id.startsWith("General Service") ? "🛠️ " : opt.id.startsWith("Jump Start") ? "⚡ " : opt.id.includes("Puncture") ? "🛞 " : "🏍️ "}
-                                    {opt.name} ({opt.price})
+                                    {opt.id.includes("Engine Oil") ? "🛢️ " : opt.id.startsWith("General Service") ? "🛠️ " : opt.id.startsWith("Jump Start") ? "⚡ " : opt.id.includes("Puncture") ? "🔧 " : "🏍️ "}
+                                    {opt.name} ({opt.price}){opt.name === 'General Service with Engine Oil' ? ' · 0–199 cc / 200–249 cc' : ''}
                                   </option>
                                 ))}
                               </select>
-                              <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-zinc-400">
-                                <ChevronDown className="h-3.5 w-3.5" />
+                              <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-amber-600 dark:text-amber-400">
+                                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                               </div>
                             </div>
 
-                            {/* Package Summary & Checklist Link */}
-                            <div className="flex items-center justify-between gap-2 px-0.5">
-                              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                            {/* Package Summary & Checklist Pill */}
+                            <div className="flex items-center justify-between gap-1.5 px-0.5">
+                              <span className="text-[9.5px] font-medium text-zinc-600 dark:text-zinc-300 leading-tight truncate">
                                 {selectedHeroServiceOption.note}
                               </span>
                               <button
@@ -2365,19 +2381,44 @@ Sit back and relax. We've got your bike covered!`;
                                 onClick={() => {
                                   void openServiceDetails(heroService, 'General Service');
                                 }}
-                                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-pointer shrink-0 whitespace-nowrap group"
+                                className="inline-flex items-center gap-0.5 rounded bg-white dark:bg-zinc-900 border border-amber-300/70 dark:border-amber-500/35 px-1.5 py-0.5 text-[9.5px] font-extrabold text-amber-800 dark:text-amber-300 hover:bg-amber-100/70 dark:hover:bg-amber-500/15 transition-colors cursor-pointer shrink-0 whitespace-nowrap group shadow-2xs"
                               >
-                                <ClipboardList className="w-3 h-3 text-amber-500 dark:text-amber-400 group-hover:scale-110 transition-transform" />
+                                <ClipboardList className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                                 <span>Checklist</span>
                               </button>
                             </div>
+
+                            {/* Engine Capacity Toggle (shown for General Service with Engine Oil) */}
+                            {selectedHeroServiceOption.name === 'General Service with Engine Oil' && (
+                              <div className="grid grid-cols-2 gap-1 pt-0.5" role="group" aria-label="Select engine capacity">
+                                {(['0–199 cc', '200–249 cc'] as const).map((cc) => {
+                                  const active = selectedEngineCc === cc;
+                                  return (
+                                    <button
+                                      key={cc}
+                                      type="button"
+                                      aria-pressed={active}
+                                      onClick={() => setSelectedEngineCc(cc)}
+                                      className={`h-7 rounded-md text-[10px] font-extrabold tabular-nums flex items-center justify-center gap-1 border transition-all cursor-pointer ${
+                                        active
+                                          ? 'bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 border-zinc-950 dark:border-amber-400 shadow-2xs'
+                                          : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-amber-200/90 dark:border-zinc-700 hover:border-amber-400/80'
+                                      }`}
+                                    >
+                                      {active && <Check className="w-2.5 h-2.5 stroke-[3] shrink-0" aria-hidden="true" />}
+                                      <span>{cc}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
 
                           {/* Calendar & Time Inputs */}
-                          <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
+                          <div className="grid grid-cols-2 gap-1.5">
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400 group-focus-within:text-amber-600 transition-colors">
-                                <Calendar className="h-3 w-3 shrink-0" />
+                                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                               </div>
                               <input
                                 type="date"
@@ -2387,13 +2428,13 @@ Sit back and relax. We've got your bike covered!`;
                                 min={getTodayIST()}
                                 value={bookingDate}
                                 onChange={(e) => setBookingDate(e.target.value)}
-                                className="w-full h-8.5 lg:h-9.5 pl-6.5 pr-1.5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] lg:text-xs font-semibold tabular-nums cursor-pointer transition-all"
+                                className="w-full h-8.5 pl-6.5 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70 bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[10.5px] font-semibold tabular-nums [color-scheme:light] dark:[color-scheme:dark] cursor-pointer transition-all"
                                 title="Select Service Date"
                               />
                             </div>
                             <div className="relative group min-w-0">
                               <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400 group-focus-within:text-amber-600 transition-colors">
-                                <Clock className="h-3 w-3 shrink-0" />
+                                <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                               </div>
                               <input
                                 type="time"
@@ -2402,7 +2443,7 @@ Sit back and relax. We've got your bike covered!`;
                                 required
                                 value={bookingTime}
                                 onChange={(e) => setBookingTime(e.target.value)}
-                                className="w-full h-8.5 lg:h-9.5 pl-6.5 pr-1.5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] lg:text-xs font-semibold tabular-nums cursor-pointer transition-all"
+                                className="w-full h-8.5 pl-6.5 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-amber-400/70 bg-zinc-50/90 dark:bg-zinc-800/75 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-500 text-[10.5px] font-semibold tabular-nums [color-scheme:light] dark:[color-scheme:dark] cursor-pointer transition-all"
                                 title="Select Service Time"
                               />
                             </div>
@@ -2412,20 +2453,20 @@ Sit back and relax. We've got your bike covered!`;
                           {bookingFormError && (
                             <div
                               role="alert"
-                              className="px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-[11px] font-semibold leading-snug"
+                              className="px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-[10.5px] font-semibold leading-snug"
                             >
                               {bookingFormError}
                             </div>
                           )}
 
                           {/* Value & Risk-Reversal Summary Row */}
-                          <div className="pt-1.5 lg:pt-2 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 text-[10.5px] lg:text-xs">
-                            <div className="truncate">
-                              <span className="font-bold text-emerald-700 dark:text-emerald-400">Doorstep Visit: FREE</span>
-                              <span className="text-zinc-500 dark:text-zinc-400"> · Pay after service</span>
+                          <div className="pt-1.5 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2">
+                            <div className="text-[10px] leading-snug truncate">
+                              <span className="font-extrabold text-emerald-700 dark:text-emerald-400">Doorstep Visit: FREE</span>
+                              <span className="text-zinc-500 dark:text-zinc-400 font-medium"> · Pay after service</span>
                             </div>
-                            <span className="font-extrabold text-zinc-950 dark:text-white tabular-nums shrink-0">
-                              Total: {selectedHeroServiceOption.price}
+                            <span className="text-[11.5px] font-black text-zinc-950 dark:text-white tabular-nums shrink-0 whitespace-nowrap">
+                              Total: <span className="text-amber-700 dark:text-amber-400">{selectedHeroServiceOption.price}</span>
                             </span>
                           </div>
 
@@ -2434,30 +2475,45 @@ Sit back and relax. We've got your bike covered!`;
                             type="submit"
                             onClick={handleHeroSubmitClick}
                             disabled={isSubmitting}
-                            className="w-full relative group overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs lg:text-[13px] tracking-tight h-9.5 lg:h-11 py-1.5 px-3 rounded-lg lg:rounded-xl border border-amber-500/50 shadow-[0_4px_14px_rgba(245,158,11,0.3)] hover:shadow-[0_6px_20px_rgba(245,158,11,0.42)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-80 whitespace-nowrap"
+                            className="w-full relative group overflow-hidden bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-[1.04] text-zinc-950 font-black text-xs tracking-tight h-9.5 py-1.5 px-3 rounded-lg border border-amber-500/60 shadow-[0_4px_14px_rgba(245,158,11,0.32)] hover:shadow-[0_6px_18px_rgba(245,158,11,0.44)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-80 whitespace-nowrap"
                           >
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent -translate-x-full group-hover:translate-x-[350%] transition-transform duration-700 ease-out"
+                            />
                             {isSubmitting ? (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
-                                <Check className="w-3.5 h-3.5 text-zinc-950 animate-bounce" />
+                                <Check className="w-3.5 h-3.5 text-zinc-950 animate-bounce" aria-hidden="true" />
                                 <span>Confirming Booking...</span>
                               </div>
                             ) : (
                               <div className="relative z-10 flex items-center justify-center gap-1.5">
-                                <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
+                                <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" aria-hidden="true" />
                                 <span>Submit Booking Request</span>
-                                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
+                                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] group-hover:translate-x-1 transition-transform duration-300 shrink-0" aria-hidden="true" />
                               </div>
                             )}
                           </button>
-                          <p className="text-[8.5px] sm:text-[9px] text-center text-zinc-500 dark:text-zinc-400 font-medium leading-tight tabular-nums flex flex-wrap items-center justify-center gap-x-1 gap-y-0">
-                            <span>4.8★ Customer Rating</span>
-                            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                            <span>5,000+ Happy Customers</span>
-                            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                            <span>30-Day Warranty</span>
-                            <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                            <span>Pay After Service</span>
-                          </p>
+
+                          {/* Compact Trust Strip */}
+                          <div className="pt-0.5 grid grid-cols-2 gap-x-1.5 gap-y-0.5 text-[8.5px] sm:text-[9px] font-semibold text-zinc-600 dark:text-zinc-400 tabular-nums">
+                            <span className="inline-flex items-center justify-center gap-0.5 whitespace-nowrap">
+                              <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 shrink-0" aria-hidden="true" />
+                              <span>4.8 Customer Rating</span>
+                            </span>
+                            <span className="inline-flex items-center justify-center gap-0.5 whitespace-nowrap">
+                              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                              <span>5,000+ Happy Customers</span>
+                            </span>
+                            <span className="inline-flex items-center justify-center gap-0.5 whitespace-nowrap">
+                              <Shield className="w-2.5 h-2.5 text-amber-500 shrink-0" aria-hidden="true" />
+                              <span>30-Day Warranty</span>
+                            </span>
+                            <span className="inline-flex items-center justify-center gap-0.5 whitespace-nowrap">
+                              <Wallet className="w-2.5 h-2.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                              <span>Pay After Service</span>
+                            </span>
+                          </div>
                         </form>
                     )}
                       </div>
@@ -2726,6 +2782,14 @@ Sit back and relax. We've got your bike covered!`;
                       <p className="text-xs sm:text-[13px] text-zinc-300 font-medium mt-1 leading-snug">
                         Full 12-point service + fresh Bosch 4T Prime engine oil replacement
                       </p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-400/12 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold tracking-tight tabular-nums">
+                          0–199 cc
+                        </span>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-400/12 border border-amber-400/35 text-amber-200 text-[10.5px] font-bold tracking-tight tabular-nums">
+                          200–249 cc
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -3290,7 +3354,7 @@ Sit back and relax. We've got your bike covered!`;
               </div>
             </div>
 
-          {/* CATEGORY 3: ROYAL ENFIELD SPECIALIZED PACKAGES (₹2,899 & ₹4,649) */}
+          {/* CATEGORY 3: ROYAL ENFIELD SPECIALIZED PACKAGES (₹3,499 & ₹4,649) */}
           <div>
               <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6 pb-3 border-b border-zinc-200 dark:border-zinc-800">
                 <div>
@@ -3307,7 +3371,7 @@ Sit back and relax. We've got your bike covered!`;
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-10 max-w-6xl mx-auto items-stretch">
-                {/* Package 1: Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899) */}
+                {/* Package 1: Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499) */}
                 <div className="bg-white dark:bg-zinc-900 rounded-2xl sm:rounded-3xl border border-zinc-200/90 dark:border-zinc-800 hover:border-amber-400/90 dark:hover:border-amber-500/60 p-5 sm:p-7 flex flex-col shadow-[0_12px_36px_-14px_rgba(0,0,0,0.12)] hover:shadow-[0_22px_50px_-16px_rgba(245,158,11,0.22)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] h-full relative group overflow-hidden">
                   {/* Top signature heritage gradient bar */}
                   <span
@@ -3351,10 +3415,10 @@ Sit back and relax. We've got your bike covered!`;
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 p-3.5 sm:px-4 sm:py-3.5 rounded-2xl bg-gradient-to-r from-amber-50/90 via-zinc-50/90 to-emerald-50/60 dark:from-zinc-800/80 dark:via-zinc-800/60 dark:to-emerald-950/30 border border-amber-200/75 dark:border-zinc-700/80 tabular-nums mb-4">
                     <div className="flex items-baseline gap-2.5">
                       <span className="text-3xl sm:text-4xl font-black text-zinc-950 dark:text-white tracking-tight leading-none">
-                        ₹2,899
+                        ₹3,499
                       </span>
                       <span className="text-sm sm:text-base font-semibold text-zinc-400 dark:text-zinc-500 line-through">
-                        ₹2,999
+                        ₹3,599
                       </span>
                     </div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 shadow-2xs">
@@ -3455,8 +3519,8 @@ Sit back and relax. We've got your bike covered!`;
                           type="button"
                           onClick={() =>
                             openQuickBookPackage(
-                              'Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
-                              '₹2,899',
+                              'Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
+                              '₹3,499',
                               { vehicle: 'Bike', brand: 'Royal Enfield', model }
                             )
                           }
@@ -3475,8 +3539,8 @@ Sit back and relax. We've got your bike covered!`;
                       type="button"
                       onClick={() =>
                         openQuickBookPackage(
-                          'Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
-                          '₹2,899',
+                          'Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
+                          '₹3,499',
                           { vehicle: 'Bike', brand: 'Royal Enfield', model: 'Classic 350' }
                         )
                       }
@@ -3495,7 +3559,7 @@ Sit back and relax. We've got your bike covered!`;
                         </span>
                       </span>
                       <span className="relative z-10 flex items-center gap-1.5 bg-zinc-950 text-amber-400 font-black tabular-nums text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shrink-0 shadow-inner group-hover/btn:bg-zinc-900 transition-colors">
-                        <span>₹2,899</span>
+                        <span>₹3,499</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-150" />
                       </span>
                     </button>
@@ -3846,454 +3910,6 @@ Sit back and relax. We've got your bike covered!`;
                 </div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* DEDICATED QUICK & EASY BOOKING SECTION (COMPACT) */}
-      <section id="quick-booking" className="py-8 sm:py-10 lg:py-14 relative bg-zinc-50 dark:bg-zinc-900/50 overflow-hidden border-t border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-lg lg:max-w-xl mx-auto px-3 sm:px-4 relative z-10">
-          <div className="bg-white dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl lg:rounded-3xl p-3 sm:p-3.5 lg:p-5 shadow-md lg:shadow-xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
-            {/* Top Completion Momentum Bar */}
-            <div className="absolute top-0 left-0 right-0 h-[3px] bg-amber-100 dark:bg-zinc-800 z-10" aria-hidden="true">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  heroCompletionPercent === 100
-                    ? 'bg-emerald-500'
-                    : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500'
-                }`}
-                style={{ width: `${lastConfirmedBooking ? 100 : heroCompletionPercent}%` }}
-              />
-            </div>
-
-            {/* Compact Header */}
-            <div className="-mx-3 sm:-mx-3.5 lg:-mx-5 -mt-3 sm:-mt-3.5 lg:-mt-5 px-3 sm:px-3.5 lg:px-5 pt-3 sm:pt-3.5 lg:pt-4 pb-2 lg:pb-3 mb-2.5 lg:mb-3.5 bg-gradient-to-r from-amber-100/85 via-amber-50/95 to-emerald-50/75 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800/90 border-b border-amber-300/70 dark:border-amber-500/30 flex items-center justify-between gap-1.5 lg:gap-2 relative overflow-hidden">
-              <div className="flex items-center gap-1.5 lg:gap-2.5 flex-1 min-w-0 relative z-10">
-                <YesBikeLogo size={22} className="w-4.5 h-4.5 lg:w-7 lg:h-7 shrink-0 ring-amber-400/70" />
-                <div className="min-w-0">
-                  <h2 className="text-[10.5px] sm:text-xs lg:text-[15px] font-black tracking-tight leading-tight text-zinc-950 dark:text-white">
-                    Quick &amp;{' '}
-                    <span className="text-amber-700 dark:text-amber-400">Easy Booking</span>
-                  </h2>
-                  <p className="text-[8px] sm:text-[9px] lg:text-[11px] text-zinc-700 dark:text-zinc-300 font-semibold leading-tight mt-0.5">
-                    Doorstep Bike &amp; Scooter Service Across{' '}
-                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">Bengaluru</span>
-                  </p>
-                </div>
-              </div>
-              <div className="inline-flex items-center gap-1 ml-auto px-1.5 lg:px-2 py-0.5 rounded-full bg-white/95 dark:bg-emerald-500/15 border border-emerald-400/60 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300 text-[7.5px] sm:text-[8px] lg:text-[8.5px] font-bold shrink-0 whitespace-nowrap leading-none shadow-2xs relative z-10">
-                <span className="relative flex h-1 w-1 shrink-0" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500"></span>
-                </span>
-                <span>Mechanic Available Today</span>
-              </div>
-            </div>
-
-            {lastConfirmedBooking ? (
-              <div className="space-y-2.5 py-1">
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5">
-                  <span className="relative w-9 h-9 rounded-full bg-emerald-600 ring-4 ring-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5 confirm-ring-pop" aria-hidden="true">
-                    <span className="w-5.5 h-5.5 rounded-full bg-white flex items-center justify-center confirm-circle-pop">
-                      <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-emerald-600" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 13l4 4L19 7" className="confirm-check-draw" />
-                      </svg>
-                    </span>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-extrabold text-zinc-950 dark:text-white leading-tight">
-                      Booking Request Received! 🎉
-                    </p>
-                    <p className="text-[11px] text-zinc-700 dark:text-zinc-200 mt-0.5 font-semibold">
-                      Booking Reference ID:{' '}
-                      <span className="font-mono font-black tabular-nums text-emerald-700 dark:text-emerald-300">{lastConfirmedBooking.bookingId}</span>
-                    </p>
-                    <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5 leading-snug">
-                      {lastConfirmedBooking.vehicleModel} · {lastConfirmedBooking.service} ({lastConfirmedBooking.price}) at {lastConfirmedBooking.location}. Our dispatch team will call you within 10 minutes.
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <a
-                    href={lastConfirmedBooking.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
-                  >
-                    <span>WhatsApp</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setIsConfirmationModalOpen(true)}
-                    className="h-9 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    View Details
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLastConfirmedBooking(null);
-                      setIsConfirmationModalOpen(false);
-                    }}
-                    className="h-9 px-2.5 rounded-lg bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-700 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Book Another
-                  </button>
-                </div>
-              </div>
-            ) : (
-            <form ref={quickFormRef} className="space-y-2 relative z-10" onFocusCapture={() => { void prefetchPersistence(); }} onSubmit={handleBookService} noValidate>
-              {/* Vehicle Type Switch + Quick Area Chips */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <div className="flex p-0.5 bg-zinc-100 dark:bg-zinc-800/80 rounded-lg border border-zinc-200 dark:border-zinc-700 w-full sm:w-44">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeroVehicle('Bike');
-                      if (bookingFormError) setBookingFormError(null);
-                    }}
-                    className={`flex-1 h-8 text-[11.5px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
-                      heroVehicle === 'Bike'
-                        ? 'bg-amber-400 text-zinc-950 font-extrabold shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
-                    }`}
-                  >
-                    <span aria-hidden="true">🏍️</span> <span>Bike</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeroVehicle('Scooter');
-                      if (bookingFormError) setBookingFormError(null);
-                    }}
-                    className={`flex-1 h-8 text-[11.5px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
-                      heroVehicle === 'Scooter'
-                        ? 'bg-amber-400 text-zinc-950 font-extrabold shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
-                    }`}
-                  >
-                    <span aria-hidden="true">🛵</span> <span>Scooter</span>
-                  </button>
-                </div>
-
-                <AnimatedLocalityChips
-                  areas={POPULAR_BENGALURU_AREAS.slice(0, 5)}
-                  locationSearch={locationSearch}
-                  activeLocation={activeLocation}
-                  onSelect={(area) => {
-                    setLocationSearch(`${area}, Bengaluru`);
-                    setActiveLocation(area);
-                    if (bookingFormError) setBookingFormError(null);
-                  }}
-                  className="max-w-full sm:pb-0"
-                />
-              </div>
-
-              {/* Row 1: Name & Phone */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <div className="relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-400 group-focus-within:text-amber-500 dark:group-focus-within:text-amber-400 transition-colors">
-                    <User className="h-3.5 w-3.5" />
-                  </div>
-                  <input
-                    type="text"
-                    name="name"
-                    aria-label="Your Name"
-                    required
-                    autoCapitalize="words"
-                    value={heroName}
-                    onChange={(e) => {
-                      setHeroName(e.target.value);
-                      if (bookingFormError) setBookingFormError(null);
-                    }}
-                    placeholder="Your Name"
-                    autoComplete="name"
-                    className={`input-compact-sm w-full h-8.5 pl-7 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] font-medium placeholder:text-[11px] placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
-                      heroName.trim().length >= 2 ? 'pr-6 ring-emerald-500/45' : 'pr-2'
-                    }`}
-                  />
-                  {heroName.trim().length >= 2 && (
-                    <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-1 flex items-center pointer-events-none">
-                    <span className="flex items-center gap-0.5 text-[8.5px] sm:text-[9px] font-bold text-zinc-900 dark:text-zinc-200 pr-1 border-r border-zinc-200 dark:border-zinc-700">
-                      <span className="text-[8.5px] sm:text-[9px]" role="img" aria-label="India">🇮🇳</span>
-                      <span>+91</span>
-                    </span>
-                  </div>
-                  <input
-                    type="tel"
-                    name="phone"
-                    aria-label="Enter 10-Digit Mobile Number"
-                    required
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    pattern="[0-9]{10}"
-                    maxLength={14}
-                    value={heroPhone}
-                    onChange={(e) => handlePhoneInputChange(e.target.value)}
-                    placeholder="Enter 10-Digit Mobile Number"
-                    className={`input-compact-sm w-full h-8.5 pl-[39px] sm:pl-[41px] py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums placeholder:text-[7px] min-[390px]:placeholder:text-[7.5px] sm:placeholder:text-[9px] placeholder:tracking-tight placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
-                      heroPhone.length > 0 ? 'pr-6' : 'pr-1.5'
-                    } ${heroPhone.length === 10 ? 'ring-emerald-500/50' : ''}`}
-                  />
-                  {heroPhone.length === 10 && (
-                    <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                  )}
-                  {heroPhone.length > 0 && heroPhone.length < 10 && (
-                    <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none">
-                      <span className="text-[9.5px] font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                        {10 - heroPhone.length}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Select Brand & Select Model */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <div className="relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400 group-focus-within:text-amber-500 dark:group-focus-within:text-amber-400 transition-colors">
-                    <Tag className="h-3 w-3" />
-                  </div>
-                  <select
-                    name="brand"
-                    aria-label="Select Your Brand"
-                    required
-                    value={heroBrand}
-                    onChange={(e) => {
-                      setHeroBrand(e.target.value);
-                      setHeroModel("");
-                      if (bookingFormError) setBookingFormError(null);
-                    }}
-                    className={`select-compact-sm w-full h-8.5 pl-6 pr-5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] leading-tight font-medium appearance-none cursor-pointer truncate transition-all ${
-                      heroBrand ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'
-                    }`}
-                  >
-                    <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Your Brand</option>
-                    {orderedVehicleBrands.map(brand => (
-                      <option key={brand} value={brand} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">{brand}</option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400">
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-
-                <div className="relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400 group-focus-within:text-amber-500 dark:group-focus-within:text-amber-400 transition-colors">
-                    <Bike className="h-3 w-3" />
-                  </div>
-                  <select
-                    name="model"
-                    aria-label="Select Your Model"
-                    required
-                    value={heroModel}
-                    onChange={(e) => {
-                      setHeroModel(e.target.value);
-                      if (bookingFormError) setBookingFormError(null);
-                    }}
-                    className={`select-compact-sm w-full h-8.5 pl-6 pr-5 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] leading-tight font-medium appearance-none cursor-pointer disabled:opacity-50 truncate transition-all ${
-                      heroModel ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'
-                    }`}
-                    disabled={!heroBrand}
-                  >
-                    <option value="" disabled className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">Select Your Model</option>
-                    {heroBrand && MODELS_BY_BRAND[heroBrand]?.map(model => (
-                      <option key={model} value={model} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">{model}</option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400">
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Location Row */}
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400">
-                  <MapPin className="h-3.5 w-3.5" />
-                </div>
-                <input
-                  type="text"
-                  name="location"
-                  list="bengaluru-areas-list"
-                  aria-label="Enter Your Location in Bengaluru"
-                  required
-                  placeholder="Location in Bengaluru"
-                  className={`input-compact-sm w-full h-8.5 pl-7 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 focus:bg-white dark:focus:bg-zinc-800 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] font-semibold placeholder:text-[11px] placeholder:font-medium placeholder:text-zinc-500 dark:placeholder:text-zinc-400 transition-all ${
-                    locationSearch ? 'pr-[76px]' : 'pr-[60px]'
-                  }`}
-                  value={locationSearch}
-                  onChange={(e) => {
-                    setLocationSearch(e.target.value);
-                    if (bookingFormError) setBookingFormError(null);
-                  }}
-                />
-                {locationSearch && (
-                  <button
-                    type="button"
-                    aria-label="Clear location"
-                    onClick={() => setLocationSearch('')}
-                    className="absolute right-[56px] top-1/2 -translate-y-1/2 p-1 rounded text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200 cursor-pointer transition-colors"
-                    title="Clear location"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={isDetectingLocation}
-                  aria-label="Auto-fill current location using GPS"
-                  onClick={() => {
-                    if (bookingFormError) setBookingFormError(null);
-                    handleGpsAutoDetect();
-                  }}
-                  className={`absolute right-1 top-1 bottom-1 px-2 rounded-md text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all border whitespace-nowrap ${
-                    gpsDetected
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                      : 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/30'
-                  } disabled:opacity-70`}
-                  title="Detect my current Bengaluru location"
-                >
-                  {gpsDetected ? (
-                    <>
-                      <Check className="w-2.5 h-2.5" />
-                      <span>Set</span>
-                    </>
-                  ) : (
-                    <>
-                      <Navigation className={`w-2.5 h-2.5 ${isDetectingLocation ? 'animate-spin' : ''}`} />
-                      <span>{isDetectingLocation ? '...' : 'GPS'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Service Selector + 1-Tap Arrival Slot */}
-              <div className="space-y-1.5">
-                <div className="relative group min-w-0">
-                  <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-amber-500 dark:text-amber-400">
-                    <Wrench className="h-3.5 w-3.5" />
-                  </div>
-                  <select
-                    name="service"
-                    aria-label="Select Service Package"
-                    required
-                    value={heroService}
-                    onChange={(e) => setHeroService(e.target.value)}
-                    className="select-compact-sm w-full h-8.5 pl-7 pr-6 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11.5px] font-medium appearance-none cursor-pointer truncate transition-all"
-                  >
-                    {QUICK_SERVICE_OPTIONS.map(opt => (
-                      <option key={opt.id} value={opt.id} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">
-                        {opt.id.includes("Engine Oil") ? "🛢️ " : opt.id.startsWith("General Service") ? "🛠️ " : opt.id.startsWith("Jump Start") ? "⚡ " : opt.id.includes("Puncture") ? "🛞 " : "🏍️ "}
-                        {opt.name} ({opt.price})
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400">
-                    <ChevronDown className="h-3 w-3" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div className="relative group min-w-0">
-                    <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-500 dark:text-amber-400">
-                      <Calendar className="h-3 w-3 shrink-0" />
-                    </div>
-                    <input
-                      type="date"
-                      name="date"
-                      aria-label="Preferred Service Date"
-                      required
-                      min={getTodayIST()}
-                      value={bookingDate}
-                      onChange={(e) => setBookingDate(e.target.value)}
-                      className="w-full h-8.5 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
-                    />
-                  </div>
-                  <div className="relative group min-w-0">
-                    <div className="absolute inset-y-0 left-0 pl-1.5 flex items-center pointer-events-none text-amber-500 dark:text-amber-400">
-                      <Clock className="h-3 w-3 shrink-0" />
-                    </div>
-                    <input
-                      type="time"
-                      name="time"
-                      aria-label="Preferred Service Time"
-                      required
-                      value={bookingTime}
-                      onChange={(e) => setBookingTime(e.target.value)}
-                      className="w-full h-8.5 pl-6 pr-1 py-1 rounded-lg border-0 ring-1 ring-zinc-200 dark:ring-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 text-[11px] font-semibold tabular-nums cursor-pointer transition-all"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {bookingFormError && (
-                <div
-                  role="alert"
-                  className="px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-[11px] font-semibold leading-snug"
-                >
-                  {bookingFormError}
-                </div>
-              )}
-
-              {/* Compact Footer Bar: Checklist + Value Anchor + Outcome Submit CTA */}
-              <div className="pt-1 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center justify-between sm:justify-start gap-2 text-[10.5px] text-zinc-500 dark:text-zinc-400 font-medium">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void openServiceDetails(heroService, 'General Service');
-                    }}
-                    className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-400 hover:text-amber-600 transition-colors cursor-pointer py-0.5 sm:py-0 whitespace-nowrap"
-                  >
-                    <ClipboardList className="w-3 h-3" />
-                    <span>Checklist</span>
-                  </button>
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                    Free Visit · {selectedHeroServiceOption.price}
-                  </span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto relative group overflow-hidden bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs tracking-tight h-9.5 py-1.5 px-3.5 rounded-lg border border-amber-500/50 shadow-[0_4px_14px_rgba(245,158,11,0.3)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] disabled:opacity-80 whitespace-nowrap"
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center justify-center gap-1">
-                      <Check className="w-3.5 h-3.5 text-zinc-950 animate-bounce" />
-                      <span>Confirming...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-1.5">
-                      <Wrench className="w-3.5 h-3.5 text-zinc-950 shrink-0 group-hover:rotate-12 transition-transform duration-300" />
-                      <span>Submit Booking Request</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300 shrink-0" />
-                    </div>
-                  )}
-                </button>
-              </div>
-              <p className="text-[8.5px] sm:text-[9px] text-center sm:text-right text-zinc-500 dark:text-zinc-400 font-medium leading-tight pt-1 tabular-nums flex flex-wrap items-center justify-center sm:justify-end gap-x-1 gap-y-0">
-                <span>4.8★ Customer Rating</span>
-                <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                <span>5,000+ Happy Customers</span>
-                <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                <span>30-Day Warranty</span>
-                <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-600">|</span>
-                <span>Pay After Service</span>
-              </p>
-            </form>
-            )}
           </div>
         </div>
       </section>
@@ -4708,7 +4324,7 @@ Sit back and relax. We've got your bike covered!`;
                       <h3 className="text-sm sm:text-base font-black tracking-tight text-zinc-950 dark:text-white mt-1 leading-snug">
                         {selectedPackage.name.includes('650 cc')
                           ? 'Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)'
-                          : 'Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)'}
+                          : 'Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)'}
                       </h3>
                     </div>
                   </div>
@@ -4729,10 +4345,10 @@ Sit back and relax. We've got your bike covered!`;
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white/95 dark:bg-zinc-900 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white tracking-tight tabular-nums">
-                      {selectedPackage.name.includes('650 cc') ? '₹4,649' : '₹2,899'}
+                      {selectedPackage.name.includes('650 cc') ? '₹4,649' : '₹3,499'}
                     </span>
                     <span className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 line-through tabular-nums">
-                      {selectedPackage.name.includes('650 cc') ? '₹4,999' : '₹2,999'}
+                      {selectedPackage.name.includes('650 cc') ? '₹4,999' : '₹3,599'}
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-300/70 dark:border-amber-500/30">
                       🛢️ 16-Point Service + Oil &amp; Filter
@@ -4801,6 +4417,16 @@ Sit back and relax. We've got your bike covered!`;
                         <span>Service Details</span>
                       </button>
                     </div>
+                    {selectedModalServiceOption.name === "General Service with Engine Oil" && (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold tabular-nums">
+                          0–199 cc
+                        </span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold tabular-nums">
+                          200–249 cc
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <button 
@@ -4858,7 +4484,9 @@ Sit back and relax. We've got your bike covered!`;
               const formattedPhone = `+91 ${cleanPhone}`;
 
               const vehicleModel = `${vehicleType} - ${brand} ${model}`.trim();
-              const serviceName = `${pkgName} (${pkgPrice})`;
+              const serviceName = pkgName === 'General Service with Engine Oil'
+                ? `${pkgName} (${selectedEngineCc}) (${pkgPrice})`
+                : `${pkgName} (${pkgPrice})`;
 
               const message = generateBookingConfirmationMessage({
                 bookingId,
@@ -4908,7 +4536,7 @@ Sit back and relax. We've got your bike covered!`;
               setIsConfirmationModalOpen(true);
               setHeroSuccess(true);
               setIsPackageModalOpen(false);
-            }} onFocusCapture={() => { void prefetchPersistence(); }} noValidate className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5 space-y-2 overflow-y-auto">
+            }} noValidate className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5 space-y-2 overflow-y-auto">
               
               {/* Vehicle Type Switch */}
               <div className="flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
@@ -5153,13 +4781,40 @@ Sit back and relax. We've got your bike covered!`;
                     className="select-compact-sm w-full h-8.5 sm:h-8 pl-7 pr-5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-950 dark:text-white outline-none focus:ring-2 focus:ring-amber-500 transition-all text-[11.5px] font-semibold appearance-none cursor-pointer truncate"
                   >
                     {QUICK_SERVICE_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>{opt.name} - {opt.price}</option>
+                      <option key={opt.id} value={opt.id}>
+                        {opt.name} ({opt.price}){opt.name === 'General Service with Engine Oil' ? ' · 0–199 cc / 200–249 cc' : ''}
+                      </option>
                     ))}
                   </select>
                   <div className="absolute inset-y-0 right-0 pr-1.5 flex items-center pointer-events-none text-zinc-500 dark:text-zinc-400">
                     <ChevronDown className="h-3 w-3" />
                   </div>
                 </div>
+
+                {/* Engine Capacity Toggle (shown for General Service with Engine Oil) */}
+                {selectedModalServiceOption.name === 'General Service with Engine Oil' && (
+                  <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Select engine capacity">
+                    {(['0–199 cc', '200–249 cc'] as const).map((cc) => {
+                      const active = selectedEngineCc === cc;
+                      return (
+                        <button
+                          key={cc}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setSelectedEngineCc(cc)}
+                          className={`h-8 rounded-md text-[11px] font-extrabold tabular-nums flex items-center justify-center gap-1 border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 border-zinc-950 dark:border-amber-400 shadow-2xs'
+                              : 'bg-zinc-50 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-amber-400/80'
+                          }`}
+                        >
+                          {active && <Check className="w-3 h-3 stroke-[3] shrink-0" aria-hidden="true" />}
+                          <span>{cc}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 
                 {/* Calendar & Time Inputs */}
                 <div className="grid grid-cols-2 gap-1.5">

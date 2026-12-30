@@ -62,8 +62,8 @@ export const DEFAULT_SERVICE_PACKAGES: ServicePackageItem[] = [
   {
     id: 'pkg-re-350-500',
     name: 'Royal Enfield 350cc–500cc General Service with Engine Oil',
-    price: 2899,
-    priceLabel: '₹2,899',
+    price: 3499,
+    priceLabel: '₹3,499',
     duration: '90 - 120 Mins',
     category: 'Royal Enfield',
     items: [

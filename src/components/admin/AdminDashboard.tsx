@@ -1503,8 +1503,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
         phone: '+91 98452 11980',
         loc: 'Indiranagar, Bengaluru',
         bike: 'Royal Enfield Classic 350',
-        svc: 'Royal Enfield 350cc–500cc General Service with Engine Oil (₹2,899)',
-        amt: 2899
+        svc: 'Royal Enfield 350cc–500cc General Service with Engine Oil (₹3,499)',
+        amt: 3499
       },
       {
         name: 'Siddharth Nair',
@@ -3264,7 +3264,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onReturnToHome }
                   <option value="all">All Packages</option>
                   <option value="Basic General Service">Basic General Service (₹699)</option>
                   <option value="General Service with Engine Oil">General Service with Engine Oil (₹1,349)</option>
-                  <option value="Royal Enfield 350cc">Royal Enfield 350cc–500cc with Engine Oil (₹2,899)</option>
+                  <option value="Royal Enfield 350cc">Royal Enfield 350cc–500cc with Engine Oil (₹3,499)</option>
                   <option value="Royal Enfield 650">Royal Enfield 650 cc Twin (₹4,649)</option>
                   <option value="Jump Start">Jump Start Service (₹449)</option>
                   <option value="Puncture Repair">Puncture Repair (₹599)</option>

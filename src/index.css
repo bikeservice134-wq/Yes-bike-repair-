@@ -161,14 +161,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 #how-it-works,
 #reviews,
 #faq,
-#quick-booking,
 footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
 }
 
-#booking-form,
-#quick-booking {
+#booking-form {
   contain: layout style;
 }
 
