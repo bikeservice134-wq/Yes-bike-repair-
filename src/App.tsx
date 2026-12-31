@@ -328,7 +328,7 @@ export const ROYAL_ENFIELD_CATALOG = [
 
 const QUICK_SERVICE_OPTIONS = [
   { id: "Basic General Service - ₹699", name: "Basic General Service", price: "₹699", note: "12-point doorstep service, dry wash & warranty", badge: "Most Popular" },
-  { id: "General Service with Engine Oil - ₹1,349", name: "General Service with Engine Oil", price: "₹1,349", note: "0–199 cc & 200–249 cc • Doorstep service, 500 Kms/1 Mo warranty, 12 checks + oil", badge: "Best Value" },
+  { id: "General Service with Engine Oil - ₹1,349", name: "General Service with Engine Oil", price: "₹1,349", note: "Doorstep service, 500 Kms/1 Mo warranty, 12 checks + oil", badge: "Best Value" },
   { id: "Royal Enfield 350cc–500cc General Service with Engine Oil - ₹3,499", name: "Royal Enfield 350cc–500cc General Service with Engine Oil", price: "₹3,499", note: "16-Point Service: Engine Oil, Oil Filter & Air Filter Replacement, Spark Plug, Brake, Clutch, Chain, Battery & Dry Wash", badge: "RE 350-500" },
   { id: "Royal Enfield 650 cc General Service with Engine Oil Twin (₹4,649)", name: "Royal Enfield 650 cc General Service with Engine Oil Twin", price: "₹4,649", note: "16-Point Service: Engine Oil, Oil Filter & Air Filter Replacement, Spark Plug, Brake, Clutch, Chain, Battery & Dry Wash", badge: "RE 650 Twins" },
   { id: "Jump Start Service - ₹449", name: "Jump Start Service", price: "₹449", note: "Available at Doorstep • 30 Mins • For Bikes & Scooters", badge: "Express" },
@@ -973,7 +973,6 @@ Sit back and relax. We've got your bike covered!`;
   const [modalModel, setModalModel] = useState("");
   const [modalVehicle, setModalVehicle] = useState<'Bike' | 'Scooter'>('Bike');
   const [modalService, setModalService] = useState<string>(QUICK_SERVICE_OPTIONS[0].id);
-  const [selectedEngineCc, setSelectedEngineCc] = useState<'0–199 cc' | '200–249 cc'>('0–199 cc');
   const [activeLocation, setActiveLocation] = useState('Indiranagar');
 
   useEffect(() => {
@@ -1239,10 +1238,7 @@ Sit back and relax. We've got your bike covered!`;
     const brand = heroBrand || 'Hero';
     const model = heroModel || MODELS_BY_BRAND[brand]?.[0] || '';
     const location = locationSearch.trim() || 'Bengaluru';
-    const baseService = heroService || 'Basic General Service - ₹699';
-    const service = baseService.includes('General Service with Engine Oil') && !baseService.includes('Royal Enfield')
-      ? `General Service with Engine Oil (${selectedEngineCc}) - ₹1,349`
-      : baseService;
+    const service = heroService || 'Basic General Service - ₹699';
     const date = bookingDate || getTodayIST();
     let time = bookingTime || formatTime12Hour(getCurrentTimeHHMM());
     if (time && time.includes(':') && !time.includes('AM') && !time.includes('PM')) {
@@ -2362,7 +2358,7 @@ Sit back and relax. We've got your bike covered!`;
                                 {QUICK_SERVICE_OPTIONS.map(opt => (
                                   <option key={opt.id} value={opt.id} className="text-zinc-950 bg-white dark:text-white dark:bg-zinc-900">
                                     {opt.id.includes("Engine Oil") ? "🛢️ " : opt.id.startsWith("General Service") ? "🛠️ " : opt.id.startsWith("Jump Start") ? "⚡ " : opt.id.includes("Puncture") ? "🔧 " : "🏍️ "}
-                                    {opt.name} ({opt.price}){opt.name === 'General Service with Engine Oil' ? ' · 0–199 cc / 200–249 cc' : ''}
+                                    {opt.name} ({opt.price})
                                   </option>
                                 ))}
                               </select>
@@ -2387,31 +2383,6 @@ Sit back and relax. We've got your bike covered!`;
                                 <span>Checklist</span>
                               </button>
                             </div>
-
-                            {/* Engine Capacity Toggle (shown for General Service with Engine Oil) */}
-                            {selectedHeroServiceOption.name === 'General Service with Engine Oil' && (
-                              <div className="grid grid-cols-2 gap-1 pt-0.5" role="group" aria-label="Select engine capacity">
-                                {(['0–199 cc', '200–249 cc'] as const).map((cc) => {
-                                  const active = selectedEngineCc === cc;
-                                  return (
-                                    <button
-                                      key={cc}
-                                      type="button"
-                                      aria-pressed={active}
-                                      onClick={() => setSelectedEngineCc(cc)}
-                                      className={`h-7 rounded-md text-[10px] font-extrabold tabular-nums flex items-center justify-center gap-1 border transition-all cursor-pointer ${
-                                        active
-                                          ? 'bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 border-zinc-950 dark:border-amber-400 shadow-2xs'
-                                          : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-amber-200/90 dark:border-zinc-700 hover:border-amber-400/80'
-                                      }`}
-                                    >
-                                      {active && <Check className="w-2.5 h-2.5 stroke-[3] shrink-0" aria-hidden="true" />}
-                                      <span>{cc}</span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
                           </div>
 
                           {/* Calendar & Time Inputs */}
@@ -4417,16 +4388,6 @@ Sit back and relax. We've got your bike covered!`;
                         <span>Service Details</span>
                       </button>
                     </div>
-                    {selectedModalServiceOption.name === "General Service with Engine Oil" && (
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold tabular-nums">
-                          0–199 cc
-                        </span>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[10px] font-bold tabular-nums">
-                          200–249 cc
-                        </span>
-                      </div>
-                    )}
                   </div>
                 </div>
                 <button 
@@ -4484,9 +4445,7 @@ Sit back and relax. We've got your bike covered!`;
               const formattedPhone = `+91 ${cleanPhone}`;
 
               const vehicleModel = `${vehicleType} - ${brand} ${model}`.trim();
-              const serviceName = pkgName === 'General Service with Engine Oil'
-                ? `${pkgName} (${selectedEngineCc}) (${pkgPrice})`
-                : `${pkgName} (${pkgPrice})`;
+              const serviceName = `${pkgName} (${pkgPrice})`;
 
               const message = generateBookingConfirmationMessage({
                 bookingId,
@@ -4782,7 +4741,7 @@ Sit back and relax. We've got your bike covered!`;
                   >
                     {QUICK_SERVICE_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
-                        {opt.name} ({opt.price}){opt.name === 'General Service with Engine Oil' ? ' · 0–199 cc / 200–249 cc' : ''}
+                        {opt.name} ({opt.price})
                       </option>
                     ))}
                   </select>
@@ -4790,31 +4749,6 @@ Sit back and relax. We've got your bike covered!`;
                     <ChevronDown className="h-3 w-3" />
                   </div>
                 </div>
-
-                {/* Engine Capacity Toggle (shown for General Service with Engine Oil) */}
-                {selectedModalServiceOption.name === 'General Service with Engine Oil' && (
-                  <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Select engine capacity">
-                    {(['0–199 cc', '200–249 cc'] as const).map((cc) => {
-                      const active = selectedEngineCc === cc;
-                      return (
-                        <button
-                          key={cc}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setSelectedEngineCc(cc)}
-                          className={`h-8 rounded-md text-[11px] font-extrabold tabular-nums flex items-center justify-center gap-1 border transition-all cursor-pointer ${
-                            active
-                              ? 'bg-zinc-950 dark:bg-amber-400 text-amber-400 dark:text-zinc-950 border-zinc-950 dark:border-amber-400 shadow-2xs'
-                              : 'bg-zinc-50 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-amber-400/80'
-                          }`}
-                        >
-                          {active && <Check className="w-3 h-3 stroke-[3] shrink-0" aria-hidden="true" />}
-                          <span>{cc}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
                 
                 {/* Calendar & Time Inputs */}
                 <div className="grid grid-cols-2 gap-1.5">
